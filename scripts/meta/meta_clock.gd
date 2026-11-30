@@ -26,6 +26,11 @@ func day_of(unix: int) -> int:
 	return floori(float(unix + utc_offset()) / DAY)
 
 
+## V2-1 : numéro du jour UTC (change à minuit UTC pour tous les joueurs).
+func utc_day() -> int:
+	return floori(float(now()) / DAY)
+
+
 func today() -> int:
 	return day_of(now())
 

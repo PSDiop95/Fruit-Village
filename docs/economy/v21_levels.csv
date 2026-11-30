@@ -1,0 +1,13 @@
+profil,niveau,jour_median,jour_p90,part_atteinte_pct
+occasionnel,2,2,4,100
+occasionnel,3,3,7,100
+occasionnel,4,6,10,100
+occasionnel,5,10,15,100
+regulier,2,1,2,100
+regulier,3,1,2,100
+regulier,4,2,3,100
+regulier,5,3,4,100
+accro,2,1,1,100
+accro,3,1,1,100
+accro,4,1,1,100
+accro,5,1,2,100

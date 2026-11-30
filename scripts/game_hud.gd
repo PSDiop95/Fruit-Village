@@ -7,6 +7,8 @@ extends CanvasLayer
 
 ## L'écran de fin ou la pause demande le retour au titre.
 signal menu_requested
+## V2-1 : « Commande suivante » (écran de résultat).
+signal next_order_requested
 
 const HUD_DIR := "res://assets/ui/hud/"
 const SCORE_GOLD := Color("ffc93a")
@@ -63,6 +65,8 @@ func bind(game: Game) -> void:
 		best_combo = maxi(best_combo, combo))
 	game.fruit_discovered.connect(func(_r: int) -> void: _refresh_goal())
 	game.revived.connect(_on_revived)
+	if game.meta and game.meta.order_run:
+		game.meta.order_run.progressed.connect(_refresh_goal)
 	_score.text = "0"
 	Loc.set_text(_best, "HUD_RECORD", [SaveManager.best_score])
 	_refresh_goal()
@@ -77,7 +81,7 @@ func bind(game: Game) -> void:
 	modal_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	modal_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modal_layer.add_child(modal_root)
-	if game.powerups:
+	if game.powerups and game.allows_powerups():
 		powerup_bar = PowerupBar.new()
 		_root.add_child(powerup_bar)
 		powerup_bar.modal_host = modal_root
@@ -498,6 +502,17 @@ func set_danger(ratio: float) -> void:
 
 ## Objectif visible : le prochain fruit jamais atteint (record + 1).
 func _refresh_goal() -> void:
+	if _game.is_order() and _game.meta and _game.meta.order_run:
+		var run := _game.meta.order_run
+		Loc.set_text(_goal_label, "%s", [OrdersPanel.progress_text.bind(run)])
+		var n := run.order.objective_count()
+		var done := 0
+		for i in n:
+			if run.objective_done(i):
+				done += 1
+		_goal_bar.max_value = float(maxi(n, 1))
+		_goal_bar.value = float(done)
+		return
 	var cat := _game.catalog
 	var best := maxi(SaveManager.best_rank, _game.max_rank_reached)
 	var target := mini(best + 1, cat.max_rank())
@@ -551,6 +566,9 @@ func _process(delta: float) -> void:
 
 
 func _on_game_over(score: int, max_rank: int, is_record: bool) -> void:
+	if _game.is_order():
+		_show_order_result()
+		return
 	_build_game_over()
 	_target_score = score
 	_shown_score = score
@@ -594,10 +612,55 @@ func _finalize_and_show() -> void:
 	if _game.meta == null or _over == null:
 		return
 	var summary := _game.meta.finalize(&"overflow")
+	if _game.is_challenge():
+		_show_challenge_result(summary)
+		return
 	var can_double := AdsManager.is_rewarded_ready(AdsConfig.DOUBLE_COINS)
 	if can_double and int(summary.get("coins", 0)) > 0:
 		AdsManager.offer(AdsConfig.DOUBLE_COINS)
 	_over.show_rewards(summary, can_double)
+	var levels: Array = summary.get("levels", [])
+	if not levels.is_empty():
+		var unlocks: Array[StringName] = []
+		for lv in levels:
+			unlocks.append_array(Progression.core.unlocks_at(lv))
+		get_tree().create_timer(0.9, true, false, true).timeout.connect(func() -> void:
+			if is_inside_tree():
+				show_level_up(levels.back(), int(summary.get("level_coins", 0)), unlocks))
+
+
+## V2-1 : Défi du jour — pièces / XP sur l'écran de fin (sans « Doubler »),
+## puis écran de résultat dédié (meilleur du jour, essais, historique).
+var challenge_result: ChallengeResultPanel
+
+
+func _show_challenge_result(summary: Dictionary) -> void:
+	_over.show_rewards(summary, false)
+	_over.replay_button.visible = false
+	challenge_result = ChallengeResultPanel.new(summary)
+	challenge_result.replay_requested.connect(func() -> void: _game.restart())
+	challenge_result.menu_requested.connect(func() -> void: menu_requested.emit())
+	challenge_result.closed.connect(func() -> void: challenge_result = null)
+	get_tree().create_timer(0.6, true, false, true).timeout.connect(func() -> void:
+		if is_inside_tree() and challenge_result and not challenge_result.is_inside_tree():
+			modal_root.add_child(challenge_result))
+
+
+## V2-1 : Commande — écran de résultat dédié (étoiles, objectifs, pièces).
+var order_result: OrderResultPanel
+
+
+func _show_order_result() -> void:
+	_danger.visible = false
+	_pause_button.visible = false
+	if powerup_bar:
+		powerup_bar.refresh()
+	var summary := _game.meta.finalize(&"order_end")
+	order_result = OrderResultPanel.new(summary, _game.meta.order_run, _game.order_index)
+	order_result.replay_requested.connect(func() -> void: _game.restart())
+	order_result.next_requested.connect(func() -> void: next_order_requested.emit())
+	order_result.menu_requested.connect(func() -> void: menu_requested.emit())
+	modal_root.add_child(order_result)
 	var levels: Array = summary.get("levels", [])
 	if not levels.is_empty():
 		var unlocks: Array[StringName] = []

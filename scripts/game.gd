@@ -19,6 +19,8 @@ signal danger_changed(ratio: float, state: DangerMonitor.State)
 ## Rejouer / retour au titre : gérés par Main s'il écoute, sinon rechargement.
 signal restart_requested
 signal menu_requested
+## V2-1 : Commande suivante demandée (Main lance la commande `index`).
+signal order_requested(index: int)
 ## M4 : fruit retiré sans fusion (pilon, « Continuer »). `reason` : &"pestle", &"continue".
 signal fruit_removed(fruit: Fruit, reason: StringName)
 ## M4 : la partie reprend après « Continuer ».
@@ -27,6 +29,10 @@ signal revived
 signal basket_shaken
 
 const FRUIT_SCRIPT := preload("res://scripts/fruit.gd")
+## V2-1 : modes. CLASSIC = jeu V1 inchangé (valeur par défaut).
+const MODE_CLASSIC := &"classic"
+const MODE_CHALLENGE := &"challenge"
+const MODE_ORDER := &"order"
 
 @export var catalog: FruitCatalog = preload("res://data/fruits.tres")
 @export var config: GameConfig = preload("res://data/game_config.tres")
@@ -36,6 +42,11 @@ const FRUIT_SCRIPT := preload("res://scripts/fruit.gd")
 @export var juice_enabled: bool = true
 ## 0 = graine aléatoire. Valeur fixe = partie reproductible (tests, défi du jour).
 @export var seed_value: int = 0
+## V2-1 : mode de partie, fixé avant l'ajout à l'arbre (Main).
+var mode: StringName = MODE_CLASSIC
+## V2-1 : Commande jouée (MODE_ORDER) et son index dans data/orders.tres.
+var order: OrderDef
+var order_index: int = -1
 
 var score: int = 0
 var max_rank_reached: int = 0
@@ -115,6 +126,7 @@ func _ready() -> void:
 			add_child(_mascot)
 			_mascot.bind(self)
 	_hud.menu_requested.connect(go_to_menu)
+	_hud.next_order_requested.connect(func() -> void: order_requested.emit(order_index + 1))
 	var q_setting := int(SaveManager.get_setting(&"quality"))
 	if _juice:
 		_juice.auto_quality_allowed = q_setting == VisualQuality.AUTO
@@ -325,6 +337,8 @@ func _clamp_x(x: float, r: float) -> float:
 ## Lâche le fruit courant à la position visée (ou `at_x` si fourni).
 func drop(at_x: float = NAN) -> Fruit:
 	if is_over or _cooldown > 0.0:
+		return null
+	if meta and not meta.can_drop():
 		return null
 	if not is_nan(at_x):
 		_aim_x = _clamp_x(at_x, catalog.get_def(spawner.current()).radius)
@@ -626,6 +640,28 @@ static func bottom_band_world(cfg: GameConfig, aspect_hw: float) -> float:
 func _viewport_aspect() -> float:
 	var s := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(9, 16)
 	return s.y / maxf(s.x, 1.0)
+
+
+## V2-1 : Défi du jour = conditions identiques pour tous (aucun power-up,
+## aucun « Continuer »).
+func is_challenge() -> bool:
+	return mode == MODE_CHALLENGE
+
+
+func is_order() -> bool:
+	return mode == MODE_ORDER and order != null
+
+
+func allows_powerups() -> bool:
+	if is_order():
+		return not order.no_powerups
+	return not is_challenge()
+
+
+## « Continuer » : jeu classique uniquement (Défi : équité ; Commande : la
+## partie est bornée par ses lâchers).
+func allows_continue() -> bool:
+	return mode == MODE_CLASSIC
 
 
 func market() -> MarketScene:

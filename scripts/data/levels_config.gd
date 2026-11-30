@@ -25,6 +25,10 @@ extends Resource
 @export var powerups_level: int = 3
 @export var daily_level: int = 4
 @export var album_level: int = 5
+## V2-1 : Défi du jour (≈ 3 parties, docs/phase_v2/v2_1/05 §6).
+@export var challenge_level: int = 3
+## V2-1 : Commandes du marché.
+@export var orders_level: int = 2
 
 
 ## XP cumulée nécessaire pour être au niveau `level` (niveau 1 = 0).

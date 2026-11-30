@@ -1,0 +1,248 @@
+[gd_resource type="Resource" script_class="AchievementsConfig" load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/achievements_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/achievement_def.gd" id="2"]
+
+[sub_resource type="Resource" id="merge_1"]
+script = ExtResource("2")
+id = &"merge_1"
+category = &"fusion"
+stat = &"merges"
+target = 1
+reward = 20
+
+[sub_resource type="Resource" id="merge_1000"]
+script = ExtResource("2")
+id = &"merge_1000"
+category = &"fusion"
+stat = &"merges"
+target = 1000
+reward = 40
+
+[sub_resource type="Resource" id="merge_10000"]
+script = ExtResource("2")
+id = &"merge_10000"
+category = &"fusion"
+stat = &"merges"
+target = 10000
+reward = 80
+
+[sub_resource type="Resource" id="combo_4"]
+script = ExtResource("2")
+id = &"combo_4"
+category = &"fusion"
+stat = &"best_combo"
+target = 4
+reward = 40
+
+[sub_resource type="Resource" id="combo_6"]
+script = ExtResource("2")
+id = &"combo_6"
+category = &"fusion"
+stat = &"best_combo"
+target = 6
+reward = 80
+
+[sub_resource type="Resource" id="score_2500"]
+script = ExtResource("2")
+id = &"score_2500"
+category = &"score"
+stat = &"best_score"
+target = 2500
+reward = 20
+
+[sub_resource type="Resource" id="score_5000"]
+script = ExtResource("2")
+id = &"score_5000"
+category = &"score"
+stat = &"best_score"
+target = 5000
+reward = 40
+
+[sub_resource type="Resource" id="score_8000"]
+script = ExtResource("2")
+id = &"score_8000"
+category = &"score"
+stat = &"best_score"
+target = 8000
+reward = 80
+
+[sub_resource type="Resource" id="score_12000"]
+script = ExtResource("2")
+id = &"score_12000"
+category = &"score"
+stat = &"best_score"
+target = 12000
+reward = 150
+
+[sub_resource type="Resource" id="score_total_1m"]
+script = ExtResource("2")
+id = &"score_total_1m"
+category = &"score"
+stat = &"total_score"
+target = 1000000
+reward = 80
+
+[sub_resource type="Resource" id="reach_mango"]
+script = ExtResource("2")
+id = &"reach_mango"
+category = &"progression"
+stat = &"best_rank"
+target = 6
+reward = 20
+
+[sub_resource type="Resource" id="reach_pineapple"]
+script = ExtResource("2")
+id = &"reach_pineapple"
+category = &"progression"
+stat = &"best_rank"
+target = 8
+reward = 40
+
+[sub_resource type="Resource" id="reach_coconut"]
+script = ExtResource("2")
+id = &"reach_coconut"
+category = &"progression"
+stat = &"best_rank"
+target = 9
+reward = 80
+
+[sub_resource type="Resource" id="baobab_1"]
+script = ExtResource("2")
+id = &"baobab_1"
+category = &"progression"
+stat = &"baobabs"
+target = 1
+reward = 150
+
+[sub_resource type="Resource" id="level_10"]
+script = ExtResource("2")
+id = &"level_10"
+category = &"progression"
+stat = &"level"
+target = 10
+reward = 40
+
+[sub_resource type="Resource" id="challenge_1"]
+script = ExtResource("2")
+id = &"challenge_1"
+category = &"challenge"
+stat = &"challenges"
+target = 1
+reward = 20
+
+[sub_resource type="Resource" id="challenge_7"]
+script = ExtResource("2")
+id = &"challenge_7"
+category = &"challenge"
+stat = &"challenges"
+target = 7
+reward = 40
+
+[sub_resource type="Resource" id="challenge_30"]
+script = ExtResource("2")
+id = &"challenge_30"
+category = &"challenge"
+stat = &"challenges"
+target = 30
+reward = 80
+
+[sub_resource type="Resource" id="challenge_5000"]
+script = ExtResource("2")
+id = &"challenge_5000"
+category = &"challenge"
+stat = &"challenge_best"
+target = 5000
+reward = 40
+
+[sub_resource type="Resource" id="order_1"]
+script = ExtResource("2")
+id = &"order_1"
+category = &"orders"
+stat = &"orders_done"
+target = 1
+reward = 20
+
+[sub_resource type="Resource" id="order_10"]
+script = ExtResource("2")
+id = &"order_10"
+category = &"orders"
+stat = &"orders_done"
+target = 10
+reward = 40
+
+[sub_resource type="Resource" id="stars_30"]
+script = ExtResource("2")
+id = &"stars_30"
+category = &"orders"
+stat = &"stars"
+target = 30
+reward = 80
+
+[sub_resource type="Resource" id="orders_all"]
+script = ExtResource("2")
+id = &"orders_all"
+category = &"orders"
+stat = &"orders_done"
+target = 20
+reward = 150
+
+[sub_resource type="Resource" id="album_6"]
+script = ExtResource("2")
+id = &"album_6"
+category = &"collection"
+stat = &"album"
+target = 6
+reward = 20
+
+[sub_resource type="Resource" id="album_11"]
+script = ExtResource("2")
+id = &"album_11"
+category = &"collection"
+stat = &"album"
+target = 11
+reward = 80
+
+[sub_resource type="Resource" id="stamps_10"]
+script = ExtResource("2")
+id = &"stamps_10"
+category = &"collection"
+stat = &"stamps"
+target = 10
+reward = 40
+
+[sub_resource type="Resource" id="games_50"]
+script = ExtResource("2")
+id = &"games_50"
+category = &"loyalty"
+stat = &"games"
+target = 50
+reward = 20
+
+[sub_resource type="Resource" id="games_500"]
+script = ExtResource("2")
+id = &"games_500"
+category = &"loyalty"
+stat = &"games"
+target = 500
+reward = 80
+
+[sub_resource type="Resource" id="streak_7"]
+script = ExtResource("2")
+id = &"streak_7"
+category = &"loyalty"
+stat = &"best_streak"
+target = 7
+reward = 40
+
+[sub_resource type="Resource" id="streak_30"]
+script = ExtResource("2")
+id = &"streak_30"
+category = &"loyalty"
+stat = &"best_streak"
+target = 30
+reward = 150
+
+[resource]
+script = ExtResource("1")
+achievements = Array[ExtResource("2")]([SubResource("merge_1"), SubResource("merge_1000"), SubResource("merge_10000"), SubResource("combo_4"), SubResource("combo_6"), SubResource("score_2500"), SubResource("score_5000"), SubResource("score_8000"), SubResource("score_12000"), SubResource("score_total_1m"), SubResource("reach_mango"), SubResource("reach_pineapple"), SubResource("reach_coconut"), SubResource("baobab_1"), SubResource("level_10"), SubResource("challenge_1"), SubResource("challenge_7"), SubResource("challenge_30"), SubResource("challenge_5000"), SubResource("order_1"), SubResource("order_10"), SubResource("stars_30"), SubResource("orders_all"), SubResource("album_6"), SubResource("album_11"), SubResource("stamps_10"), SubResource("games_50"), SubResource("games_500"), SubResource("streak_7"), SubResource("streak_30")])

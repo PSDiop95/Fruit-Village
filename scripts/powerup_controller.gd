@@ -35,6 +35,8 @@ func _on_coins_changed(_c: int, _d: int, _r: StringName) -> void:
 
 
 func is_unlocked() -> bool:
+	if game and not game.allows_powerups():
+		return false
 	return Progression.is_unlocked(ProgressionCore.POWERUPS)
 
 

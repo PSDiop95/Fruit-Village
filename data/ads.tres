@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 privacy_policy_url = "https://fruit-village.netlify.app/"
-rewarded_placements = Array[StringName]([&"continue", &"shake_free", &"double_coins", &"double_mission", &"streak_shield"])
+rewarded_placements = Array[StringName]([&"continue", &"shake_free", &"double_coins", &"double_mission", &"streak_shield", &"challenge_retry"])
 continue_remove_count = 3
 continue_max_per_game = 1
 continue_offer_seconds = 6.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ChallengeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+base_coins = 20
+tier_scores = PackedInt32Array(3000, 5000)
+tier_coins = PackedInt32Array(15, 20)
+score_coins = true
+free_attempts = 1
+ad_attempts = 1
+history_days = 30

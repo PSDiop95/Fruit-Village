@@ -56,6 +56,8 @@ func show_title() -> void:
 	title = TitleScreen.new()
 	add_child(title)
 	title.play_pressed.connect(_on_play_pressed, CONNECT_ONE_SHOT)
+	title.challenge_pressed.connect(_on_challenge_pressed)
+	title.order_pressed.connect(_on_order_pressed)
 	curtain.reveal()
 	# Musique dès l'écran titre ; la partie la reprend sans coupure.
 	Audio.start_game_music(load("res://data/juice.tres"))
@@ -71,7 +73,37 @@ func _on_play_pressed() -> void:
 	start_game()
 
 
-func start_game() -> void:
+## V2-1 : Défi du jour (graine commune du jour UTC, aucun power-up).
+func start_challenge() -> void:
+	if not Challenge.can_play():
+		return
+	start_game(Game.MODE_CHALLENGE)
+
+
+func _on_challenge_pressed() -> void:
+	if not Challenge.can_play():
+		return
+	await curtain.cover()
+	await get_tree().process_frame
+	start_challenge()
+
+
+## V2-1 : Commande du marché `index` (déblocage séquentiel).
+func start_order(index: int) -> void:
+	if not Orders.can_play(index):
+		return
+	start_game(Game.MODE_ORDER, index)
+
+
+func _on_order_pressed(index: int) -> void:
+	if not Orders.can_play(index):
+		return
+	await curtain.cover()
+	await get_tree().process_frame
+	start_order(index)
+
+
+func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> void:
 	if title:
 		title.queue_free()
 		title = null
@@ -83,6 +115,17 @@ func start_game() -> void:
 	if cfg.sounds and cfg.sounds.play:
 		Audio.play(cfg.sounds.play, cfg.play_volume_db)
 	game = (load(GAME_SCENE) as PackedScene).instantiate()
+	game.mode = mode
+	if mode == Game.MODE_CHALLENGE:
+		game.seed_value = Challenge.seed()
+	elif mode == Game.MODE_ORDER:
+		game.order = Orders.get_def(order_index)
+		game.order_index = order_index
+	game.order_requested.connect(func(i: int) -> void:
+		if Orders.can_play(i):
+			_free_and_start_order.call_deferred(i)
+		else:
+			show_title.call_deferred())
 	game.restart_requested.connect(_replay, CONNECT_DEFERRED)
 	game.menu_requested.connect(show_title, CONNECT_DEFERRED)
 	add_child(game)
@@ -91,9 +134,19 @@ func start_game() -> void:
 
 ## Rejouer : seul moment où un interstitiel peut passer (entre deux parties),
 ## si InterstitialPolicy l'autorise. La partie suivante démarre à sa fermeture.
+func _free_and_start_order(index: int) -> void:
+	if not AdsManager.try_interstitial(start_order.bind(index)):
+		start_order(index)
+
+
 func _replay() -> void:
-	if not AdsManager.try_interstitial(start_game):
-		start_game()
+	var next := start_game
+	if game and game.is_challenge():
+		next = start_challenge if Challenge.can_play() else show_title
+	elif game and game.is_order():
+		next = start_order.bind(game.order_index)
+	if not AdsManager.try_interstitial(next):
+		next.call()
 
 
 func _free_game() -> void:

@@ -9,6 +9,8 @@ const SHAKE_FREE := &"shake_free"
 const DOUBLE_COINS := &"double_coins"
 const DOUBLE_MISSION := &"double_mission"
 const STREAK_SHIELD := &"streak_shield"
+## V2-1 : essai supplémentaire du Défi du jour.
+const CHALLENGE_RETRY := &"challenge_retry"
 const INTERSTITIAL := &"interstitial"
 
 ## Placements rewarded actifs (retirer un placement = bouton jamais proposé).

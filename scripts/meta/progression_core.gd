@@ -6,6 +6,12 @@ const MISSIONS := &"missions"
 const POWERUPS := &"powerups"
 const DAILY := &"daily"
 const ALBUM := &"album"
+## V2-1 : Défi du jour (indépendant du calendrier DAILY).
+const CHALLENGE := &"challenge"
+## V2-1 : Commandes du marché.
+const ORDERS := &"orders"
+## V2-1 : Succès (toujours ouverts : niveau 1).
+const ACHIEVEMENTS := &"achievements"
 
 var config: LevelsConfig
 var xp: int = 0
@@ -53,6 +59,8 @@ func unlock_level(feature: StringName) -> int:
 		POWERUPS: return config.powerups_level
 		DAILY: return config.daily_level
 		ALBUM: return config.album_level
+		CHALLENGE: return config.challenge_level
+		ORDERS: return config.orders_level
 	return 1
 
 
@@ -63,7 +71,7 @@ func is_unlocked(feature: StringName) -> bool:
 ## Fonctionnalités débloquées exactement au niveau `lv`.
 func unlocks_at(lv: int) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for f in [MISSIONS, POWERUPS, DAILY, ALBUM]:
+	for f in [MISSIONS, POWERUPS, DAILY, ALBUM, CHALLENGE, ORDERS]:
 		if unlock_level(f) == lv:
 			out.append(f)
 	return out

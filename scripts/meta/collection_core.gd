@@ -6,6 +6,9 @@ extends RefCounted
 var total: int = 11
 var completion_claimed: bool = false
 var _found: Dictionary = {}  # rang -> true
+## V2-1 : entrées spéciales hors des 11 fruits (n'entrent pas dans la
+## complétion V1) : id (String) -> unix de découverte. Ex. « baobab ».
+var specials: Dictionary = {}
 
 
 func _init(p_total: int = 11) -> void:
@@ -18,6 +21,18 @@ func discover(rank: int) -> bool:
 		return false
 	_found[rank] = true
 	return true
+
+
+## V2-1 : renvoie true à la première découverte de l'entrée spéciale `id`.
+func discover_special(id: StringName, now: int) -> bool:
+	if specials.has(String(id)):
+		return false
+	specials[String(id)] = now
+	return true
+
+
+func has_special(id: StringName) -> bool:
+	return specials.has(String(id))
 
 
 func has(rank: int) -> bool:
@@ -45,7 +60,10 @@ func to_dict() -> Dictionary:
 	for r in _found:
 		ranks.append(int(r))
 	ranks.sort()
-	return {"found": ranks, "completion_claimed": completion_claimed}
+	var d := {"found": ranks, "completion_claimed": completion_claimed}
+	if not specials.is_empty():
+		d["specials"] = specials.duplicate()
+	return d
 
 
 func from_dict(d: Dictionary) -> void:
@@ -57,3 +75,8 @@ func from_dict(d: Dictionary) -> void:
 			if i >= 0 and i < total:
 				_found[i] = true
 	completion_claimed = bool(d.get("completion_claimed", false)) and is_complete()
+	specials.clear()
+	var sp: Variant = d.get("specials", {})
+	if sp is Dictionary:
+		for k in sp:
+			specials[String(k)] = maxi(int(sp[k]), 0)

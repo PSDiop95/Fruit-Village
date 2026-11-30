@@ -5,19 +5,32 @@ extends CanvasLayer
 ## centrés. Boutons peints (thème : ButtonGreenBig / ButtonOrangeBig / PillBest).
 
 signal play_pressed
+## V2-1 : Défi du jour (Main démarre la partie seedée).
+signal challenge_pressed
+## V2-1 : Commande choisie.
+signal order_pressed(index: int)
 
 const LOGO := "res://assets/branding/fruit-village-logo.png"
 ## Largeurs (px, écran 1080 de large) des éléments du menu.
 const MENU_WIDTH := 660.0
 const PLAY_SIZE := Vector2(640, 230)
 const SETTINGS_SIZE := Vector2(500, 190)
+## V2-1 : Réglages et Défi côte à côte (le menu tient dans le panier).
+const ROW_BUTTON_SIZE := Vector2(250, 190)
+const ROW_FONT := 46
 const PILL_SIZE := Vector2(620, 200)
 ## Libellés courts des boutons Missions / Cadeau / Album (clés Loc).
 const FEATURE_SHORT := {ProgressionCore.MISSIONS: "TITLE_MISSIONS", ProgressionCore.DAILY: "TITLE_DAILY",
-	ProgressionCore.ALBUM: "TITLE_ALBUM"}
+	ProgressionCore.ALBUM: "TITLE_ALBUM", ProgressionCore.ACHIEVEMENTS: "TITLE_ACHIEVEMENTS"}
+## V2-1 : 4 boutons (Succès ajouté) dans la largeur du panier.
+const FEATURE_SIZE := Vector2(190, 112)
 
 var play_button: Button
 var settings_button: Button
+var challenge_button: Button
+var orders_button: Button
+var orders_panel: OrdersPanel
+var challenge_panel: ChallengePanel
 var best_thumb: FruitThumb
 var best_name: Label
 var logo: TextureRect
@@ -78,10 +91,34 @@ func _ready() -> void:
 	settings_button = Button.new()
 	Loc.set_text(settings_button, "MENU_SETTINGS")
 	settings_button.theme_type_variation = &"ButtonOrangeBig"
-	settings_button.custom_minimum_size = SETTINGS_SIZE
-	settings_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	settings_button.custom_minimum_size = ROW_BUTTON_SIZE
+	settings_button.add_theme_font_size_override("font_size", ROW_FONT)
 	settings_button.pressed.connect(open_settings)
-	menu.add_child(settings_button)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(row)
+	challenge_button = Button.new()
+	Loc.set_text(challenge_button, "TITLE_CHALLENGE")
+	challenge_button.theme_type_variation = &"ButtonOrangeBig"
+	challenge_button.custom_minimum_size = ROW_BUTTON_SIZE
+	challenge_button.add_theme_font_size_override("font_size", ROW_FONT)
+	challenge_button.pressed.connect(open_challenge)
+	row.add_child(challenge_button)
+	orders_button = Button.new()
+	Loc.set_text(orders_button, "TITLE_ORDERS")
+	orders_button.theme_type_variation = &"ButtonOrangeBig"
+	orders_button.custom_minimum_size = ROW_BUTTON_SIZE
+	orders_button.add_theme_font_size_override("font_size", ROW_FONT)
+	orders_button.pressed.connect(open_orders)
+	row.add_child(orders_button)
+	row.add_child(settings_button)
+	var cbadge := MetaUi.badge("!")
+	cbadge.position = Vector2(ROW_BUTTON_SIZE.x - 44, -16)
+	cbadge.visible = false
+	challenge_button.add_child(cbadge)
+	_badges[ProgressionCore.CHALLENGE] = cbadge
 	menu.add_child(_feature_row())
 
 	# Jouer respire (invite à toucher) : pas de rebond d'appui sur ce bouton.
@@ -94,6 +131,9 @@ func _ready() -> void:
 	Progression.xp_changed.connect(_on_xp_changed)
 	Missions.changed.connect(refresh_meta)
 	DailyRewards.changed.connect(refresh_meta)
+	Challenge.changed.connect(refresh_meta)
+	Orders.changed.connect(refresh_meta)
+	Achievements.changed.connect(refresh_meta)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
 	# Cadeau du jour disponible : la fenêtre s'ouvre d'elle-même à l'arrivée.
@@ -136,13 +176,13 @@ func _status_row() -> Control:
 func _feature_row() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
-	for f in [ProgressionCore.MISSIONS, ProgressionCore.DAILY, ProgressionCore.ALBUM]:
-		var b := MetaUi.button(FEATURE_SHORT[f], &"ButtonCream", Vector2(250, 112), open_feature.bind(f), 40)
+	row.add_theme_constant_override("separation", 12)
+	for f in [ProgressionCore.MISSIONS, ProgressionCore.DAILY, ProgressionCore.ALBUM, ProgressionCore.ACHIEVEMENTS]:
+		var b := MetaUi.button(FEATURE_SHORT[f], &"ButtonCream", FEATURE_SIZE, open_feature.bind(f), 34)
 		row.add_child(b)
 		feature_buttons[f] = b
 		var badge := MetaUi.badge("!")
-		badge.position = Vector2(250 - 44, -16)
+		badge.position = Vector2(FEATURE_SIZE.x - 44, -16)
 		badge.visible = false
 		b.add_child(badge)
 		_badges[f] = badge
@@ -177,10 +217,28 @@ func refresh_meta() -> void:
 		b.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
 	_badges[ProgressionCore.MISSIONS].visible = Missions.claimable_count() > 0
 	_badges[ProgressionCore.DAILY].visible = DailyRewards.can_claim()
+	_badges[ProgressionCore.ACHIEVEMENTS].visible = Achievements.claimable_count() > 0
+	var ch_open := Challenge.is_unlocked()
+	if ch_open:
+		Loc.set_text(challenge_button, "TITLE_CHALLENGE")
+	else:
+		Loc.set_text(challenge_button, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.CHALLENGE)])
+	challenge_button.modulate = Color.WHITE if ch_open else Color(1, 1, 1, 0.6)
+	_badges[ProgressionCore.CHALLENGE].visible = Challenge.can_play()
+	var or_open := Orders.is_unlocked()
+	if or_open:
+		Loc.set_text(orders_button, "TITLE_ORDERS")
+	else:
+		Loc.set_text(orders_button, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.ORDERS)])
+	orders_button.modulate = Color.WHITE if or_open else Color(1, 1, 1, 0.6)
 
 
 ## Ouvre Missions / Cadeau / Album (fenêtre « verrouillé » sinon).
 func open_feature(f: StringName) -> MetaModal:
+	if f == ProgressionCore.CHALLENGE and Progression.is_unlocked(f):
+		return open_challenge()
+	if f == ProgressionCore.ORDERS and Progression.is_unlocked(f):
+		return open_orders()
 	if panel:
 		panel.close()
 	if not Progression.is_unlocked(f):
@@ -192,10 +250,49 @@ func open_feature(f: StringName) -> MetaModal:
 		match f:
 			ProgressionCore.MISSIONS: panel = MissionsPanel.new()
 			ProgressionCore.DAILY: panel = DailyPanel.new()
+			ProgressionCore.ACHIEVEMENTS: panel = AchievementsPanel.new()
 			_: panel = AlbumPanel.new()
 	_root.add_child(panel)
 	panel.closed.connect(func() -> void:
 		panel = null
+		refresh_meta())
+	return panel
+
+
+## V2-1 : fenêtre du Défi du jour (ou « verrouillé » avant le niveau requis).
+func open_challenge() -> MetaModal:
+	if not Challenge.is_unlocked():
+		return open_feature(ProgressionCore.CHALLENGE)
+	if panel:
+		panel.close()
+	challenge_panel = ChallengePanel.new()
+	panel = challenge_panel
+	challenge_panel.play_requested.connect(func() -> void:
+		challenge_panel.close()
+		challenge_pressed.emit())
+	_root.add_child(panel)
+	panel.closed.connect(func() -> void:
+		panel = null
+		challenge_panel = null
+		refresh_meta())
+	return panel
+
+
+## V2-1 : sélection des Commandes du marché.
+func open_orders() -> MetaModal:
+	if not Orders.is_unlocked():
+		return open_feature(ProgressionCore.ORDERS)
+	if panel:
+		panel.close()
+	orders_panel = OrdersPanel.new()
+	panel = orders_panel
+	orders_panel.order_selected.connect(func(i: int) -> void:
+		orders_panel.close()
+		order_pressed.emit(i))
+	_root.add_child(panel)
+	panel.closed.connect(func() -> void:
+		panel = null
+		orders_panel = null
 		refresh_meta())
 	return panel
 

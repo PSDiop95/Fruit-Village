@@ -201,3 +201,115 @@ POWERUP_SWAP_NAME,Échange,Swap
 POWERUP_SWAP_DESC,Change le fruit à lâcher.,Changes the fruit to drop.
 POWERUP_GROW_NAME,Agrandir,Grow
 POWERUP_GROW_DESC,Le prochain fruit lâché monte d'un rang (jusqu'à la Goyave).,The next fruit you drop goes up one size (up to the Guava).
+TITLE_CHALLENGE,Défi,Challenge
+FEATURE_CHALLENGE,Défi du jour,Daily challenge
+CHALLENGE_INFO,Mêmes fruits pour tous aujourd'hui.\nSans power-up ni « Continuer ».,Same fruits for everyone today.\nNo power-ups and no Continue.
+CHALLENGE_REWARD_INFO,Récompense du 1er essai : %d à %d pièces,First attempt reward: %d to %d coins
+CHALLENGE_BEST_TODAY,Meilleur score du jour : %d,Today's best: %d
+CHALLENGE_ATTEMPTS,Essais restants : %d,Attempts left: %d
+CHALLENGE_PLAY,Jouer le défi,Play the challenge
+CHALLENGE_EXTRA,Essai bonus,Bonus attempt
+CHALLENGE_DONE_TODAY,Défi du jour terminé. Reviens demain !,Today's challenge is done. Come back tomorrow!
+CHALLENGE_NEXT,Prochain défi dans %s,Next challenge in %s
+CHALLENGE_HISTORY,Historique,History
+CHALLENGE_HISTORY_EMPTY,Aucun défi joué pour l'instant,No challenge played yet
+CHALLENGE_HISTORY_ROW,%s · %d pts · +%d,%s · %d pts · +%d
+CHALLENGE_RESULT_SCORE,Score : %d,Score: %d
+CHALLENGE_NEW_BEST,Meilleur score du jour !,Best score of the day!
+CHALLENGE_REWARD,+%d pièces de défi,+%d challenge coins
+CHALLENGE_NO_REWARD,Récompense du jour déjà reçue,Today's reward already received
+CHALLENGE_REPLAY,Nouvel essai,Try again
+TITLE_ORDERS,Commandes,Orders
+FEATURE_ORDERS,Commandes du marché,Market orders
+ORDERS_TOTAL_STARS,Étoiles : %d / %d,Stars: %d / %d
+ORDERS_ROW,Commande %d\n%s,Order %d\n%s
+ORDERS_ROW_LOCKED,Commande %d · verrouillée,Order %d · locked
+ORDER_MAX_DROPS,%d lâchers max,%d drops max
+ORDER_NO_POWERUPS,sans power-up,no power-ups
+ORDER_NO_DANGER,sans alerte de ligne,no danger alert
+ORDER_DROPS_LEFT,%d lâchers,%d drops
+ORDER_SHORT_COMBOS,combos,combos
+ORDER_SHORT_MERGES,fusions,merges
+ORDER_SHORT_POINTS,pts,pts
+ORDER_DANGER_FAILED,Alerte de ligne : commande ratée,Danger alert: order failed
+ORDER_RESULT_SUCCESS,Commande %d livrée !,Order %d delivered!
+ORDER_RESULT_FAILED,Commande %d ratée,Order %d failed
+ORDER_STAR_THRESHOLDS,2 étoiles dès %d pts · 3 étoiles dès %d pts,2 stars from %d pts · 3 stars from %d pts
+ORDER_REWARD,+%d pièces,+%d coins
+ORDER_NO_NEW_STAR,Pas de nouvelle étoile,No new star
+ORDER_REPLAY,Rejouer,Retry
+ORDER_NEXT,Suivante,Next
+TITLE_ACHIEVEMENTS,Succès,Trophies
+FEATURE_ACHIEVEMENTS,Succès,Achievements
+ACH_PROGRESS,Débloqués : %d / %d,Unlocked: %d / %d
+ACH_CLAIM,Récupérer,Claim
+ACH_CAT_FUSION,Fusion,Merging
+ACH_CAT_SCORE,Score,Score
+ACH_CAT_PROGRESSION,Progression,Progress
+ACH_CAT_CHALLENGE,Défi du jour,Daily challenge
+ACH_CAT_ORDERS,Commandes,Orders
+ACH_CAT_COLLECTION,Collection,Collection
+ACH_CAT_LOYALTY,Fidélité,Loyalty
+ACH_MERGE_1_NAME,Première fusion,First merge
+ACH_MERGE_1_DESC,Fais %d fusion.,Make %d merge.
+ACH_MERGE_1000_NAME,Main verte,Green thumb
+ACH_MERGE_1000_DESC,Fais %d fusions au total.,Make %d merges in total.
+ACH_MERGE_10000_NAME,Maître du mélange,Merge master
+ACH_MERGE_10000_DESC,Fais %d fusions au total.,Make %d merges in total.
+ACH_COMBO_4_NAME,Réaction en chaîne,Chain reaction
+ACH_COMBO_4_DESC,Atteins un combo x%d.,Reach a x%d combo.
+ACH_COMBO_6_NAME,Cascade du marché,Market cascade
+ACH_COMBO_6_DESC,Atteins un combo x%d.,Reach a x%d combo.
+ACH_SCORE_2500_NAME,Bonne journée,Good day
+ACH_SCORE_2500_DESC,Marque %d points en une partie.,Score %d points in one game.
+ACH_SCORE_5000_NAME,Étal bien rempli,Full stall
+ACH_SCORE_5000_DESC,Marque %d points en une partie.,Score %d points in one game.
+ACH_SCORE_8000_NAME,Jour de marché,Market day
+ACH_SCORE_8000_DESC,Marque %d points en une partie.,Score %d points in one game.
+ACH_SCORE_12000_NAME,Reine du marché,Queen of the market
+ACH_SCORE_12000_DESC,Marque %d points en une partie.,Score %d points in one game.
+ACH_SCORE_TOTAL_1M_NAME,Millionnaire du panier,Basket millionaire
+ACH_SCORE_TOTAL_1M_DESC,Cumule %d points.,Score %d points in total.
+ACH_REACH_MANGO_NAME,Saison des mangues,Mango season
+ACH_REACH_MANGO_DESC,Fais pousser une Mangue.,Grow a Mango.
+ACH_REACH_PINEAPPLE_NAME,Couronne d'ananas,Pineapple crown
+ACH_REACH_PINEAPPLE_DESC,Fais pousser un Ananas.,Grow a Pineapple.
+ACH_REACH_COCONUT_NAME,Noix de coco !,Coconut!
+ACH_REACH_COCONUT_DESC,Fais pousser une Noix de coco.,Grow a Coconut.
+ACH_BAOBAB_1_NAME,Premier Baobab,First Baobab
+ACH_BAOBAB_1_DESC,Fusionne deux Pains de singe.,Merge two Monkey breads.
+ACH_LEVEL_10_NAME,Habitué du marché,Market regular
+ACH_LEVEL_10_DESC,Atteins le niveau %d.,Reach level %d.
+ACH_CHALLENGE_1_NAME,Défi relevé,Challenge accepted
+ACH_CHALLENGE_1_DESC,Termine %d Défi du jour.,Finish %d daily challenge.
+ACH_CHALLENGE_7_NAME,Semaine de défis,Challenge week
+ACH_CHALLENGE_7_DESC,Termine le Défi du jour %d jours.,Finish the daily challenge on %d days.
+ACH_CHALLENGE_30_NAME,Mois de défis,Challenge month
+ACH_CHALLENGE_30_DESC,Termine le Défi du jour %d jours.,Finish the daily challenge on %d days.
+ACH_CHALLENGE_5000_NAME,As du défi,Challenge ace
+ACH_CHALLENGE_5000_DESC,Marque %d points dans un Défi du jour.,Score %d points in a daily challenge.
+ACH_ORDER_1_NAME,Première livraison,First delivery
+ACH_ORDER_1_DESC,Réussis %d commande.,Complete %d order.
+ACH_ORDER_10_NAME,Fournisseur fiable,Reliable supplier
+ACH_ORDER_10_DESC,Réussis %d commandes.,Complete %d orders.
+ACH_STARS_30_NAME,Étoile du marché,Market star
+ACH_STARS_30_DESC,Gagne %d étoiles de commande.,Earn %d order stars.
+ACH_ORDERS_ALL_NAME,Carnet complet,Full order book
+ACH_ORDERS_ALL_DESC,Réussis les %d commandes.,Complete all %d orders.
+ACH_ALBUM_6_NAME,Panier varié,Varied basket
+ACH_ALBUM_6_DESC,Découvre %d fruits de l'album.,Discover %d album fruits.
+ACH_ALBUM_11_NAME,Album complet,Complete album
+ACH_ALBUM_11_DESC,Découvre les %d fruits de l'album.,Discover all %d album fruits.
+ACH_STAMPS_10_NAME,Tampons du marché,Market stamps
+ACH_STAMPS_10_DESC,Obtiens 3 étoiles sur %d commandes.,Get 3 stars on %d orders.
+ACH_GAMES_50_NAME,Client fidèle,Loyal customer
+ACH_GAMES_50_DESC,Joue %d parties.,Play %d games.
+ACH_GAMES_500_NAME,Pilier du marché,Market pillar
+ACH_GAMES_500_DESC,Joue %d parties.,Play %d games.
+ACH_STREAK_7_NAME,Une semaine de suite,A week in a row
+ACH_STREAK_7_DESC,Atteins une série de %d jours.,Reach a %d-day streak.
+ACH_STREAK_30_NAME,Un mois de suite,A month in a row
+ACH_STREAK_30_DESC,Atteins une série de %d jours.,Reach a %d-day streak.
+ALBUM_BAOBAB_NAME,Baobab,Baobab
+ALBUM_BAOBAB_LORE,"Deux Pains de singe ont fait pousser un baobab ! Arbre à palabres des villages d'Afrique de l'Ouest, il peut vivre plus de mille ans. Son fruit, le pain de singe, donne le bouye, une boisson très appréciée au Sénégal.","Two Monkey breads grew a baobab! The palaver tree of West African villages, it can live for more than a thousand years. Its fruit, monkey bread, is used to make bouye, a drink much loved in Senegal."
+ALBUM_STAMPS,Tampons du marché : %d / %d,Market stamps: %d / %d

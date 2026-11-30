@@ -1,0 +1,270 @@
+[gd_resource type="Resource" script_class="OrdersConfig" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/orders_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/order_def.gd" id="2"]
+
+[sub_resource type="Resource" id="c01"]
+script = ExtResource("2")
+id = &"c01"
+tier = 1
+max_drops = 40
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(2)
+objective_ranks = PackedInt32Array(5)
+no_powerups = false
+no_danger = false
+star2_score = 1200
+star3_score = 1800
+
+[sub_resource type="Resource" id="c02"]
+script = ExtResource("2")
+id = &"c02"
+tier = 1
+max_drops = 35
+objective_kinds = PackedInt32Array(5)
+objective_targets = PackedInt32Array(30)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = false
+star2_score = 1000
+star3_score = 1500
+
+[sub_resource type="Resource" id="c03"]
+script = ExtResource("2")
+id = &"c03"
+tier = 1
+max_drops = 40
+objective_kinds = PackedInt32Array(0)
+objective_targets = PackedInt32Array(3)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = false
+star2_score = 1200
+star3_score = 1800
+
+[sub_resource type="Resource" id="c04"]
+script = ExtResource("2")
+id = &"c04"
+tier = 1
+max_drops = 50
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(6)
+no_powerups = false
+no_danger = false
+star2_score = 1500
+star3_score = 2200
+
+[sub_resource type="Resource" id="c05"]
+script = ExtResource("2")
+id = &"c05"
+tier = 1
+max_drops = 45
+objective_kinds = PackedInt32Array(3)
+objective_targets = PackedInt32Array(1500)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = false
+star2_score = 1800
+star3_score = 2400
+
+[sub_resource type="Resource" id="c06"]
+script = ExtResource("2")
+id = &"c06"
+tier = 2
+max_drops = 50
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(4)
+objective_ranks = PackedInt32Array(5)
+no_powerups = false
+no_danger = false
+star2_score = 1800
+star3_score = 2600
+
+[sub_resource type="Resource" id="c07"]
+script = ExtResource("2")
+id = &"c07"
+tier = 2
+max_drops = 60
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(7)
+no_powerups = false
+no_danger = false
+star2_score = 2000
+star3_score = 2800
+
+[sub_resource type="Resource" id="c08"]
+script = ExtResource("2")
+id = &"c08"
+tier = 2
+max_drops = 50
+objective_kinds = PackedInt32Array(0)
+objective_targets = PackedInt32Array(5)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = true
+no_danger = false
+star2_score = 1800
+star3_score = 2500
+
+[sub_resource type="Resource" id="c09"]
+script = ExtResource("2")
+id = &"c09"
+tier = 2
+max_drops = 50
+objective_kinds = PackedInt32Array(3)
+objective_targets = PackedInt32Array(2000)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = true
+star2_score = 2400
+star3_score = 3000
+
+[sub_resource type="Resource" id="c10"]
+script = ExtResource("2")
+id = &"c10"
+tier = 2
+max_drops = 45
+objective_kinds = PackedInt32Array(0, 1)
+objective_targets = PackedInt32Array(3, 2)
+objective_ranks = PackedInt32Array(-1, 5)
+no_powerups = true
+no_danger = false
+star2_score = 1600
+star3_score = 2300
+
+[sub_resource type="Resource" id="c11"]
+script = ExtResource("2")
+id = &"c11"
+tier = 3
+max_drops = 60
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(2)
+objective_ranks = PackedInt32Array(6)
+no_powerups = false
+no_danger = false
+star2_score = 2400
+star3_score = 3200
+
+[sub_resource type="Resource" id="c12"]
+script = ExtResource("2")
+id = &"c12"
+tier = 3
+max_drops = 55
+objective_kinds = PackedInt32Array(5)
+objective_targets = PackedInt32Array(60)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = false
+star2_score = 2200
+star3_score = 3000
+
+[sub_resource type="Resource" id="c13"]
+script = ExtResource("2")
+id = &"c13"
+tier = 3
+max_drops = 65
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(7)
+no_powerups = false
+no_danger = true
+star2_score = 2600
+star3_score = 3400
+
+[sub_resource type="Resource" id="c14"]
+script = ExtResource("2")
+id = &"c14"
+tier = 3
+max_drops = 60
+objective_kinds = PackedInt32Array(3)
+objective_targets = PackedInt32Array(3000)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = true
+no_danger = false
+star2_score = 3500
+star3_score = 4200
+
+[sub_resource type="Resource" id="c15"]
+script = ExtResource("2")
+id = &"c15"
+tier = 3
+max_drops = 75
+objective_kinds = PackedInt32Array(3)
+objective_targets = PackedInt32Array(4000)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = true
+star2_score = 4500
+star3_score = 5200
+
+[sub_resource type="Resource" id="c16"]
+script = ExtResource("2")
+id = &"c16"
+tier = 4
+max_drops = 90
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(8)
+no_powerups = false
+no_danger = false
+star2_score = 4000
+star3_score = 5000
+
+[sub_resource type="Resource" id="c17"]
+script = ExtResource("2")
+id = &"c17"
+tier = 4
+max_drops = 80
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(2)
+objective_ranks = PackedInt32Array(7)
+no_powerups = true
+no_danger = false
+star2_score = 3800
+star3_score = 4600
+
+[sub_resource type="Resource" id="c18"]
+script = ExtResource("2")
+id = &"c18"
+tier = 4
+max_drops = 70
+objective_kinds = PackedInt32Array(0)
+objective_targets = PackedInt32Array(8)
+objective_ranks = PackedInt32Array(-1)
+no_powerups = false
+no_danger = false
+star2_score = 3500
+star3_score = 4300
+
+[sub_resource type="Resource" id="c19"]
+script = ExtResource("2")
+id = &"c19"
+tier = 4
+max_drops = 100
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(8)
+no_powerups = false
+no_danger = true
+star2_score = 4500
+star3_score = 5500
+
+[sub_resource type="Resource" id="c20"]
+script = ExtResource("2")
+id = &"c20"
+tier = 4
+max_drops = 70
+objective_kinds = PackedInt32Array(1)
+objective_targets = PackedInt32Array(1)
+objective_ranks = PackedInt32Array(8)
+no_powerups = true
+no_danger = false
+star2_score = 4200
+star3_score = 5000
+
+[resource]
+script = ExtResource("1")
+orders = Array[ExtResource("2")]([SubResource("c01"), SubResource("c02"), SubResource("c03"), SubResource("c04"), SubResource("c05"), SubResource("c06"), SubResource("c07"), SubResource("c08"), SubResource("c09"), SubResource("c10"), SubResource("c11"), SubResource("c12"), SubResource("c13"), SubResource("c14"), SubResource("c15"), SubResource("c16"), SubResource("c17"), SubResource("c18"), SubResource("c19"), SubResource("c20")])
+star_coins = PackedInt32Array(10, 15, 20, 25)
+settle_seconds = 2.5

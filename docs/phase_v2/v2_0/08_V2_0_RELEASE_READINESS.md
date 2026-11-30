@@ -14,9 +14,9 @@ aucun développement V2-1.
 | G0-05 | Langue conservée après redémarrage | **PASS** | test GUT + A23 (FR conservé après relance, modification et suppression de la sauvegarde) ; une bascule fr → en inexpliquée observée une fois, non reproduite (10) |
 | G0-06 | TAMPERED : aucune perte silencieuse | **PASS** | 23 tests + A23 : pièces forcées à 999999 → solde légitime rétabli, record / XP intacts, copie `.tampered` ; fichier supprimé → rechargé depuis `.bak` |
 | G0-07 | Sections inconnues préservées | **PASS** | `test_unknown_sections_survive_writes`, `test_late_registration_…` |
-| G0-08 | Crashlytics : transmission vérifiée ou blocage documenté | **BLOCKED (transmission)** | intégration OK (SDK initialisé sur A23, collecte activée avec consentement + réglage) ; le plantage de test du plugin godotx 3.1.0 est intercepté par Godot (aucun plantage, aucun rapport) ; pas de correctif amont (3.1.0 = dernière version) ; **décision du propriétaire**, voir plus bas |
+| G0-08 | Crashlytics : transmission vérifiée ou blocage documenté | **DEFERRED (décision propriétaire 28/11/2026, option 3)** | intégration OK (SDK initialisé sur A23, collecte activée avec consentement + réglage) ; le plantage de test du plugin godotx 3.1.0 est intercepté par Godot (aucun plantage, aucun rapport) ; pas de correctif amont (3.1.0 = dernière version) ; **décision du propriétaire**, voir plus bas |
 | G0-09 | Tests GUT automatiques sur PR | **PASS** | `tests.yml` vert sur PR #31 et #32 ; régression Linux corrigée (51a9b72) |
-| G0-10 | Démarrage ≤ 110 % de V1 | **PASS (PC) / NOT TESTED (A23)** | PC +1,7 % ; A23 en build debug seulement (TotalTime 3,9–4,7 s), non comparable au repère V1 release ; AAB release local à mesurer |
+| G0-10 | Démarrage ≤ 110 % de V1 | **PASS (PC) / RISQUE ACCEPTÉ (A23, propriétaire 28/11/2026)** | PC +1,7 % ; A23 en build debug seulement (TotalTime 3,9–4,7 s), non comparable au repère V1 release ; AAB release local à mesurer |
 | G0-11 | Build < 60 Mo | **PASS** | APK MockAds 45,6 Mo (CI) ; Crashlytics ≈ +0,44 Mo compressé ; AAB release non reconstruit (secrets) |
 | G0-12 | Jeu V1 opérationnel hors ligne | **PASS** | A23 en mode avion : démarrage, partie complète, missions, aucune pub proposée, aucun gel ; session de 20 min hors ligne |
 | G0-13 | Build Android contrôlé | **PASS (debug)** | CI `android-debug` ; build Gradle AdMob test + Crashlytics : `check_build.sh` OK, installé et joué sur A23 ; release non fait (signature) |
@@ -29,7 +29,7 @@ Session de 20 min hors ligne : même processus du début à la fin, **0 plantage
 
 ## Synthèse
 - **PASS** : G0-01 à 07, 09, 11 à 15.
-- **BLOCKED** : G0-08 (transmission Crashlytics), en attente de la décision du propriétaire.
+- **DEFERRED** : G0-08 (transmission Crashlytics) — option 3 retenue par le propriétaire le 28/11/2026 : intégration conservée, transmission non vérifiée (risque accepté).
 - **NOT TESTED** : G0-10 sur appareil (mesure release), allers-retours arrière-plan / premier plan, cadeau du
   jour non réclamable deux fois sur appareil.
 
@@ -44,10 +44,10 @@ Kotlin et ANR). Options, toutes avec dépendance native à autoriser :
 | 3. Reporter | intégration gardée, transmission non vérifiée | aucun |
 
 ## Avant V2-1
-1. Décision Crashlytics (ci-dessus).
-2. Mesure de démarrage sur A23 avec l'AAB release local, face à V1.
+1. ~~Décision Crashlytics~~ : option 3 (reporter), décidée le 28/11/2026. À reprendre avant toute release.
+2. ~~Mesure de démarrage A23 release~~ : risque accepté par le propriétaire (28/11/2026) ; à mesurer avant release.
 3. Validation anglaise des 14 points de `09_ENGLISH_REVIEW.md`.
 4. Politique de confidentialité / Data safety (rapports de plantage) avant toute release.
 5. Pousser les commits de résultats A23 (PR à ouvrir).
 
-La V2-1 n'est pas commencée : elle attend la validation explicite du propriétaire.
+**V2-0 validée par le propriétaire le 28/11/2026** (G0-08 reporté, G0-10 A23 risque accepté). V2-1 autorisée.
