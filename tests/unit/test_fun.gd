@@ -317,7 +317,8 @@ func test_title_menu_is_centered_in_basket() -> void:
 	var play := title.play_button.get_global_rect()
 	assert_almost_eq(play.get_center().x, canvas.x * 0.5, 1.0, "Jouer centré")
 	assert_true(basket.encloses(play), "Jouer dans le cadre")
-	assert_true(basket.encloses(title.settings_button.get_global_rect()), "Réglages dans le cadre")
+	assert_true(Rect2(Vector2.ZERO, canvas).encloses(title.settings_button.get_global_rect()), "Réglages à l'écran")
+	assert_lt(title.settings_button.get_global_rect().get_center().x, canvas.x * 0.25, "Réglages en haut à gauche")
 	assert_lt(title.logo.get_global_rect().end.y, basket.position.y, "logo au-dessus du cadre")
 
 

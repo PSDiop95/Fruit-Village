@@ -355,7 +355,6 @@ func test_title_challenge_button_locked_then_opens_panel() -> void:
 	var t := m.title
 	var basket := TitleScreen.basket_screen_rect(t.get_viewport().get_visible_rect().size)
 	assert_true(basket.encloses(t.challenge_button.get_global_rect()), "bouton Défi dans le cadre")
-	assert_true(basket.encloses(t.settings_button.get_global_rect()), "Réglages dans le cadre")
 	assert_false(t.open_challenge() is ChallengePanel, "verrouillé avant le niveau 3")
 	t.panel.close()
 	_level(3)

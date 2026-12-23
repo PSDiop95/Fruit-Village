@@ -1,8 +1,14 @@
 class_name TitleScreen
 extends CanvasLayer
-## Écran titre : logo Fruit Village en haut ; dans le cadre du panier (3D, même
-## cadrage que la partie) : pastille « Plus gros fruit », Jouer, Réglages,
-## centrés. Boutons peints (thème : ButtonGreenBig / ButtonOrangeBig / PillBest).
+## Écran titre (V2-1, menu modernisé). Disposition portrait :
+##   haut gauche  : Réglages (icône ronde) ;
+##   haut droite  : pièces + niveau (barre de progression) ;
+##   centre       : logo, « Plus gros fruit », grand bouton JOUER ;
+##   sous JOUER   : DÉFI et COMMANDES ;
+##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D).
+## Les icônes sont modélisées dans Blender (tools/blender/menu_icons.py).
+## Positions calculées depuis la zone sûre et le cadre du panier : tient de
+## 9:16 à 9:21 sans rien faire déborder.
 
 signal play_pressed
 ## V2-1 : Défi du jour (Main démarre la partie seedée).
@@ -11,19 +17,29 @@ signal challenge_pressed
 signal order_pressed(index: int)
 
 const LOGO := "res://assets/branding/fruit-village-logo.png"
-## Largeurs (px, écran 1080 de large) des éléments du menu.
-const MENU_WIDTH := 660.0
-const PLAY_SIZE := Vector2(640, 230)
-const SETTINGS_SIZE := Vector2(500, 190)
-## V2-1 : Réglages et Défi côte à côte (le menu tient dans le panier).
-const ROW_BUTTON_SIZE := Vector2(250, 190)
-const ROW_FONT := 46
+const ICON_DIR := "res://assets/ui/icons/"
+## Marge aux bords de la zone sûre (px, écran 1080 de large).
+const EDGE := 36.0
+const PLAY_SIZE := Vector2(720, 256)
+## Défi et Commandes : même largeur (la plus longue traduction y tient).
+const ROW_BUTTON_SIZE := Vector2(390, 170)
+const ROW_FONT := 40
+const ROW_ICON := 84
 const PILL_SIZE := Vector2(620, 200)
-## Libellés courts des boutons Missions / Cadeau / Album (clés Loc).
+## Bouton rond à icône (Réglages, Missions, Cadeau, Album, Succès).
+const ROUND := 150.0
+const ROUND_SETTINGS := 132.0
+const ROUND_LABEL := 36
+const ROUND_CELL := Vector2(176, 206)
+const GAP := 40.0
+## Libellés courts des boutons Missions / Cadeau / Album / Succès (clés Loc).
 const FEATURE_SHORT := {ProgressionCore.MISSIONS: "TITLE_MISSIONS", ProgressionCore.DAILY: "TITLE_DAILY",
 	ProgressionCore.ALBUM: "TITLE_ALBUM", ProgressionCore.ACHIEVEMENTS: "TITLE_ACHIEVEMENTS"}
-## V2-1 : 4 boutons (Succès ajouté) dans la largeur du panier.
-const FEATURE_SIZE := Vector2(190, 112)
+const FEATURE_ICON := {ProgressionCore.MISSIONS: "missions", ProgressionCore.DAILY: "gift",
+	ProgressionCore.ALBUM: "album", ProgressionCore.ACHIEVEMENTS: "trophy"}
+## Bas gauche puis bas droite.
+const BOTTOM_LEFT: Array[StringName] = [ProgressionCore.MISSIONS, ProgressionCore.DAILY]
+const BOTTOM_RIGHT: Array[StringName] = [ProgressionCore.ALBUM, ProgressionCore.ACHIEVEMENTS]
 
 var play_button: Button
 var settings_button: Button
@@ -35,11 +51,13 @@ var best_thumb: FruitThumb
 var best_name: Label
 var logo: TextureRect
 var menu: VBoxContainer
-## M4 : pièces / niveau, accès Missions / Cadeau du jour / Album.
+var top_bar: Control
+var bottom_bar: Control
 var coins_pill: PanelContainer
 var level_label: Label
 var level_bar: ProgressBar
 var feature_buttons: Dictionary = {}  # ProgressionCore.* -> Button
+var feature_labels: Dictionary = {}  # ProgressionCore.* -> Label
 var panel: MetaModal
 var _root: Control
 var _settings: SettingsPanel
@@ -53,78 +71,21 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	ScreenFit.fit_to_safe(_root)
-	var basket := basket_screen_rect(ScreenFit.safe_rect(get_viewport()).size)
+	var canvas := ScreenFit.safe_rect(get_viewport()).size
+	var basket := basket_screen_rect(canvas)
 
-	# Logo : centré dans la bande de ciel au-dessus du cadre.
-	logo = TextureRect.new()
-	logo.texture = load(LOGO)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := 40.0
-	var h := clampf(basket.position.y - 150.0 - top, 360.0, 760.0)
-	logo.position = Vector2(540.0 - h * 0.5, top + maxf(basket.position.y - 150.0 - top - h, 0.0) * 0.5)
-	logo.size = Vector2(h, h)
-	_root.add_child(logo)
-	UiJuice.pop_in(logo, 0.5)
+	_build_top_bar(canvas)
+	_build_center(canvas, basket)
+	_build_bottom_bar(canvas)
 
-	# Menu : centré dans l'intérieur du panier.
-	menu = VBoxContainer.new()
-	menu.alignment = BoxContainer.ALIGNMENT_CENTER
-	menu.add_theme_constant_override("separation", 44)
-	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.position = basket.position
-	menu.size = basket.size
-	_root.add_child(menu)
-
-	menu.add_child(_status_row())
-	menu.add_child(_best_pill())
-
-	play_button = Button.new()
-	Loc.set_text(play_button, "MENU_PLAY")
-	play_button.theme_type_variation = &"ButtonGreenBig"
-	play_button.custom_minimum_size = PLAY_SIZE
-	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play_button.pressed.connect(func() -> void: play_pressed.emit())
-	menu.add_child(play_button)
-
-	settings_button = Button.new()
-	Loc.set_text(settings_button, "MENU_SETTINGS")
-	settings_button.theme_type_variation = &"ButtonOrangeBig"
-	settings_button.custom_minimum_size = ROW_BUTTON_SIZE
-	settings_button.add_theme_font_size_override("font_size", ROW_FONT)
-	settings_button.pressed.connect(open_settings)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.add_child(row)
-	challenge_button = Button.new()
-	Loc.set_text(challenge_button, "TITLE_CHALLENGE")
-	challenge_button.theme_type_variation = &"ButtonOrangeBig"
-	challenge_button.custom_minimum_size = ROW_BUTTON_SIZE
-	challenge_button.add_theme_font_size_override("font_size", ROW_FONT)
-	challenge_button.pressed.connect(open_challenge)
-	row.add_child(challenge_button)
-	orders_button = Button.new()
-	Loc.set_text(orders_button, "TITLE_ORDERS")
-	orders_button.theme_type_variation = &"ButtonOrangeBig"
-	orders_button.custom_minimum_size = ROW_BUTTON_SIZE
-	orders_button.add_theme_font_size_override("font_size", ROW_FONT)
-	orders_button.pressed.connect(open_orders)
-	row.add_child(orders_button)
-	row.add_child(settings_button)
-	var cbadge := MetaUi.badge("!")
-	cbadge.position = Vector2(ROW_BUTTON_SIZE.x - 44, -16)
-	cbadge.visible = false
-	challenge_button.add_child(cbadge)
-	_badges[ProgressionCore.CHALLENGE] = cbadge
-	menu.add_child(_feature_row())
-
-	# Jouer respire (invite à toucher) : pas de rebond d'appui sur ce bouton.
+	# Entrée en cascade, puis vie discrète (Jouer respire, logo flotte).
+	var order: Array[Control] = [logo, top_bar, menu, bottom_bar]
+	for i in order.size():
+		_pop_later(order[i], 0.06 * i)
 	play_button.set_meta(UiJuice.META, true)
 	UiJuice.bounce_all(_root)
 	UiJuice.breathe(play_button)
+	get_tree().create_timer(0.5).timeout.connect(_float_logo)
 
 	# Méthodes (pas de lambdas) : déconnectées d'office quand l'écran est libéré.
 	Wallet.coins_changed.connect(_on_coins_changed)
@@ -136,6 +97,7 @@ func _ready() -> void:
 	Achievements.changed.connect(refresh_meta)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
+	_start_wiggle()
 	# Cadeau du jour disponible : la fenêtre s'ouvre d'elle-même à l'arrivée.
 	if DailyRewards.can_claim():
 		get_tree().create_timer(0.6).timeout.connect(func() -> void:
@@ -143,51 +105,238 @@ func _ready() -> void:
 				open_feature(ProgressionCore.DAILY))
 
 
-# ---------------------------------------------------------------- M4 : méta
+# ---------------------------------------------------------------- Construction
 
-## Pastille crème M3 : pièces | niveau + barre d'XP.
-func _status_row() -> Control:
+## Haut : Réglages à gauche, pièces + niveau à droite.
+func _build_top_bar(canvas: Vector2) -> void:
+	top_bar = Control.new()
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.position = Vector2(0, EDGE)
+	top_bar.size = Vector2(canvas.x, ROUND_SETTINGS)
+	_root.add_child(top_bar)
+
+	settings_button = round_button("settings", ROUND_SETTINGS)
+	settings_button.position = Vector2(EDGE, 0)
+	settings_button.pressed.connect(open_settings)
+	top_bar.add_child(settings_button)
+
+	var right := HBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_END
+	right.add_theme_constant_override("separation", 16)
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.position = Vector2(EDGE + ROUND_SETTINGS + 24, 0)
+	right.size = Vector2(canvas.x - EDGE * 2 - ROUND_SETTINGS - 24, ROUND_SETTINGS)
+	top_bar.add_child(right)
+	coins_pill = MetaUi.coin_pill(Wallet.coins(), 46)
+	coins_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right.add_child(coins_pill)
+	var lv := PanelContainer.new()
+	lv.theme_type_variation = &"Pill"
+	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right.add_child(lv)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	lv.add_child(col)
+	level_label = MetaUi.label("", 40, UiTheme.INK, true)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(level_label)
+	level_bar = MetaUi.progress_bar(18, UiTheme.WAX_YELLOW)
+	level_bar.custom_minimum_size = Vector2(190, 18)
+	level_bar.max_value = 1.0
+	col.add_child(level_bar)
+
+
+## Centre : logo dans le ciel, puis dans le panier : plus gros fruit, JOUER,
+## DÉFI + COMMANDES.
+func _build_center(canvas: Vector2, basket: Rect2) -> void:
+	logo = TextureRect.new()
+	logo.texture = load(LOGO)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var top := EDGE + ROUND_SETTINGS + 16.0
+	var h := clampf(basket.position.y - 12.0 - top, 300.0, 640.0)
+	logo.size = Vector2(h, h)
+	logo.position = Vector2(canvas.x * 0.5 - h * 0.5, top + maxf(basket.position.y - 12.0 - top - h, 0.0) * 0.5)
+	_root.add_child(logo)
+
+	menu = VBoxContainer.new()
+	menu.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu.add_theme_constant_override("separation", GAP)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Le bas du panier peut passer sous la barre du bas (écrans 9:16) : le
+	# groupe se centre dans la partie du panier qui reste libre.
+	var free_bottom := minf(basket.end.y, canvas.y - EDGE - ROUND_CELL.y - 12.0)
+	menu.position = Vector2(basket.position.x, basket.position.y)
+	menu.size = Vector2(basket.size.x, maxf(free_bottom - basket.position.y, 0.0))
+	_root.add_child(menu)
+
+	menu.add_child(_best_pill())
+
+	play_button = Button.new()
+	Loc.set_text(play_button, "MENU_PLAY")
+	play_button.theme_type_variation = &"ButtonGreenBig"
+	play_button.custom_minimum_size = PLAY_SIZE
+	play_button.add_theme_font_size_override("font_size", 96)
+	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	play_button.pressed.connect(func() -> void: play_pressed.emit())
+	menu.add_child(play_button)
+
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 20)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coins_pill = MetaUi.coin_pill(Wallet.coins(), 48)
-	row.add_child(coins_pill)
-	var lv := PanelContainer.new()
-	lv.theme_type_variation = &"Pill"
-	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(lv)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
-	lv.add_child(col)
-	level_label = MetaUi.label("", 44, UiTheme.INK, true)
-	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(level_label)
-	level_bar = MetaUi.progress_bar(18, UiTheme.WAX_YELLOW)
-	level_bar.custom_minimum_size = Vector2(200, 18)
-	level_bar.max_value = 1.0
-	col.add_child(level_bar)
-	return row
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	menu.add_child(row)
+	challenge_button = _row_button("TITLE_CHALLENGE", "challenge", open_challenge)
+	row.add_child(challenge_button)
+	orders_button = _row_button("TITLE_ORDERS", "orders", open_orders)
+	row.add_child(orders_button)
+	_badges[ProgressionCore.CHALLENGE] = _add_badge(challenge_button, ROW_BUTTON_SIZE.x)
+	_badges[ProgressionCore.ORDERS] = _add_badge(orders_button, ROW_BUTTON_SIZE.x)
 
 
-## Missions / Cadeau du jour / Album : boutons crème peints ; verrouillés
-## (« Niv. N ») tant que le niveau n'est pas atteint ; pastille rouge si
-## quelque chose est à réclamer.
-func _feature_row() -> Control:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	for f in [ProgressionCore.MISSIONS, ProgressionCore.DAILY, ProgressionCore.ALBUM, ProgressionCore.ACHIEVEMENTS]:
-		var b := MetaUi.button(FEATURE_SHORT[f], &"ButtonCream", FEATURE_SIZE, open_feature.bind(f), 34)
-		row.add_child(b)
-		feature_buttons[f] = b
-		var badge := MetaUi.badge("!")
-		badge.position = Vector2(FEATURE_SIZE.x - 44, -16)
-		badge.visible = false
-		b.add_child(badge)
-		_badges[f] = badge
-	return row
+## Bas : Missions + Cadeau à gauche, Album + Succès à droite.
+func _build_bottom_bar(canvas: Vector2) -> void:
+	bottom_bar = Control.new()
+	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_bar.position = Vector2(0, canvas.y - EDGE - ROUND_CELL.y)
+	bottom_bar.size = Vector2(canvas.x, ROUND_CELL.y)
+	_root.add_child(bottom_bar)
+	for i in BOTTOM_LEFT.size():
+		_feature_cell(BOTTOM_LEFT[i], Vector2(EDGE + i * (ROUND_CELL.x + 8.0), 0))
+	for i in BOTTOM_RIGHT.size():
+		var x := canvas.x - EDGE - (BOTTOM_RIGHT.size() - i) * ROUND_CELL.x - (BOTTOM_RIGHT.size() - 1 - i) * 8.0
+		_feature_cell(BOTTOM_RIGHT[i], Vector2(x, 0))
 
+
+func _feature_cell(f: StringName, pos: Vector2) -> void:
+	var cell := Control.new()
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.position = pos
+	cell.size = ROUND_CELL
+	bottom_bar.add_child(cell)
+	var b := round_button(FEATURE_ICON[f], ROUND)
+	b.position = Vector2((ROUND_CELL.x - ROUND) * 0.5, 0)
+	b.pressed.connect(open_feature.bind(f))
+	cell.add_child(b)
+	feature_buttons[f] = b
+	var l := MetaUi.outlined("", ROUND_LABEL, UiTheme.CREAM, 10)
+	Loc.set_text(l, FEATURE_SHORT[f])
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.position = Vector2(-20, ROUND - 4)
+	l.size = Vector2(ROUND_CELL.x + 40, ROUND_CELL.y - ROUND + 4)
+	cell.add_child(l)
+	feature_labels[f] = l
+	_badges[f] = _add_badge(b, ROUND)
+
+
+## Bouton orange large avec icône 3D (Défi, Commandes).
+func _row_button(key: String, icon: String, cb: Callable) -> Button:
+	var b := Button.new()
+	Loc.set_text(b, key)
+	b.theme_type_variation = &"ButtonOrangeBig"
+	b.custom_minimum_size = ROW_BUTTON_SIZE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", ROW_FONT)
+	b.icon = load(ICON_DIR + icon + ".png")
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width", ROW_ICON)
+	b.add_theme_constant_override("h_separation", 6)
+	b.pressed.connect(cb)
+	return b
+
+
+## Bouton rond crème en relief (ombre douce, contour encre) portant une icône.
+static func round_button(icon: String, px: float) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(px, px)
+	b.size = Vector2(px, px)
+	b.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(state, round_style(state))
+	var tex := TextureRect.new()
+	tex.texture = load(ICON_DIR + icon + ".png")
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tex.name = "Icon"
+	var pad := px * 0.15
+	tex.position = Vector2(pad, pad - px * 0.02)
+	tex.size = Vector2(px - pad * 2.0, px - pad * 2.0)
+	b.add_child(tex)
+	return b
+
+
+static func round_style(state: String) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiTheme.CREAM
+	if state == "pressed":
+		sb.bg_color = UiTheme.SECTION
+	elif state == "hover":
+		sb.bg_color = UiTheme.CARD
+	sb.set_corner_radius_all(999)
+	sb.border_color = UiTheme.INK
+	sb.set_border_width_all(6)
+	sb.border_width_bottom = 12 if state != "pressed" else 6
+	sb.shadow_color = Color(0.1, 0.05, 0.0, 0.35)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 8) if state != "pressed" else Vector2(0, 3)
+	sb.anti_aliasing = true
+	if state == "focus":
+		sb.draw_center = false
+		sb.set_border_width_all(0)
+		sb.shadow_size = 0
+	return sb
+
+
+func _add_badge(parent: Control, width: float) -> Control:
+	var badge := MetaUi.badge("!")
+	badge.position = Vector2(width - 46, -14)
+	badge.visible = false
+	parent.add_child(badge)
+	UiJuice.breathe(badge, 0.12, 1.0)
+	return badge
+
+
+## Méthodes liées (pas de lambdas qui captureraient un nœud) : la connexion
+## disparaît avec l'écran s'il est libéré avant l'échéance.
+func _pop_later(c: Control, delay: float) -> void:
+	c.modulate.a = 0.0
+	get_tree().create_timer(delay).timeout.connect(_pop_now.bind(c))
+
+
+func _pop_now(c: Control) -> void:
+	UiJuice.pop_in(c, 0.32)
+
+
+func _float_logo() -> void:
+	UiJuice.float_idle(logo, 8.0, 3.2)
+
+
+## Les boutons qui ont quelque chose à réclamer se dandinent de temps en temps.
+func _start_wiggle() -> void:
+	var tw := create_tween().set_loops()
+	tw.tween_interval(2.6)
+	tw.tween_callback(func() -> void:
+		for f in feature_buttons:
+			if _badges[f].visible:
+				_wiggle(feature_buttons[f])
+		for b in [challenge_button, orders_button]:
+			var key: StringName = ProgressionCore.CHALLENGE if b == challenge_button else ProgressionCore.ORDERS
+			if _badges[key].visible:
+				_wiggle(b))
+
+
+func _wiggle(c: Control) -> void:
+	c.pivot_offset = c.size * 0.5
+	var tw := c.create_tween()
+	for a in [0.12, -0.10, 0.06, 0.0]:
+		tw.tween_property(c, "rotation", a, 0.08).set_trans(Tween.TRANS_SINE)
+
+
+# ---------------------------------------------------------------- État
 
 func _on_coins_changed(_c: int, _d: int, _r: StringName) -> void:
 	refresh_meta()
@@ -211,29 +360,30 @@ func refresh_meta() -> void:
 		var b: Button = feature_buttons[f]
 		var open := Progression.is_unlocked(f)
 		if open:
-			Loc.set_text(b, FEATURE_SHORT[f])
+			Loc.set_text(feature_labels[f], FEATURE_SHORT[f])
 		else:
-			Loc.set_text(b, "META_LEVEL_SHORT", [Progression.unlock_level(f)])
-		b.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
+			Loc.set_text(feature_labels[f], "META_LEVEL_SHORT", [Progression.unlock_level(f)])
+		(b.get_node("Icon") as CanvasItem).modulate = Color.WHITE if open else Color(0.55, 0.55, 0.55, 0.8)
+		feature_labels[f].modulate = Color.WHITE if open else Color(1, 1, 1, 0.75)
 	_badges[ProgressionCore.MISSIONS].visible = Missions.claimable_count() > 0
 	_badges[ProgressionCore.DAILY].visible = DailyRewards.can_claim()
 	_badges[ProgressionCore.ACHIEVEMENTS].visible = Achievements.claimable_count() > 0
-	var ch_open := Challenge.is_unlocked()
-	if ch_open:
-		Loc.set_text(challenge_button, "TITLE_CHALLENGE")
-	else:
-		Loc.set_text(challenge_button, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.CHALLENGE)])
-	challenge_button.modulate = Color.WHITE if ch_open else Color(1, 1, 1, 0.6)
+	_set_row_state(challenge_button, "TITLE_CHALLENGE", ProgressionCore.CHALLENGE, Challenge.is_unlocked())
 	_badges[ProgressionCore.CHALLENGE].visible = Challenge.can_play()
-	var or_open := Orders.is_unlocked()
-	if or_open:
-		Loc.set_text(orders_button, "TITLE_ORDERS")
+	_set_row_state(orders_button, "TITLE_ORDERS", ProgressionCore.ORDERS, Orders.is_unlocked())
+
+
+func _set_row_state(b: Button, key: String, f: StringName, open: bool) -> void:
+	if open:
+		Loc.set_text(b, key)
 	else:
-		Loc.set_text(orders_button, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.ORDERS)])
-	orders_button.modulate = Color.WHITE if or_open else Color(1, 1, 1, 0.6)
+		Loc.set_text(b, "META_LEVEL_SHORT", [Progression.unlock_level(f)])
+	b.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
 
 
-## Ouvre Missions / Cadeau / Album (fenêtre « verrouillé » sinon).
+# ---------------------------------------------------------------- Fenêtres
+
+## Ouvre Missions / Cadeau / Album / Succès (fenêtre « verrouillé » sinon).
 func open_feature(f: StringName) -> MetaModal:
 	if f == ProgressionCore.CHALLENGE and Progression.is_unlocked(f):
 		return open_challenge()
@@ -303,16 +453,16 @@ func _best_pill() -> Control:
 	holder.custom_minimum_size = PILL_SIZE
 	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"PillBest"
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(panel)
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"PillBest"
+	pill.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(pill)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", -10)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(col)
+	pill.add_child(col)
 	for line in [["TITLE_BIGGEST_FRUIT", 38, []],
 			["%s", 60, [Loc.fruit_name_key(FruitCatalogNames.def_of(SaveManager.best_rank).id)]]]:
 		var l := Label.new()

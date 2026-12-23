@@ -252,7 +252,7 @@ func test_title_orders_button_and_panel() -> void:
 	await wait_process_frames(3)
 	var t := m.title
 	var basket := TitleScreen.basket_screen_rect(t.get_viewport().get_visible_rect().size)
-	for b in [t.orders_button, t.challenge_button, t.settings_button]:
+	for b in [t.orders_button, t.challenge_button]:
 		assert_true(basket.encloses(b.get_global_rect()), "%s dans le cadre" % b.text)
 	assert_false(t.open_orders() is OrdersPanel, "verrouillé avant le niveau 2")
 	t.panel.close()

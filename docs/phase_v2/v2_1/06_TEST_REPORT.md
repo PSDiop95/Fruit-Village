@@ -65,3 +65,7 @@ vide). Les 63 nouveaux tests sont dans 4 fichiers nouveaux.
 - **Équilibrage des Commandes** : seuils d'étoiles et nombres de lâchers = valeurs de départ, à régler en jeu.
 - **Firebase réel** : les événements sont vérifiés avec le backend mémoire ; leur arrivée dans la console
   Firebase n'est pas vérifiée.
+
+## 5. Mise à jour du 30/11/2026 (menu principal)
+315/315 : + `test_title_menu.gd` (8). Une assertion de disposition du test de référence `test_fun.gd` a été
+adaptée à la nouvelle disposition demandée (Réglages en haut à gauche, hors du panier). Détail : `08_MENU_REDESIGN.md`.

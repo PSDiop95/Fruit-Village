@@ -26,9 +26,8 @@ func _rebuild() -> void:
 		42, UiTheme.WAX_ORANGE, true)
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(count_label)
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(920, 1150)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)

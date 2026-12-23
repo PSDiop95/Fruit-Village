@@ -179,9 +179,9 @@ func test_title_button_badge_and_panel() -> void:
 	add_child_autofree(m)
 	await wait_process_frames(3)
 	var t := m.title
-	var basket := TitleScreen.basket_screen_rect(t.get_viewport().get_visible_rect().size)
+	var screen := Rect2(Vector2.ZERO, t.get_viewport().get_visible_rect().size)
 	for f in t.feature_buttons:
-		assert_true(basket.encloses(t.feature_buttons[f].get_global_rect()), "%s dans le cadre" % f)
+		assert_true(screen.encloses(t.feature_buttons[f].get_global_rect()), "%s à l'écran" % f)
 	Achievements.core.add(&"merges", 1)
 	Achievements.check()
 	await wait_process_frames(1)

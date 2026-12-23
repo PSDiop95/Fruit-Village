@@ -29,9 +29,8 @@ func _rebuild() -> void:
 		UiTheme.WAX_ORANGE, true)
 	stars_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(stars_label)
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(900, 1100)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 12)
@@ -57,6 +56,7 @@ func _rebuild() -> void:
 			Loc.set_text(b, "ORDERS_ROW_LOCKED", [i + 1])
 			b.disabled = true
 			b.modulate = Color(1, 1, 1, 0.6)
+			b.add_theme_color_override("font_disabled_color", UiTheme.INK_SOFT)
 		list.add_child(b)
 		rows.append(b)
 

@@ -31,8 +31,8 @@
 ## 3. Points ouverts
 | # | Point | Gravité | Action |
 |---|---|---|---|
-| R1 | Aucun test sur appareil (A23) : tactile, lisibilité de l'écran titre (7 boutons), durée réelle d'un Défi / d'une Commande, démarrage avec 3 autoloads de plus | **Bloquant pour une sortie** | session de jeu sur A23 avec l'AAB release local |
-| R2 | CI distante non exécutée | Moyenne | commit + push de la branche, CI verte |
+| R1 | Test sur appareil (A23) **partiel** : installation, écran titre, défilement OK (`08`). Reste : jouer un Défi, une Commande, réclamer un succès, mode avion, démarrage à froid répété | **Bloquant pour une sortie** | session de jeu sur A23 |
+| R2 | CI distante | **Levé** | workflow Tests vert sur `5128fa7` (30/11/2026) ; à relancer après la refonte du menu |
 | R3 | Seuils d'étoiles et lâchers des 20 Commandes non réglés en jeu | Moyenne | ajuster `data/orders.tres` après R1 (valeurs = équilibrage → validation du propriétaire) |
 | R4 | Événements V2-1 non vérifiés dans la console Firebase (DebugView) | Faible | vérification lors de R1 |
 | R5 | Crashlytics reporté (G0-08, option 3) et démarrage A23 non mesuré (G0-10, risque accepté) — hérités de V2-0 | Faible | inchangé, suivi V2-0 |
@@ -50,3 +50,5 @@ concernent ni l'architecture ni le code ; elles portent sur la vérification ré
 
 La V2-2 ne démarre pas sans la validation explicite du propriétaire. Aucune publication store n'est autorisée par
 ce document.
+
+> 30/11/2026 — Refonte du menu principal et correctifs A23 : `08_MENU_REDESIGN.md`. Suite 315/315.
