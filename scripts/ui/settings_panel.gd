@@ -37,6 +37,7 @@ var close_button: Button
 var x_button: Button
 var consent_button: Button
 var privacy_button: Button
+var restore_button: Button
 var privacy_toggles: Dictionary = {}  # clé -> CheckButton (M4)
 
 
@@ -124,8 +125,35 @@ func _ready() -> void:
 	close_button.custom_minimum_size = Vector2(420, 120)
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(close)
-	box.add_child(close_button)
+	# V2-3 : restauration des achats (exigée par l'App Store), à côté de OK pour
+	# ne rien ajouter à la hauteur.
+	if IAP.is_available():
+		var bottom := HBoxContainer.new()
+		bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+		bottom.add_theme_constant_override("separation", 16)
+		box.add_child(bottom)
+		restore_button = _link_button("SHOP_RESTORE", _on_restore)
+		restore_button.add_theme_font_size_override("font_size", 32)
+		restore_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		restore_button.custom_minimum_size = Vector2(400, 120)
+		bottom.add_child(restore_button)
+		bottom.add_child(close_button)
+		IAP.restored.connect(_on_restored)
+	else:
+		box.add_child(close_button)
 	UiJuice.bounce_all(self)
+
+
+func _on_restore() -> void:
+	if IAP.restore():
+		restore_button.disabled = true
+		Loc.set_text(restore_button, "SHOP_RESTORING")
+
+
+func _on_restored(ok: bool, count: int) -> void:
+	restore_button.disabled = false
+	Loc.set_text(restore_button, "SHOP_RESTORE_FAILED" if not ok
+		else ("SHOP_RESTORED" if count > 0 else "SHOP_RESTORED_NONE"))
 
 
 func _link_button(text: String, cb: Callable) -> Button:

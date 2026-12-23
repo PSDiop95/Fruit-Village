@@ -51,6 +51,7 @@ func _on_coins_changed(_coins: int, delta: int, reason: StringName) -> void:
 
 func show_title() -> void:
 	AdsManager.begin()
+	IAP.begin()
 	_free_game()
 	_free_village()
 	_backdrop = _make_backdrop()

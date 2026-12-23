@@ -28,6 +28,7 @@ ALLOWED_PERMISSIONS = {
     "android.permission.INTERNET": "pubs, statistiques",
     "android.permission.ACCESS_NETWORK_STATE": "pub chargée seulement si réseau",
     "com.google.android.gms.permission.AD_ID": "identifiant publicitaire, AdMob",
+    "com.android.vending.BILLING": "achats intégrés (Google Play Billing, V2-3)",
     "android.permission.VIBRATE": "vibrations de jeu (désactivables)",
     "android.permission.POST_NOTIFICATIONS": "rappels quotidiens (Android 13+)",
     "android.permission.WAKE_LOCK": "WorkManager/Firebase : envoi différé des événements",

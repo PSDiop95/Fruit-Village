@@ -6,7 +6,8 @@ extends CanvasLayer
 ##   centre       : logo, « Plus gros fruit », grand bouton JOUER ;
 ##   sous JOUER   : DÉFI et COMMANDES ;
 ##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D) ;
-##   bas centre   : Mon Village ; sous Réglages : Rush (V2-2).
+##   bas centre   : Mon Village ; sous Réglages : Rush (V2-2) ;
+##   sous le niveau : Boutique (V2-3), masquée sans store.
 ## Les icônes sont modélisées dans Blender (tools/blender/menu_icons.py).
 ## Positions calculées depuis la zone sûre et le cadre du panier : tient de
 ## 9:16 à 9:21 sans rien faire déborder.
@@ -56,6 +57,8 @@ var village_button: Button
 var rush_button: Button
 var village_label: Label
 var rush_label: Label
+var shop_button: Button
+var shop_label: Label
 var orders_panel: OrdersPanel
 var challenge_panel: ChallengePanel
 var best_thumb: FruitThumb
@@ -89,6 +92,7 @@ func _ready() -> void:
 	_build_center(canvas, basket)
 	_build_bottom_bar(canvas)
 	_build_v22(canvas)
+	_build_shop(canvas)
 
 	# Entrée en cascade, puis vie discrète (Jouer respire, logo flotte).
 	var order: Array[Control] = [logo, top_bar, menu, bottom_bar]
@@ -109,6 +113,7 @@ func _ready() -> void:
 	Achievements.changed.connect(refresh_meta)
 	Village.changed.connect(refresh_meta)
 	Rush.changed.connect(refresh_meta)
+	IAP.changed.connect(refresh_meta)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
 	_start_wiggle()
@@ -266,6 +271,32 @@ func _build_v22(canvas: Vector2) -> void:
 	_badges[ProgressionCore.RUSH] = _add_badge(rush_button, ROUND_SETTINGS)
 
 
+## Boutique : symétrique du Rush, à droite. Pas de pastille d'appel (la boutique
+## ne réclame jamais l'attention).
+func _build_shop(canvas: Vector2) -> void:
+	shop_button = round_button("shop", ROUND_SETTINGS)
+	shop_button.position = Vector2(canvas.x - EDGE - ROUND_SETTINGS, EDGE + ROUND_SETTINGS + 28.0)
+	shop_button.pressed.connect(open_shop)
+	_root.add_child(shop_button)
+	shop_label = _cell_label("TITLE_SHOP", ROUND_LABEL)
+	shop_label.position = Vector2(canvas.x - EDGE - ROUND_SETTINGS - 24, shop_button.position.y + ROUND_SETTINGS - 4)
+	shop_label.size = Vector2(ROUND_SETTINGS + 48, 56)
+	ShopPanel.link_pill(coins_pill, open_shop)
+
+
+func open_shop() -> MetaModal:
+	if not IAP.is_available():
+		return null
+	if panel:
+		panel.close()
+	panel = ShopPanel.new()
+	_root.add_child(panel)
+	panel.closed.connect(func() -> void:
+		panel = null
+		refresh_meta())
+	return panel
+
+
 func _cell_label(key: String, px: int) -> Label:
 	var l := MetaUi.outlined("", px, UiTheme.CREAM, 10)
 	Loc.set_text(l, key)
@@ -399,6 +430,8 @@ func refresh_meta() -> void:
 	if coins_pill == null:
 		return
 	MetaUi.set_pill_amount(coins_pill, Wallet.coins())
+	shop_button.visible = IAP.is_available()
+	shop_label.visible = shop_button.visible
 	Loc.set_text(level_label, "META_LEVEL", [Progression.level()])
 	level_bar.value = Progression.core.progress_ratio()
 	for f in feature_buttons:

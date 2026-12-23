@@ -49,6 +49,8 @@ var _started: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	policy = InterstitialPolicy.new(config)
+	policy.no_ads = IAP.has_no_ads()
+	IAP.no_ads_changed.connect(_on_no_ads_changed)
 	SaveManager.register_system("ads", self)
 	policy.begin_session(clock.now())
 	var p: AdProvider
@@ -153,7 +155,17 @@ func show_privacy_options() -> void:
 
 # ---------------------------------------------------------------- Chargement
 
+## « Retirer les pubs » : plus d'interstitiel, ni même de chargement. Les vidéos
+## avec récompense restent proposées (choix du joueur).
+func _on_no_ads_changed(on: bool) -> void:
+	policy.no_ads = on
+	if not on:
+		_load(AdProvider.INTERSTITIAL)
+
+
 func _load(kind: StringName) -> void:
+	if kind == AdProvider.INTERSTITIAL and policy.no_ads:
+		return
 	if can_request and has_unit(kind) and not provider.is_loaded(kind):
 		provider.load_ad(kind)
 

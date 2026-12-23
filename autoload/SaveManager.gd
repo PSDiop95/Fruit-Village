@@ -53,6 +53,8 @@ var recovery: Recovery = Recovery.NONE
 ## V2-0 : écritures suspendues (copie du fichier suspect impossible à
 ## sécuriser) : le fichier d'origine n'est jamais écrasé.
 var writes_blocked: bool = false
+## V2-3 : la dernière écriture a-t-elle abouti ? (un achat n'est clos qu'après)
+var last_write_ok: bool = false
 
 var _systems: Dictionary = {}  # clé -> Object (save_state / load_state)
 ## Dernier état connu de CHAQUE section lue ou écrite, enregistrée ou non
@@ -143,6 +145,7 @@ func set_setting(key: StringName, value: Variant) -> void:
 
 func save_data() -> void:
 	_save_pending = false
+	last_write_ok = false
 	if writes_blocked:
 		push_warning("Sauvegarde suspendue : fichier d'origine conservé (voir integrity_issue)")
 		return
@@ -168,6 +171,7 @@ func save_data() -> void:
 	if err != OK:
 		push_warning("Sauvegarde impossible (%s) : %s" % [save_path, error_string(err)])
 		return
+	last_write_ok = true
 	# Copie de secours = dernier état écrit et vérifié par le jeu.
 	err = SaveCodec.write_atomic(backup_path(), text)
 	if err != OK:

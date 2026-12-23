@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/visual_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/palette.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/basket_frame.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/basket_frame_indigo.png" id="3b"]
 
 [resource]
 script = ExtResource("1")
@@ -48,6 +49,7 @@ cast_shadow_tone = 0.55
 background_color = Color(0.165, 0.525, 0.863, 1)
 basket_model = "res://assets/models/basket_calebasse.glb"
 basket_frame = ExtResource("3")
+basket_frame_indigo = ExtResource("3b")
 stall_model = "res://assets/models/stall_sandaga.glb"
 decor_haze_color = Color(0.79, 0.92, 0.98, 1)
 passant_depth = 13.0

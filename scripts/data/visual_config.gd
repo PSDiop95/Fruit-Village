@@ -83,6 +83,8 @@ extends Resource
 @export var basket_frame_z: float = -1.8
 ## M4 : teinte du cadre « panier doré » (récompense album complet).
 @export var basket_gold_tint: Color = Color(1.0, 0.86, 0.42)
+## V2-3 : cadre « indigo » du pack de démarrage (tools/make_basket_skins.py).
+@export var basket_frame_indigo: Texture2D
 
 @export_group("Mascotte")
 ## Singe articulé (tools/blender/mascot_singe.py) assis sur le coin du cadre.

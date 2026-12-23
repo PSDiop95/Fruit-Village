@@ -16,6 +16,7 @@ var scene: VillageScene
 var selected: StringName = &""
 var back_button: Button
 var coins_pill: PanelContainer
+var shop: ShopPanel
 var build_button: Button
 var collect_button: Button
 var double_button: Button
@@ -92,6 +93,7 @@ func _build_top(canvas: Vector2) -> void:
 	coins_pill = MetaUi.coin_pill(Wallet.coins(), 50)
 	coins_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right.add_child(coins_pill)
+	ShopPanel.link_pill(coins_pill, open_shop)
 
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"Pill"
@@ -425,7 +427,9 @@ func select(id: StringName) -> void:
 
 
 func _on_back() -> void:
-	if selected != &"":
+	if shop:
+		shop.close()
+	elif selected != &"":
 		select(&"")
 	else:
 		back_pressed.emit()
@@ -499,6 +503,14 @@ func _sound(s: AudioStream) -> void:
 
 
 ## Compteur de pièces qui défile jusqu'au nouveau solde.
+## V2-3 : boutique par-dessus le village (pastille de pièces « + »).
+func open_shop() -> void:
+	if shop == null and IAP.is_available():
+		shop = ShopPanel.new()
+		_root.add_child(shop)
+		shop.closed.connect(func() -> void: shop = null)
+
+
 func _on_coins(coins: int, _d: int, _r: StringName) -> void:
 	if _coin_tween:
 		_coin_tween.kill()

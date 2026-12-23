@@ -43,6 +43,10 @@ FIREBASE_SHA256="da7273def2ff744efacaab70e2ad863d65a4225ec401f5335de40a19df8170c
 FIREBASE_SDK_URL="https://github.com/firebase/firebase-ios-sdk/releases/download/12.16.0/Firebase.zip"
 FIREBASE_SDK_SHA256="f4c409ce42aa5c0506f12842bf524ce23ea1a2a6705bfdbc4b16e9e0845c13ba"
 
+# Achats intégrés (StoreKit 2, V2-3). 0.4.0 = Godot 4.7 ; 0.5.0 exige Godot 4.8.
+IAP_URL="https://github.com/hrk4649/godot_ios_plugin_iap/releases/download/0.4.0/ios-in-app-purchase-v0.4.0.zip"
+IAP_SHA256="578800e79f2bcd8719eb00e4f80d036960518ec1b113c7b47626f95a8aeda87a"
+
 die() { echo "ERREUR : $*" >&2; exit 1; }
 # Firebase lié en statique : aucun framework Firebase / Google copié dans
 # l'app (ils y seraient re-signés par nous : refus ITMS-91065), mais leurs
@@ -107,6 +111,10 @@ if [ ! -f ios/plugins/firebase_core/firebase_core.gdip ]; then
 	cp -R "$WORK/fb/godotx_firebase/ios/plugins/." ios/plugins/
 	python3 tools/ios/firebase_ios.py ios/plugins "$WORK/fbsdk/Firebase"
 fi
+if [ ! -f ios/plugins/ios-in-app-purchase/ios-in-app-purchase.gdip ]; then
+	fetch "$IAP_URL" "$WORK/ios-iap.zip" 256 "$IAP_SHA256"
+	unzip -q -o "$WORK/ios-iap.zip" "ios/plugins/ios-in-app-purchase/*" -d .
+fi
 # Chaque SDK Firebase / Google doit porter la signature de Google (ITMS-91065).
 for xcf in ios/plugins/firebase_*/*.xcframework; do
 	case "$(basename "$xcf")" in Godotx*) continue ;; esac
@@ -147,6 +155,7 @@ else
 	"$GODOT" --headless --path . --export-debug "$PRESET" "$OUT_DIR/FruitVillage.ipa" > "$OUT_DIR/export.log" 2>&1 || true
 fi
 [ -d "$PROJECT" ] || { tail -40 "$OUT_DIR/export.log"; die "projet Xcode non produit"; }
+grep -q "ios-in-app-purchase" "$PROJECT/project.pbxproj" || die "plugin d'achats absent du projet Xcode"
 # Godot recopie les xcframeworks sans leurs liens symboliques (tranches macOS :
 # Versions/Current, Headers…) : la signature Google ne correspond plus et
 # Xcode refuse la compilation. On remet les originaux à l'identique (cp -R de

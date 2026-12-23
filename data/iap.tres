@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="IapConfig" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/iap_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/iap_product_def.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/no_ads.png" id="i_no_ads"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/starter.png" id="i_starter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coins_s.png" id="i_coins_s"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coins_m.png" id="i_coins_m"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coins_l.png" id="i_coins_l"]
+
+[sub_resource type="Resource" id="no_ads"]
+script = ExtResource("2")
+id = &"fv_no_ads"
+consumable = false
+coins = 0
+powerups = {}
+no_ads = true
+basket_skin = &""
+icon = ExtResource("i_no_ads")
+badge_key = ""
+mock_price = "2,99 €"
+
+[sub_resource type="Resource" id="starter"]
+script = ExtResource("2")
+id = &"fv_starter"
+consumable = false
+coins = 1500
+powerups = {&"shake": 2, &"pestle": 2, &"swap": 2, &"grow": 2}
+no_ads = false
+basket_skin = &"indigo"
+icon = ExtResource("i_starter")
+badge_key = "SHOP_BADGE_ONCE"
+mock_price = "1,99 €"
+
+[sub_resource type="Resource" id="coins_s"]
+script = ExtResource("2")
+id = &"fv_coins_s"
+consumable = true
+coins = 1200
+powerups = {}
+no_ads = false
+basket_skin = &""
+icon = ExtResource("i_coins_s")
+badge_key = ""
+mock_price = "0,99 €"
+
+[sub_resource type="Resource" id="coins_m"]
+script = ExtResource("2")
+id = &"fv_coins_m"
+consumable = true
+coins = 4000
+powerups = {}
+no_ads = false
+basket_skin = &""
+icon = ExtResource("i_coins_m")
+badge_key = ""
+mock_price = "2,99 €"
+
+[sub_resource type="Resource" id="coins_l"]
+script = ExtResource("2")
+id = &"fv_coins_l"
+consumable = true
+coins = 9000
+powerups = {}
+no_ads = false
+basket_skin = &""
+icon = ExtResource("i_coins_l")
+badge_key = "SHOP_BADGE_BEST"
+mock_price = "4,99 €"
+
+[resource]
+script = ExtResource("1")
+enabled = true
+products = Array[ExtResource("2")]([SubResource("no_ads"), SubResource("starter"), SubResource("coins_s"), SubResource("coins_m"), SubResource("coins_l")])
+start_delay = 3.0
+purchase_timeout = 180.0
+refresh_interval = 60.0
+retry_delays = PackedFloat32Array(10, 30, 120)

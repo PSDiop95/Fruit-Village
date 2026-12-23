@@ -108,13 +108,16 @@ func _on_setting_changed(key: StringName, _value: Variant) -> void:
 		apply_basket_skin()
 
 
-## M4 : habillage du panier (« gold » = album complet).
+## Habillage du panier : « gold » = album complet (M4), « indigo » = pack de
+## démarrage (V2-3).
 func apply_basket_skin() -> void:
 	if frame == null:
 		return
-	var gold := str(SaveManager.get_setting(&"basket_skin")) == "gold"
-	(frame.mesh.material as StandardMaterial3D).albedo_color = \
-		_frame_tint * config.basket_gold_tint if gold else _frame_tint
+	var skin := str(SaveManager.get_setting(&"basket_skin"))
+	var mat := frame.mesh.material as StandardMaterial3D
+	mat.albedo_color = _frame_tint * config.basket_gold_tint if skin == "gold" else _frame_tint
+	mat.albedo_texture = config.basket_frame_indigo \
+		if skin == "indigo" and config.basket_frame_indigo else config.basket_frame
 
 
 ## Le panier a un habillage (cadre peint ou modèle) : pas de boîtes placeholder.

@@ -287,6 +287,26 @@ func test_ios_build_uses_signed_firebase_sdk() -> void:
 	assert_string_contains(py, 'gdip_set(text, "linked", deps)')
 
 
+## V2-3 : plugins d'achats épinglés et activés (Android : addon versionné ; iOS :
+## téléchargé par la CI avec empreinte).
+func test_iap_plugins_ready() -> void:
+	var enabled: PackedStringArray = ProjectSettings.get_setting("editor_plugins/enabled")
+	assert_true(enabled.has("res://addons/GodotGooglePlayBilling/plugin.cfg"))
+	var cfg := ConfigFile.new()
+	assert_eq(cfg.load("res://addons/GodotGooglePlayBilling/plugin.cfg"), OK)
+	assert_eq(cfg.get_value("plugin", "name"), GoogleBillingIap.SINGLETON)
+	assert_eq(cfg.get_value("plugin", "version"), "3.3.0")
+	for v in ["debug", "release"]:
+		assert_true(FileAccess.file_exists(
+			"res://addons/GodotGooglePlayBilling/bin/%s/GodotGooglePlayBilling-%s.aar" % [v, v]))
+	var all := _presets()
+	if all.has(IOS_PRESET):
+		assert_true(all[IOS_PRESET]["options"].get("plugins/%s" % StoreKitIap.SINGLETON, false))
+	var sh := FileAccess.get_file_as_string("res://tools/ios/build_ios.sh")
+	assert_string_contains(sh, 'IAP_SHA256="578800e79f2bcd8719eb00e4f80d036960518ec1b113c7b47626f95a8aeda87a"')
+	assert_string_contains(sh, "plugin d'achats absent du projet Xcode")
+
+
 ## Push FCM Android : module messaging exporté, icône et canal des rappels.
 func test_android_push_ready() -> void:
 	var all := _presets()

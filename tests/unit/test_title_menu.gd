@@ -131,7 +131,7 @@ func _title_at(h: int) -> TitleScreen:
 
 func _interactive(t: TitleScreen) -> Array[Control]:
 	var out: Array[Control] = [t.settings_button, t.play_button, t.challenge_button, t.orders_button,
-		t.village_button, t.rush_button]
+		t.village_button, t.rush_button, t.shop_button]
 	for f in t.feature_buttons:
 		out.append(t.feature_buttons[f])
 	return out

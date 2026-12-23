@@ -387,3 +387,30 @@ TUTO_MERGE,Deux fruits identiques fusionnent !,Two identical fruits merge!
 TUTO_CHAIN,Enchaîne les fusions pour lancer la Fièvre,Chain merges to start the Fever
 NOTIF_CHEST_TITLE,Ton coffre est plein,Your chest is full
 NOTIF_CHEST_BODY,Le village a bien travaillé. Viens récolter tes pièces !,The village has been busy. Come and collect your coins!
+TITLE_SHOP,Boutique,Shop
+FEATURE_SHOP,Boutique,Shop
+SHOP_FV_NO_ADS_NAME,Retirer les pubs,Remove ads
+SHOP_FV_NO_ADS_DESC,Plus aucune pub entre les parties. Les vidéos avec cadeau restent à ton choix.,No more ads between games. Reward videos stay optional.
+SHOP_FV_STARTER_NAME,Pack de démarrage,Starter pack
+SHOP_FV_STARTER_DESC,"%s pièces, 2 power-ups de chaque et le panier indigo.","%s coins, 2 of each power-up and the indigo basket."
+SHOP_FV_COINS_S_NAME,Poignée de pièces,Handful of coins
+SHOP_FV_COINS_M_NAME,Piles de pièces,Stacks of coins
+SHOP_FV_COINS_L_NAME,Coffre de pièces,Chest of coins
+SHOP_BADGE_ONCE,Une seule fois,One time only
+SHOP_BADGE_BEST,Meilleur prix,Best value
+SHOP_OWNED,Acquis,Owned
+SHOP_SKIN_ON,Utiliser,Use
+SHOP_SKIN_OFF,Retirer,Remove
+SHOP_RESTORE,Restaurer mes achats,Restore purchases
+SHOP_FAIR,Le jeu reste entièrement jouable sans achat.,The game is fully playable without buying anything.
+SHOP_CONNECTING,Connexion au magasin…,Connecting to the store…
+SHOP_BUYING,Achat en cours…,Purchase in progress…
+SHOP_GRANTED,Merci ! Ton achat est livré.,Thank you! Your purchase is delivered.
+SHOP_PENDING,Paiement en attente. Ton achat arrivera dès sa validation.,Payment pending. Your purchase will arrive once it is approved.
+SHOP_CANCELLED,Achat annulé. Rien n'a été débité.,Purchase cancelled. You were not charged.
+SHOP_FAILED,L'achat n'a pas abouti. Réessaie plus tard.,The purchase did not go through. Try again later.
+SHOP_RESTORING,Recherche de tes achats…,Looking for your purchases…
+SHOP_RESTORED,Achats restaurés.,Purchases restored.
+SHOP_RESTORED_NONE,Aucun achat à restaurer sur ce compte.,No purchases to restore on this account.
+SHOP_RESTORE_FAILED,Magasin injoignable. Vérifie ta connexion.,Store unreachable. Check your connection.
+SHOP_WALLET_FULL,Ton porte-monnaie est presque plein.,Your wallet is almost full.

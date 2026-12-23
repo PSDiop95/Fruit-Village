@@ -17,6 +17,8 @@ var last_rewarded: float = -1e12
 var session_start: float = 0.0
 ## Un rewarded a été vu depuis la dernière fin de partie.
 var rewarded_since_game_end: bool = false
+## V2-3 : « Retirer les pubs » acheté (non persisté ici : voir IAP).
+var no_ads: bool = false
 
 
 func _init(p_config: AdsConfig) -> void:
@@ -48,6 +50,8 @@ func on_interstitial_shown(now: float) -> void:
 func block_reason(now: float) -> String:
 	if not config.interstitial_enabled:
 		return "disabled"
+	if no_ads:
+		return "no_ads"
 	if lifetime_games < config.interstitial_min_lifetime_games:
 		return "too_early_lifetime"
 	if now - session_start < config.interstitial_session_grace_seconds:
