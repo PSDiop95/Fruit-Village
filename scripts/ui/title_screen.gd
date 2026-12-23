@@ -5,7 +5,8 @@ extends CanvasLayer
 ##   haut droite  : pièces + niveau (barre de progression) ;
 ##   centre       : logo, « Plus gros fruit », grand bouton JOUER ;
 ##   sous JOUER   : DÉFI et COMMANDES ;
-##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D).
+##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D) ;
+##   bas centre   : Mon Village ; sous Réglages : Rush (V2-2).
 ## Les icônes sont modélisées dans Blender (tools/blender/menu_icons.py).
 ## Positions calculées depuis la zone sûre et le cadre du panier : tient de
 ## 9:16 à 9:21 sans rien faire déborder.
@@ -15,6 +16,9 @@ signal play_pressed
 signal challenge_pressed
 ## V2-1 : Commande choisie.
 signal order_pressed(index: int)
+## V2-2
+signal rush_pressed
+signal village_pressed
 
 const LOGO := "res://assets/branding/fruit-village-logo.png"
 const ICON_DIR := "res://assets/ui/icons/"
@@ -32,6 +36,9 @@ const ROUND_SETTINGS := 132.0
 const ROUND_LABEL := 36
 const ROUND_CELL := Vector2(176, 206)
 const GAP := 40.0
+## Mon Village : plus grand que ses voisins, il dépasse de la barre du bas.
+const ROUND_VILLAGE := 196.0
+const VILLAGE_CELL := Vector2(280, 252)
 ## Libellés courts des boutons Missions / Cadeau / Album / Succès (clés Loc).
 const FEATURE_SHORT := {ProgressionCore.MISSIONS: "TITLE_MISSIONS", ProgressionCore.DAILY: "TITLE_DAILY",
 	ProgressionCore.ALBUM: "TITLE_ALBUM", ProgressionCore.ACHIEVEMENTS: "TITLE_ACHIEVEMENTS"}
@@ -45,6 +52,10 @@ var play_button: Button
 var settings_button: Button
 var challenge_button: Button
 var orders_button: Button
+var village_button: Button
+var rush_button: Button
+var village_label: Label
+var rush_label: Label
 var orders_panel: OrdersPanel
 var challenge_panel: ChallengePanel
 var best_thumb: FruitThumb
@@ -77,6 +88,7 @@ func _ready() -> void:
 	_build_top_bar(canvas)
 	_build_center(canvas, basket)
 	_build_bottom_bar(canvas)
+	_build_v22(canvas)
 
 	# Entrée en cascade, puis vie discrète (Jouer respire, logo flotte).
 	var order: Array[Control] = [logo, top_bar, menu, bottom_bar]
@@ -95,6 +107,8 @@ func _ready() -> void:
 	Challenge.changed.connect(refresh_meta)
 	Orders.changed.connect(refresh_meta)
 	Achievements.changed.connect(refresh_meta)
+	Village.changed.connect(refresh_meta)
+	Rush.changed.connect(refresh_meta)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
 	_start_wiggle()
@@ -167,7 +181,7 @@ func _build_center(canvas: Vector2, basket: Rect2) -> void:
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Le bas du panier peut passer sous la barre du bas (écrans 9:16) : le
 	# groupe se centre dans la partie du panier qui reste libre.
-	var free_bottom := minf(basket.end.y, canvas.y - EDGE - ROUND_CELL.y - 12.0)
+	var free_bottom := minf(basket.end.y, canvas.y - EDGE - VILLAGE_CELL.y - 12.0)
 	menu.position = Vector2(basket.position.x, basket.position.y)
 	menu.size = Vector2(basket.size.x, maxf(free_bottom - basket.position.y, 0.0))
 	_root.add_child(menu)
@@ -230,6 +244,34 @@ func _feature_cell(f: StringName, pos: Vector2) -> void:
 	cell.add_child(l)
 	feature_labels[f] = l
 	_badges[f] = _add_badge(b, ROUND)
+
+
+## Mon Village (bas centre) et Rush (sous Réglages).
+func _build_v22(canvas: Vector2) -> void:
+	village_button = round_button("village", ROUND_VILLAGE)
+	village_button.position = Vector2((canvas.x - ROUND_VILLAGE) * 0.5, canvas.y - EDGE - VILLAGE_CELL.y)
+	village_button.pressed.connect(func() -> void: village_pressed.emit())
+	_root.add_child(village_button)
+	village_label = _cell_label("TITLE_VILLAGE", 42)
+	village_label.position = Vector2((canvas.x - VILLAGE_CELL.x) * 0.5, canvas.y - EDGE - VILLAGE_CELL.y + ROUND_VILLAGE - 6)
+	village_label.size = Vector2(VILLAGE_CELL.x, VILLAGE_CELL.y - ROUND_VILLAGE + 6)
+	_badges[ProgressionCore.VILLAGE] = _add_badge(village_button, ROUND_VILLAGE)
+	rush_button = round_button("rush", ROUND_SETTINGS)
+	rush_button.position = Vector2(EDGE, EDGE + ROUND_SETTINGS + 28.0)
+	rush_button.pressed.connect(func() -> void: open_feature(ProgressionCore.RUSH))
+	_root.add_child(rush_button)
+	rush_label = _cell_label("TITLE_RUSH", ROUND_LABEL)
+	rush_label.position = Vector2(EDGE - 20, rush_button.position.y + ROUND_SETTINGS - 4)
+	rush_label.size = Vector2(ROUND_SETTINGS + 40, 56)
+	_badges[ProgressionCore.RUSH] = _add_badge(rush_button, ROUND_SETTINGS)
+
+
+func _cell_label(key: String, px: int) -> Label:
+	var l := MetaUi.outlined("", px, UiTheme.CREAM, 10)
+	Loc.set_text(l, key)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(l)
+	return l
 
 
 ## Bouton orange large avec icône 3D (Défi, Commandes).
@@ -323,6 +365,9 @@ func _start_wiggle() -> void:
 		for f in feature_buttons:
 			if _badges[f].visible:
 				_wiggle(feature_buttons[f])
+		for v in [[village_button, ProgressionCore.VILLAGE], [rush_button, ProgressionCore.RUSH]]:
+			if _badges[v[1]].visible:
+				_wiggle(v[0])
 		for b in [challenge_button, orders_button]:
 			var key: StringName = ProgressionCore.CHALLENGE if b == challenge_button else ProgressionCore.ORDERS
 			if _badges[key].visible:
@@ -371,6 +416,14 @@ func refresh_meta() -> void:
 	_set_row_state(challenge_button, "TITLE_CHALLENGE", ProgressionCore.CHALLENGE, Challenge.is_unlocked())
 	_badges[ProgressionCore.CHALLENGE].visible = Challenge.can_play()
 	_set_row_state(orders_button, "TITLE_ORDERS", ProgressionCore.ORDERS, Orders.is_unlocked())
+	_badges[ProgressionCore.VILLAGE].visible = Village.has_action()
+	var rush_open := Rush.is_unlocked()
+	if rush_open:
+		Loc.set_text(rush_label, "TITLE_RUSH")
+	else:
+		Loc.set_text(rush_label, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.RUSH)])
+	(rush_button.get_node("Icon") as CanvasItem).modulate = Color.WHITE if rush_open else Color(0.55, 0.55, 0.55, 0.8)
+	_badges[ProgressionCore.RUSH].visible = rush_open and Rush.plays == 0
 
 
 func _set_row_state(b: Button, key: String, f: StringName, open: bool) -> void:
@@ -401,6 +454,12 @@ func open_feature(f: StringName) -> MetaModal:
 			ProgressionCore.MISSIONS: panel = MissionsPanel.new()
 			ProgressionCore.DAILY: panel = DailyPanel.new()
 			ProgressionCore.ACHIEVEMENTS: panel = AchievementsPanel.new()
+			ProgressionCore.RUSH:
+				var rp := RushPanel.new()
+				rp.play_requested.connect(func() -> void:
+					rp.close()
+					rush_pressed.emit())
+				panel = rp
 			_: panel = AlbumPanel.new()
 	_root.add_child(panel)
 	panel.closed.connect(func() -> void:

@@ -164,6 +164,8 @@ static func feature_key(f: StringName) -> String:
 		ProgressionCore.CHALLENGE: return "FEATURE_CHALLENGE"
 		ProgressionCore.ORDERS: return "FEATURE_ORDERS"
 		ProgressionCore.ACHIEVEMENTS: return "FEATURE_ACHIEVEMENTS"
+		ProgressionCore.RUSH: return "FEATURE_RUSH"
+		ProgressionCore.VILLAGE: return "FEATURE_VILLAGE"
 	return String(f)
 
 

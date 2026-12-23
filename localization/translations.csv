@@ -313,3 +313,77 @@ ACH_STREAK_30_DESC,Atteins une série de %d jours.,Reach a %d-day streak.
 ALBUM_BAOBAB_NAME,Baobab,Baobab
 ALBUM_BAOBAB_LORE,"Deux Pains de singe ont fait pousser un baobab ! Arbre à palabres des villages d'Afrique de l'Ouest, il peut vivre plus de mille ans. Son fruit, le pain de singe, donne le bouye, une boisson très appréciée au Sénégal.","Two Monkey breads grew a baobab! The palaver tree of West African villages, it can live for more than a thousand years. Its fruit, monkey bread, is used to make bouye, a drink much loved in Senegal."
 ALBUM_STAMPS,Tampons du marché : %d / %d,Market stamps: %d / %d
+FEATURE_VILLAGE,Mon Village,My Village
+FEATURE_RUSH,Rush du marché,Market Rush
+TITLE_VILLAGE,Mon Village,My Village
+TITLE_RUSH,Rush,Rush
+VILLAGE_LEVEL,Village niveau %d / %d,Village level %d / %d
+VILLAGE_NEXT_GIFT,Prochain cadeau au niveau %d : %s pièces,Next gift at level %d: %s coins
+VILLAGE_COMPLETE,"Village terminé. Bravo, chef !","Village complete. Well done, chief!"
+VILLAGE_BUILD,Construire,Build
+VILLAGE_UPGRADE,Améliorer,Upgrade
+VILLAGE_MAX,Niveau maximum,Maximum level
+VILLAGE_MAX_SHORT,MAX,MAX
+VILLAGE_LEVEL_SHORT,Niv. %d,Lv. %d
+VILLAGE_LOCKED,S'ouvre au village niveau %d,Opens at village level %d
+VILLAGE_MISSING,Il manque %s pièces,%s coins short
+VILLAGE_PLAY_TO_EARN,Jouer pour gagner des pièces,Play to earn coins
+VILLAGE_CHEST_RATE,%s pièces par heure,%s coins per hour
+VILLAGE_CHEST_FULL,Coffre plein !,Chest full!
+VILLAGE_CHEST_EMPTY,Construis pour gagner des pièces même hors du jeu,Build to earn coins even while you are away
+VILLAGE_COLLECT,Récolter,Collect
+VILLAGE_DOUBLE,Doubler,Double
+VILLAGE_COLLECTED,+%s pièces,+%s coins
+VILLAGE_BUILT,%s niveau %d !,%s level %d!
+VILLAGE_MILESTONE,Palier %d ! +%s pièces,Milestone %d! +%s coins
+VILLAGE_BAOBAB_GREW,Le baobab grandit !,The baobab is growing!
+VILLAGE_INCOME,%s pièces par heure,%s coins per hour
+VILLAGE_NOW,Bonus actuel,Current bonus
+VILLAGE_AFTER,Après travaux,After the work
+VILLAGE_NONE,Aucun,None
+VILLAGE_MARCHE_NAME,Le marché,The market
+VILLAGE_MARCHE_DESC,Chaque partie rapporte plus de pièces.,Every game pays more coins.
+VILLAGE_PUITS_NAME,Le puits,The well
+VILLAGE_PUITS_DESC,Le coffre se remplit plus longtemps en ton absence.,The chest keeps filling longer while you are away.
+VILLAGE_VERGER_NAME,Le verger,The orchard
+VILLAGE_VERGER_DESC,Plus de fruits dorés tombent dans le panier.,More golden fruits fall into the basket.
+VILLAGE_SABAR_NAME,La place du sabar,The sabar square
+VILLAGE_SABAR_DESC,La Fièvre du marché dure plus longtemps.,Market Fever lasts longer.
+VILLAGE_ATELIER_NAME,Le garage du car rapide,The car rapide garage
+VILLAGE_ATELIER_DESC,Plus de temps au départ du Rush.,More time at the start of a Rush.
+VILLAGE_PIROGUE_NAME,Les pirogues,The pirogues
+VILLAGE_PIROGUE_DESC,La carambole magique arrive plus vite.,The magic star fruit comes sooner.
+PERK_COINS,+%d %% de pièces,+%d%% coins
+PERK_CHEST,+%d h de coffre,+%d h of chest
+PERK_GOLD,+%d %% de fruits dorés,+%d%% golden fruits
+PERK_FEVER,+%s s de Fièvre,+%s s of Fever
+PERK_RUSH,+%d s de Rush,+%d s of Rush
+PERK_JOKER,Carambole %d combos plus tôt,Star fruit %d combos sooner
+HUD_FEVER,Fièvre du marché,Market Fever
+JUICE_FEVER,FIÈVRE !,FEVER!
+JUICE_FEVER_SUB,Points x2,Points x2
+JUICE_JOKER,Carambole magique !,Magic star fruit!
+JUICE_JOKER_SUB,Elle fusionne avec tous les fruits,It merges with any fruit
+JUICE_BOMB,Piment explosif !,Explosive chili!
+JUICE_BOMB_SUB,Il fait sauter les petits fruits,It blows up small fruits
+JUICE_GOLD,Fruit doré !,Golden fruit!
+JUICE_TIME_BONUS,+%d s,+%d s
+JUICE_NEAR_RECORD,Encore %d points pour ton record !,%d more points for your record!
+JUICE_NEW_RECORD,Nouveau record !,New record!
+RUSH_INFO,90 secondes pour marquer un maximum.\nLes combos et les gros fruits ajoutent du temps.,90 seconds to score as much as you can.\nCombos and big fruits add time.
+RUSH_BEST,Record : %s,Best: %s
+RUSH_NO_BEST,Pas encore de record,No record yet
+RUSH_PLAY,Lancer le Rush,Start the Rush
+RUSH_TIME_UP,Temps écoulé !,Time's up!
+RUSH_READY,Lâche un fruit pour lancer le chrono,Drop a fruit to start the clock
+OVER_NEAR_RECORD,Plus que %s points pour ton record !,Only %s points short of your record!
+OVER_GOLD,Fruits dorés : +%d pièces,Golden fruits: +%d coins
+OVER_VILLAGE_BONUS,Bonus du marché : +%d pièces,Market bonus: +%d coins
+OVER_CAN_BUILD,Construire : %s,Build: %s
+OVER_VILLAGE_GOAL,%s : encore %s pièces,%s: %s coins to go
+OVER_GO_VILLAGE,Mon Village,My Village
+TUTO_DRAG,"Glisse pour viser, relâche pour lâcher","Slide to aim, release to drop"
+TUTO_MERGE,Deux fruits identiques fusionnent !,Two identical fruits merge!
+TUTO_CHAIN,Enchaîne les fusions pour lancer la Fièvre,Chain merges to start the Fever
+NOTIF_CHEST_TITLE,Ton coffre est plein,Your chest is full
+NOTIF_CHEST_BODY,Le village a bien travaillé. Viens récolter tes pièces !,The village has been busy. Come and collect your coins!

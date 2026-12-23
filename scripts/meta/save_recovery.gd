@@ -54,6 +54,16 @@ static func fence(trusted: Dictionary, suspect: Dictionary) -> Dictionary:
 		var t: Dictionary = t_sys["collection"]
 		t["completion_claimed"] = bool(t.get("completion_claimed", false)) \
 			or bool(s_sys["collection"].get("completion_claimed", false))
+	# V2-2 : coffre du village déjà vidé (même production jamais versée deux fois).
+	if t_sys.get("village") is Dictionary and s_sys.get("village") is Dictionary:
+		var t: Dictionary = t_sys["village"]
+		var s: Dictionary = s_sys["village"]
+		var tt := _int(t.get("last_time", 0))
+		var st := _int(s.get("last_time", 0))
+		if st > tt and st <= tt + FENCE_DAYS * 86400:
+			t["last_time"] = st
+		if _int(s.get("collected_total", 0)) > _int(t.get("collected_total", 0)):
+			t["chest"] = 0.0
 	return out
 
 

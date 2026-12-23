@@ -22,6 +22,8 @@ func _ready() -> void:
 		if k == &"notifications_on":
 			reschedule())
 	Progression.level_up.connect(_on_level_up)
+	Village.built.connect(func(_id: StringName, _lv: int) -> void: reschedule())
+	Village.collected.connect(func(_c: int) -> void: reschedule())
 	# Textes des rappels dans la nouvelle langue (V2-0).
 	Locale.changed.connect(func(_l: String) -> void: reschedule())
 	reschedule.call_deferred()
@@ -63,13 +65,19 @@ func use_backend(b: NotificationBackend) -> void:
 
 
 func reschedule() -> void:
-	for id in [NotificationPlanner.ID_REMINDER, NotificationPlanner.ID_STREAK]:
+	for id in [NotificationPlanner.ID_REMINDER, NotificationPlanner.ID_STREAK,
+			NotificationPlanner.ID_CHEST]:
 		backend.cancel(id)
 	if not bool(SaveManager.get_setting(&"notifications_on")) or not DailyRewards.is_unlocked():
 		return
 	var core := DailyRewards.core
 	var plan := NotificationPlanner.plan(clock, DailyRewards.config,
 		core.claimed_today(clock.today()), core.streak)
+	Village.core.accrue(Village.clock().now(), DailyRewards.coherent())
+	var chest := NotificationPlanner.plan_chest(clock, Village.config, Village.core.seconds_to_full(),
+		plan, DailyRewards.config.notifications_max_per_day)
+	if not chest.is_empty():
+		plan.append(chest)
 	for n in plan:
 		backend.schedule(n["id"], n["delay"], n["title"], n["text"])
 

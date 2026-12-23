@@ -130,7 +130,8 @@ func _title_at(h: int) -> TitleScreen:
 
 
 func _interactive(t: TitleScreen) -> Array[Control]:
-	var out: Array[Control] = [t.settings_button, t.play_button, t.challenge_button, t.orders_button]
+	var out: Array[Control] = [t.settings_button, t.play_button, t.challenge_button, t.orders_button,
+		t.village_button, t.rush_button]
 	for f in t.feature_buttons:
 		out.append(t.feature_buttons[f])
 	return out
@@ -149,6 +150,8 @@ func test_layout_fits_every_ratio_without_overlap() -> void:
 					"%d : %s / %s sans chevauchement" % [h, controls[i], controls[j]])
 		for f in t.feature_labels:
 			assert_true(screen.encloses(t.feature_labels[f].get_global_rect()), "%d : libellé %s" % [h, f])
+		assert_true(screen.encloses(t.village_label.get_global_rect()), "%d : libellé Mon Village" % h)
+		assert_false(t.rush_button.get_global_rect().intersects(t.menu.get_global_rect()), "%d : Rush hors du panier" % h)
 		assert_lt(t.logo.get_global_rect().end.y, t.play_button.get_global_rect().position.y)
 		assert_lt(t.top_bar.get_global_rect().end.y, t.logo.get_global_rect().position.y + 1.0, "%d : logo sous la barre" % h)
 

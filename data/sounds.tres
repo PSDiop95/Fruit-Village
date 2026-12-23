@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/sound_bank.gd" id="1"]
 [ext_resource type="AudioStream" path="res://assets/sfx/drop.wav" id="drop"]
@@ -34,6 +34,15 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/voice_cest_doux.wav" id="v_doux"]
 [ext_resource type="AudioStream" path="res://assets/sfx/voice_ca_cest_fort.wav" id="v_fort"]
 [ext_resource type="AudioStream" path="res://assets/sfx/voice_gaaw.wav" id="v_gaaw"]
+[ext_resource type="AudioStream" path="res://assets/sfx/fever_start.wav" id="v22_fever_start"]
+[ext_resource type="AudioStream" path="res://assets/sfx/fever_end.wav" id="v22_fever_end"]
+[ext_resource type="AudioStream" path="res://assets/sfx/gold.wav" id="v22_gold"]
+[ext_resource type="AudioStream" path="res://assets/sfx/special.wav" id="v22_special"]
+[ext_resource type="AudioStream" path="res://assets/sfx/explosion.wav" id="v22_explosion"]
+[ext_resource type="AudioStream" path="res://assets/sfx/build.wav" id="v22_build"]
+[ext_resource type="AudioStream" path="res://assets/sfx/milestone.wav" id="v22_milestone"]
+[ext_resource type="AudioStream" path="res://assets/sfx/time_bonus.wav" id="v22_time_bonus"]
+[ext_resource type="AudioStream" path="res://assets/sfx/tick.wav" id="v22_tick"]
 
 [resource]
 script = ExtResource("1")
@@ -50,6 +59,15 @@ ui_click = ExtResource("ui_click")
 play = ExtResource("play")
 powerup = ExtResource("powerup")
 coins = ExtResource("coins")
+fever_start = ExtResource("v22_fever_start")
+fever_end = ExtResource("v22_fever_end")
+gold = ExtResource("v22_gold")
+special = ExtResource("v22_special")
+explosion = ExtResource("v22_explosion")
+build = ExtResource("v22_build")
+milestone = ExtResource("v22_milestone")
+time_bonus = ExtResource("v22_time_bonus")
+tick = ExtResource("v22_tick")
 music_tracks = Array[AudioStream]([ExtResource("mus1"), ExtResource("mus2")])
 music_tension = ExtResource("tension")
 voice_waaw = ExtResource("v_waaw")

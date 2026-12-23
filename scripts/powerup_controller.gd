@@ -56,9 +56,9 @@ func can_apply(id: StringName) -> bool:
 		PowerupsConfig.PESTLE:
 			return not game.fruits().is_empty()
 		PowerupsConfig.SWAP:
-			return true
+			return not game.specials.is_extra()
 		PowerupsConfig.GROW:
-			return game.spawner.current() < config.grow_max_rank
+			return not game.specials.is_extra() and game.spawner.current() < config.grow_max_rank
 	return false
 
 

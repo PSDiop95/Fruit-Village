@@ -39,6 +39,8 @@ uniform float top_light = 0.0;
 // Paramètres par instance (M2) : aucun matériau dupliqué par fruit.
 instance uniform float flash : hint_range(0.0, 1.0) = 0.0;
 instance uniform float gray : hint_range(0.0, 1.0) = 0.0;
+// V2-2 : fruit doré (teinte or + bande de lumière qui balaie le fruit).
+instance uniform float gold : hint_range(0.0, 1.0) = 0.0;
 
 varying float v_gloss;
 varying vec3 v_obj;
@@ -81,10 +83,17 @@ void fragment() {
 	c *= 1.0 + top_light * n_world.y;
 	v_gloss = clamp((p.a - 0.25) / 0.75, 0.0, 1.0);
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	float sweep = 0.0;
+	if (gold > 0.0) {
+		c = mix(c, mix(vec3(0.72, 0.36, 0.02), vec3(1.0, 0.86, 0.28), smoothstep(0.05, 0.75, l)), gold * 0.85);
+		v_gloss = max(v_gloss, gold);
+		vec2 vp = VERTEX.xy;
+		sweep = gold * smoothstep(0.93, 1.0, sin((vp.x + vp.y) * 2.2 - TIME * 3.2));
+	}
 	c = mix(c, vec3(l) * 0.85, gray);
 	ALBEDO = mix(c, vec3(1.0), flash);
 	ROUGHNESS = 1.0;
-	vec3 emit = vec3(flash) * 0.9;
+	vec3 emit = vec3(flash) * 0.9 + vec3(1.0, 0.92, 0.6) * sweep * 0.7;
 #ifdef TOON_RIM
 	float fres = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	emit += rim_color * pow(fres, rim_power) * rim_strength * c;

@@ -12,6 +12,10 @@ const CHALLENGE := &"challenge"
 const ORDERS := &"orders"
 ## V2-1 : Succès (toujours ouverts : niveau 1).
 const ACHIEVEMENTS := &"achievements"
+## V2-2 : mode contre la montre.
+const RUSH := &"rush"
+## V2-2 : Mon Village (toujours ouvert : niveau 1).
+const VILLAGE := &"village"
 
 var config: LevelsConfig
 var xp: int = 0
@@ -61,6 +65,7 @@ func unlock_level(feature: StringName) -> int:
 		ALBUM: return config.album_level
 		CHALLENGE: return config.challenge_level
 		ORDERS: return config.orders_level
+		RUSH: return config.rush_level
 	return 1
 
 
@@ -71,7 +76,7 @@ func is_unlocked(feature: StringName) -> bool:
 ## Fonctionnalités débloquées exactement au niveau `lv`.
 func unlocks_at(lv: int) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for f in [MISSIONS, POWERUPS, DAILY, ALBUM, CHALLENGE, ORDERS]:
+	for f in [MISSIONS, POWERUPS, DAILY, ALBUM, CHALLENGE, ORDERS, RUSH]:
 		if unlock_level(f) == lv:
 			out.append(f)
 	return out

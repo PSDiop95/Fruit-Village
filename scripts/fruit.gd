@@ -7,6 +7,13 @@ signal touched(fruit: Fruit, other: Fruit)
 ## Choc détecté (variation brusque de vitesse, m/s). Aucun effet ici : Juice écoute.
 signal impacted(fruit: Fruit, speed: float)
 
+## Nature (V2-2) : &"" fruit normal, SpecialsCore.JOKER ou BOMB (rang 0 fictif).
+var kind: StringName = &""
+## Fruit doré : pièces à la fusion.
+var gold: bool = false
+var def: FruitDef
+## Piment allumé : secondes avant l'explosion (-1 : pas allumé).
+var fuse: float = -1.0
 var rank: int = 0
 var radius: float = 0.3
 var merging: bool = false
@@ -25,8 +32,9 @@ var _impact_cooldown_time: float = 0.08
 var _impact_cooldown: float = 0.0
 
 
-func setup(p_rank: int, def: FruitDef, config: GameConfig, juice: JuiceConfig) -> void:
+func setup(p_rank: int, p_def: FruitDef, config: GameConfig, juice: JuiceConfig) -> void:
 	rank = p_rank
+	def = p_def
 	radius = def.radius
 	name = "Fruit_%s_%d" % [def.id, get_instance_id()]
 
@@ -150,8 +158,19 @@ func top_y() -> float:
 
 ## Fusion possible avec `other` ?
 func can_merge_with(other: Node) -> bool:
-	return other is Fruit and other != self and not merging \
-		and not other.merging and other.rank == rank
+	if not (other is Fruit) or other == self or merging or other.merging:
+		return false
+	if kind == SpecialsCore.BOMB or other.kind == SpecialsCore.BOMB:
+		return false
+	# Carambole : fusionne avec n'importe quel fruit normal.
+	if kind == SpecialsCore.JOKER or other.kind == SpecialsCore.JOKER:
+		return kind != other.kind
+	return other.rank == rank
+
+
+func set_gold(on: bool) -> void:
+	gold = on
+	_visual.set_gold(on)
 
 
 func _on_body_entered(body: Node) -> void:

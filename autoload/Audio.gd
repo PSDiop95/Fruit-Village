@@ -181,7 +181,15 @@ func tension_level() -> float:
 	return _tension_level
 
 
+## Vitesse de la musique (Fièvre : un peu plus rapide et plus aiguë).
+func set_music_pitch(p: float) -> void:
+	for player in [_music, _next_music, _tension]:
+		if player:
+			(player as AudioStreamPlayer).pitch_scale = clampf(p, 0.5, 2.0)
+
+
 func stop_music() -> void:
+	set_music_pitch(1.0)
 	_music.stop()
 	_next_music.stop()
 	_tension.stop()

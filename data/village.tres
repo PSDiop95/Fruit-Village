@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="VillageConfig" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/village_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/village_building_def.gd" id="2"]
+
+[sub_resource type="Resource" id="marche"]
+script = ExtResource("2")
+id = &"marche"
+costs = PackedInt32Array(20, 120, 350, 900, 2000)
+income = PackedFloat32Array(4, 5, 6, 7, 8)
+perk = &"coins"
+perk_values = PackedFloat32Array(0.05, 0.1, 0.15, 0.2, 0.3)
+requires = 0
+plot = Vector2(-3.1, 2.4)
+yaw_degrees = 18.0
+
+[sub_resource type="Resource" id="puits"]
+script = ExtResource("2")
+id = &"puits"
+costs = PackedInt32Array(40, 160, 450, 1100, 2400)
+income = PackedFloat32Array(2, 3, 4, 5, 6)
+perk = &"chest_hours"
+perk_values = PackedFloat32Array(1, 2, 3, 4, 6)
+requires = 1
+plot = Vector2(2.9, 3.0)
+yaw_degrees = -10.0
+
+[sub_resource type="Resource" id="verger"]
+script = ExtResource("2")
+id = &"verger"
+costs = PackedInt32Array(80, 240, 650, 1500, 3200)
+income = PackedFloat32Array(3, 4, 5, 7, 9)
+perk = &"gold"
+perk_values = PackedFloat32Array(0.01, 0.02, 0.03, 0.04, 0.06)
+requires = 2
+plot = Vector2(3.4, -0.9)
+yaw_degrees = -18.0
+
+[sub_resource type="Resource" id="sabar"]
+script = ExtResource("2")
+id = &"sabar"
+costs = PackedInt32Array(150, 400, 950, 2100, 4200)
+income = PackedFloat32Array(3, 4, 6, 8, 10)
+perk = &"fever_time"
+perk_values = PackedFloat32Array(0.5, 1, 1.5, 2, 3)
+requires = 4
+plot = Vector2(-3.5, -1.2)
+yaw_degrees = 20.0
+
+[sub_resource type="Resource" id="atelier"]
+script = ExtResource("2")
+id = &"atelier"
+costs = PackedInt32Array(250, 600, 1400, 2900, 5500)
+income = PackedFloat32Array(4, 5, 7, 9, 12)
+perk = &"rush_time"
+perk_values = PackedFloat32Array(2, 4, 6, 8, 12)
+requires = 7
+plot = Vector2(-3.0, -4.9)
+yaw_degrees = 14.0
+
+[sub_resource type="Resource" id="pirogue"]
+script = ExtResource("2")
+id = &"pirogue"
+costs = PackedInt32Array(400, 900, 2000, 4000, 7500)
+income = PackedFloat32Array(5, 7, 9, 12, 15)
+perk = &"joker"
+perk_values = PackedFloat32Array(1, 2, 3, 4, 5)
+requires = 10
+plot = Vector2(3.2, -4.9)
+yaw_degrees = -14.0
+
+[resource]
+script = ExtResource("1")
+buildings = Array[ExtResource("2")]([SubResource("marche"), SubResource("puits"), SubResource("verger"), SubResource("sabar"), SubResource("atelier"), SubResource("pirogue")])
+chest_hours = 4.0
+milestones = PackedInt32Array(3, 6, 10, 15, 20, 25, 30)
+milestone_coins = PackedInt32Array(30, 60, 120, 200, 300, 500, 1500)
+baobab_stages = PackedInt32Array(3, 10, 20, 30)
+levels_per_villager = 3
+max_villagers = 9
+notify_min_hours = 2.0
+notify_quiet_from = 22
+notify_quiet_to = 9

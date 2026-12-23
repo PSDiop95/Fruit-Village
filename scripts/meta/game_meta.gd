@@ -64,7 +64,8 @@ func _on_dropped(fruit: Fruit) -> void:
 	if order_run:
 		order_run.on_drop()
 		_settle = 0.0
-	Collection.discover(fruit.rank)
+	if fruit.kind == &"":
+		Collection.discover(fruit.rank)
 
 
 func _on_merged(rank_created: int, _pos: Vector3, _points: int, combo: int) -> void:
@@ -115,11 +116,14 @@ func finalize(cause: StringName) -> Dictionary:
 		return summary
 	var score := game.score
 	var coins := 0
+	var market_bonus := 0  # V2-2 : bonus du village, compris dans `coins`
 	# Commandes : pas de pièces de score (anti-farm, 05 §3) ; étoiles nouvelles seulement.
 	if game.is_order():
 		pass
 	elif not game.is_challenge() or Challenge.config.score_coins:
-		coins = Wallet.earn(Wallet.economy.coins_for_score(score), &"game")
+		coins = Wallet.economy.coins_for_score(score)
+		market_bonus = int(round(coins * game.perks.coins_pct))
+		coins = Wallet.earn(coins + market_bonus, &"game")
 	var challenge := {}
 	if game.is_challenge():
 		challenge = Challenge.finish_attempt(score)
@@ -128,17 +132,19 @@ func finalize(cause: StringName) -> Dictionary:
 	var prog := Progression.add_game(score, merges)
 	if not game.is_over:
 		# Partie abandonnée (menu) : comptée et enregistrée ici.
-		SaveManager.record_game(score, game.max_rank_reached)
+		game.record_result()
 	Achievements.on_game_end(score)
 	AdsManager.notify_game_finished()
 	Analytics.log_event(&"game_over", {"mode": String(game.mode), "score": score, "max_fruit": game.max_rank_reached + 1,
 		"duration": int(duration), "cause": String(cause), "merges": merges,
-		"continues": game.continues_used})
+		"continues": game.continues_used, "fevers": game.fever.count, "gold_coins": game.gold_coins,
+		"village_level": Village.core.total()})
 	summary = {
 		"score": score, "max_rank": game.max_rank_reached, "coins": coins,
 		"xp": prog["xp"], "levels": prog["levels"], "level_coins": prog["coins"],
 		"cause": cause, "duration": duration, "merges": merges, "combos": combos,
-		"mode": game.mode,
+		"mode": game.mode, "gold_coins": game.gold_coins, "market_bonus": market_bonus,
+		"fevers": game.fever.count, "start_best": game.start_best,
 	}
 	if game.is_challenge():
 		summary["challenge"] = challenge

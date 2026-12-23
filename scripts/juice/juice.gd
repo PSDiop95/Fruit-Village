@@ -54,7 +54,7 @@ var _glow: MeshInstance3D
 var _glow_mat: ShaderMaterial
 var _tree: Node3D
 var _trunk: MeshInstance3D
-var _crown: Array[MeshInstance3D] = []
+var _crown: Array[Node3D] = []
 var _baobab_t: float = -1.0
 
 # Danger
@@ -85,6 +85,8 @@ var _banner_tween: Tween
 var _fps_label: Label
 var _fps_refresh: float = 0.0
 var _debug: DebugMenu
+## V2-2 : Fièvre, fruits magiques, Rush.
+var fever_fx: FeverFx
 
 # Qualité auto
 var _q_time: float = 0.0
@@ -132,6 +134,10 @@ func bind(p_game: Game) -> void:
 	game.basket_shaken.connect(_on_basket_shaken)
 	if game.powerups:
 		game.powerups.used.connect(_on_powerup_used)
+	fever_fx = FeverFx.new()
+	fever_fx.name = "FeverFx"
+	add_child(fever_fx)
+	fever_fx.bind(self)
 
 	Audio.set_danger_filter(0.0)
 	Audio.start_game_music(config)
@@ -215,44 +221,30 @@ func _build_baobab() -> void:
 	_glow.visible = false
 	_fx_root.add_child(_glow)
 
-	# Baobab placeholder : tronc cylindre + couronne de sphères, en fond.
+	# Baobab de Mon Village (stade adulte) : tronc puis couronne, en fond.
+	const TREE_SCALE := 1.35
+	const CROWN_Y := 3.25  # haut du tronc dans tools/blender/village.py
 	_tree = Node3D.new()
-	_tree.position = Vector3(0, gc.basket_height * 0.45, -3.0)
+	# Aplati contre le fond du panier : ni masqué par la planche, ni devant les fruits.
+	_tree.position = Vector3(0, 0.3, -0.7)
+	_tree.scale = Vector3(1.0, 1.0, 0.12)
 	_tree.visible = false
 	_fx_root.add_child(_tree)
-	_trunk = MeshInstance3D.new()
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.7
-	trunk_mesh.bottom_radius = 1.3
-	trunk_mesh.height = 7.0
-	trunk_mesh.radial_segments = 10
-	var trunk_mat := StandardMaterial3D.new()
-	trunk_mat.albedo_color = Color("8d6e63")
-	trunk_mesh.material = trunk_mat
-	_trunk.mesh = trunk_mesh
-	_trunk.position = Vector3(0, 3.5, 0)
+	_trunk = VillageModels.instance("baobab_4_trunk")
+	_trunk.scale = Vector3.ONE * TREE_SCALE
 	var trunk_pivot := Node3D.new()
 	trunk_pivot.name = "TrunkPivot"
 	trunk_pivot.add_child(_trunk)
 	_tree.add_child(trunk_pivot)
-	var crown_mat := StandardMaterial3D.new()
-	crown_mat.albedo_color = Color("558b2f")
-	var spots := [Vector3(0, 7.6, 0), Vector3(-2.3, 6.9, 0.3), Vector3(2.3, 6.9, 0.3),
-		Vector3(-1.3, 8.4, -0.3), Vector3(1.3, 8.4, -0.3), Vector3(-3.6, 6.3, -0.4),
-		Vector3(3.6, 6.3, -0.4)]
-	var sizes := [2.0, 1.5, 1.5, 1.4, 1.4, 1.0, 1.0]
-	for i in spots.size():
-		var s := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = sizes[i]
-		sm.height = sizes[i] * 2.0
-		sm.radial_segments = 12
-		sm.rings = 6
-		sm.material = crown_mat
-		s.mesh = sm
-		s.position = spots[i]
-		_tree.add_child(s)
-		_crown.append(s)
+	# Pivot en haut du tronc : la couronne éclot depuis les branches.
+	var crown := Node3D.new()
+	crown.position = Vector3(0, CROWN_Y * TREE_SCALE, 0)
+	_tree.add_child(crown)
+	var leaves := VillageModels.instance("baobab_4_crown")
+	leaves.scale = Vector3.ONE * TREE_SCALE
+	leaves.position = Vector3(0, -CROWN_Y * TREE_SCALE, 0)
+	crown.add_child(leaves)
+	_crown.append(crown)
 
 
 func _make_label(font_size: int, color: Color) -> Label:
@@ -314,6 +306,10 @@ func _build_overlay() -> void:
 	_banner.visible = false
 	root.add_child(_banner)
 	_banner_label = _make_label(config.discover_banner_font_size, Color("3b2314"))
+	_banner_label.label_settings.font = UiTheme.display_font()
+	_banner_label.label_settings.outline_size = 0
+	_banner_label.label_settings.shadow_size = 0
+	_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.add_child(_banner_label)
 
 	_fps_label = Label.new()
@@ -389,7 +385,7 @@ func _on_dropped(fruit: Fruit) -> void:
 	vibrate(config.vibrate_drop_ms)
 	if fruit:
 		fruit.visual().pop(0.9, 1.0, 0.1)
-		var def := game.catalog.get_def(fruit.rank)
+		var def := fruit.def
 		(trail_pool.acquire() as FxItems.Trail).start(fruit, def.color)
 
 
@@ -411,7 +407,7 @@ func _on_fruit_impact(_fruit: Fruit, speed: float) -> void:
 	if _fruit and k > 0.3:
 		bump_basket(k * _fruit.radius * config.basket_bump_gain)
 	if _fruit and k >= config.puff_min_impact:
-		var d := game.catalog.get_def(_fruit.rank)
+		var d := _fruit.def
 		var p := _fruit.global_position
 		(puff_pool.acquire() as ParticleBurst).burst(Vector3(p.x, p.y - _fruit.radius * 0.8, FX_Z),
 			d.color.lightened(0.35))
@@ -558,13 +554,15 @@ func _on_powerup_used(_id: StringName, _source: StringName) -> void:
 
 ## M4 : fruit écrasé (pilon) ou retiré (Continuer) : éclaboussure de fusion M2.
 func _on_fruit_removed(fruit: Fruit, _reason: StringName) -> void:
-	var def := game.catalog.get_def(fruit.rank)
+	var def := fruit.def
 	var p := fruit.global_position
 	var fx_pos := Vector3(p.x, p.y, FX_Z)
 	(flash_pool.acquire() as FxItems.Flash).start(fx_pos + Vector3(0, 0, -0.2), def.radius)
 	(splash_pool.acquire() as ParticleBurst).burst(fx_pos, def.color)
 	(drop_pool.acquire() as ParticleBurst).burst(fx_pos, def.color.lightened(0.1))
 	(ring_pool.acquire() as FxItems.Ring).start(fx_pos, def.radius, config.ring_color)
+	if String(_reason).begins_with("piment"):
+		return  # l'explosion a son propre son et sa secousse (FeverFx)
 	Audio.play(config.sounds.impact, config.merge_volume_db, 0.7, config.pitch_jitter)
 	shake.add(config.big_merge_trauma * 0.6)
 	vibrate(config.vibrate_merge_ms)
@@ -817,6 +815,24 @@ func _celebrate_record() -> void:
 	vibrate(config.vibrate_big_merge_ms)
 
 
+func burst(pool: NodePool, pos: Vector3, color: Color = Color.WHITE) -> void:
+	(pool.acquire() as ParticleBurst).burst(pos, color)
+
+
+func float_text(pos: Vector3, txt: String, color: Color, size: float = 1.0) -> void:
+	(text_pool.acquire() as FxItems.FloatText).start(pos, txt, color, size)
+
+
+func show_big_text(txt: String, color: Color, font_size: int, hold: float = 0.6) -> void:
+	_show_big_text(txt, color, font_size, hold)
+
+
+## Bandeau d'explication (fruit magique, record proche) : titre + une phrase.
+func show_hint(title: String, sub: String, color: Color) -> void:
+	_show_banner(title if sub.is_empty() else title + "\n" + sub, color)
+	_banner_label.label_settings.font_size = 54 if sub.is_empty() else 44
+
+
 static func score_is_meaningful(s: int) -> bool:
 	return s > 0
 
@@ -830,6 +846,7 @@ func _show_big_text(txt: String, color: Color, font_size: int, hold: float = 0.6
 
 
 func _show_banner(txt: String, color: Color) -> void:
+	_banner_label.label_settings.font_size = config.discover_banner_font_size
 	_banner_label.text = txt
 	(_banner.get_theme_stylebox("panel") as StyleBoxFlat).border_color = color.darkened(0.2)
 	if _banner_tween:

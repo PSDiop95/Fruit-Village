@@ -117,8 +117,8 @@ func apply_def(p_rank: int, def: FruitDef) -> void:
 
 
 ## Halo additif derrière les fruits précieux (data/visual.tres).
-func _apply_halo(p_rank: int) -> void:
-	var on := FruitModels.is_halo_rank(p_rank)
+func _apply_halo(p_rank: int, force: bool = false) -> void:
+	var on := force or FruitModels.is_halo_rank(p_rank)
 	if on and _halo == null:
 		var vc := FruitModels.get_config()
 		_halo = MeshInstance3D.new()
@@ -243,6 +243,12 @@ func look_amount() -> Vector2:
 
 func set_gray(v: float) -> void:
 	_mesh.set_instance_shader_parameter(&"gray", v)
+
+
+## Fruit doré (V2-2) : reflet d'or animé, par instance.
+func set_gold(on: bool) -> void:
+	_mesh.set_instance_shader_parameter(&"gold", 1.0 if on else 0.0)
+	_apply_halo(rank, on)
 
 
 func set_joy() -> void:

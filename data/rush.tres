@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RushConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rush_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+seconds = 90.0
+bonus_min_combo = 3
+bonus_seconds = 1.0
+bonus_big_rank = 6
+bonus_big_seconds = 3.0
+bonus_max = 45.0
+warn_seconds = 10.0

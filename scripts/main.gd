@@ -7,6 +7,7 @@ const GAME_SCENE := "res://scenes/Game.tscn"
 
 var title: TitleScreen
 var game: Game
+var village: VillageScreen
 var _backdrop: Node3D
 var curtain := UiJuice.Curtain.new()
 
@@ -51,6 +52,7 @@ func _on_coins_changed(_coins: int, delta: int, reason: StringName) -> void:
 func show_title() -> void:
 	AdsManager.begin()
 	_free_game()
+	_free_village()
 	_backdrop = _make_backdrop()
 	add_child(_backdrop)
 	title = TitleScreen.new()
@@ -58,6 +60,8 @@ func show_title() -> void:
 	title.play_pressed.connect(_on_play_pressed, CONNECT_ONE_SHOT)
 	title.challenge_pressed.connect(_on_challenge_pressed)
 	title.order_pressed.connect(_on_order_pressed)
+	title.rush_pressed.connect(_on_rush_pressed)
+	title.village_pressed.connect(_on_village_pressed)
 	curtain.reveal()
 	# Musique dès l'écran titre ; la partie la reprend sans coupure.
 	Audio.start_game_music(load("res://data/juice.tres"))
@@ -103,13 +107,65 @@ func _on_order_pressed(index: int) -> void:
 	start_order(index)
 
 
-func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> void:
+## V2-2 : Rush du marché (contre la montre).
+func start_rush() -> void:
+	if Rush.is_unlocked():
+		start_game(Game.MODE_RUSH)
+
+
+func _on_rush_pressed() -> void:
+	if not Rush.is_unlocked():
+		return
+	await curtain.cover()
+	await get_tree().process_frame
+	start_rush()
+
+
+func _on_village_pressed() -> void:
+	await curtain.cover()
+	await get_tree().process_frame
+	show_village()
+
+
+## V2-2 : Mon Village. Remplace le titre (une seule scène 3D à la fois).
+func show_village() -> void:
+	_free_title()
+	_free_game()
+	_free_village()
+	village = VillageScreen.new()
+	add_child(village)
+	village.back_pressed.connect(_leave_village.bind(show_title))
+	village.play_pressed.connect(_leave_village.bind(start_game))
+	Audio.start_game_music(load("res://data/juice.tres"))
+	Audio.set_tension(false)
+	Audio.set_danger_filter(0.0)
+	curtain.reveal()
+
+
+func _leave_village(next: Callable) -> void:
+	await curtain.cover()
+	await get_tree().process_frame
+	next.call()
+
+
+func _free_village() -> void:
+	if village:
+		village.queue_free()
+		village = null
+
+
+func _free_title() -> void:
 	if title:
 		title.queue_free()
 		title = null
 	if _backdrop:
 		_backdrop.queue_free()
 		_backdrop = null
+
+
+func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> void:
+	_free_title()
+	_free_village()
 	_free_game()
 	var cfg: JuiceConfig = load("res://data/juice.tres")
 	if cfg.sounds and cfg.sounds.play:
@@ -128,6 +184,7 @@ func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> 
 			show_title.call_deferred())
 	game.restart_requested.connect(_replay, CONNECT_DEFERRED)
 	game.menu_requested.connect(show_title, CONNECT_DEFERRED)
+	game.village_requested.connect(show_village, CONNECT_DEFERRED)
 	add_child(game)
 	curtain.reveal()
 
@@ -145,6 +202,8 @@ func _replay() -> void:
 		next = start_challenge if Challenge.can_play() else show_title
 	elif game and game.is_order():
 		next = start_order.bind(game.order_index)
+	elif game and game.is_rush():
+		next = start_rush
 	if not AdsManager.try_interstitial(next):
 		next.call()
 

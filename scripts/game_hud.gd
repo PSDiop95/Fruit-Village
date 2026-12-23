@@ -51,6 +51,11 @@ var _goal_rank: int = -1
 var powerup_bar: PowerupBar
 var level_popup: LevelUpPopup
 var modal_root: Control
+## V2-2
+var fever_gauge: FeverGauge
+var rush_timer: RushTimer
+var tutorial: TutorialHint
+var _goal: VBoxContainer
 
 
 func bind(game: Game) -> void:
@@ -68,8 +73,23 @@ func bind(game: Game) -> void:
 	if game.meta and game.meta.order_run:
 		game.meta.order_run.progressed.connect(_refresh_goal)
 	_score.text = "0"
-	Loc.set_text(_best, "HUD_RECORD", [SaveManager.best_score])
+	Loc.set_text(_best, "HUD_RECORD", [game.best_score()])
 	_refresh_goal()
+	if game.has_extras():
+		fever_gauge = FeverGauge.new()
+		fever_gauge.position = Vector2(34, 296)
+		_root.add_child(fever_gauge)
+		fever_gauge.bind(game)
+	if game.is_rush():
+		_goal.visible = false
+		rush_timer = RushTimer.new()
+		rush_timer.position = Vector2(270, 316)
+		_root.add_child(rush_timer)
+		rush_timer.bind(game)
+	if TutorialHint.wanted(game):
+		tutorial = TutorialHint.new()
+		_root.add_child(tutorial)
+		tutorial.bind(game)
 	# Fenêtres méta en partie (offre de power-up, niveau supérieur) : calque
 	# au-dessus des textes Juice (calque 5).
 	var modal_layer := CanvasLayer.new()
@@ -145,6 +165,7 @@ func _build() -> void:
 
 	# --- Objectif : prochain fruit jamais atteint
 	var goal := VBoxContainer.new()
+	_goal = goal
 	goal.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	goal.offset_top = 322
 	goal.offset_left = 250
@@ -428,6 +449,7 @@ func _build_game_over() -> void:
 	_over_panel = _over.card
 	_over.replay_pressed.connect(func() -> void: _game.restart())
 	_over.menu_pressed.connect(func() -> void: menu_requested.emit())
+	_over.village_pressed.connect(func() -> void: _game.go_to_village())
 	_over.continue_accepted.connect(_on_continue_accepted)
 	_over.continue_declined.connect(_finalize_and_show)
 	_over.double_pressed.connect(_on_double_pressed)
@@ -535,7 +557,7 @@ func displayed_score() -> int:
 func _on_score(s: int) -> void:
 	_target_score = s
 	_roll_speed = maxf((s - _shown_score) / maxf(_cfg.score_roll_time, 0.01), 1.0)
-	Loc.set_text(_best, "HUD_RECORD", [maxi(SaveManager.best_score, s)])
+	Loc.set_text(_best, "HUD_RECORD", [maxi(_game.best_score(), s)])
 	_goal_bar.value = float(_game.max_rank_reached)
 	# Pulse à chaque gain
 	if _pulse_tween:
@@ -578,7 +600,9 @@ func _on_game_over(score: int, max_rank: int, is_record: bool) -> void:
 	if powerup_bar:
 		powerup_bar.refresh()
 	_over.show_results(score, max_rank, _game.catalog.get_def(max_rank), is_record,
-		SaveManager.best_score, merges, best_combo, play_time)
+		_game.best_score(), merges, best_combo, play_time)
+	if _game.is_rush() and _game.rush.time_left <= 0.0:
+		_over.set_ribbon("RUSH_TIME_UP")
 	if _game.meta and _game.meta.can_continue():
 		AdsManager.offer(AdsConfig.CONTINUE)
 		_over.show_continue_offer(AdsManager.config.continue_offer_seconds)

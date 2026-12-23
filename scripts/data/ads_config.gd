@@ -11,6 +11,8 @@ const DOUBLE_MISSION := &"double_mission"
 const STREAK_SHIELD := &"streak_shield"
 ## V2-1 : essai supplémentaire du Défi du jour.
 const CHALLENGE_RETRY := &"challenge_retry"
+## V2-2 : doubler le coffre du village.
+const VILLAGE_CHEST := &"village_chest"
 const INTERSTITIAL := &"interstitial"
 
 ## Placements rewarded actifs (retirer un placement = bouton jamais proposé).

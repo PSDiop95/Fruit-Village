@@ -185,6 +185,13 @@ enum Quality { LOW, MEDIUM, HIGH }
 @export var line_alpha_safe: float = 0.35
 @export var vignette_color: Color = Color(0.85, 0.05, 0.05)
 @export var vignette_max_alpha: float = 0.55
+## V2-2 : Fièvre (halo doré, étoiles sur les bords) et record tout proche.
+@export var fever_aura_alpha: float = 0.6
+@export var fever_burst_interval: float = 0.45
+## Annonce « encore N points » en partie à partir de cette part du record.
+@export var near_record_ratio: float = 0.9
+## Écran de fin : « plus que N points » sous cet écart relatif.
+@export var near_record_gap: float = 0.2
 ## Intervalle entre deux battements de cœur (s), de l'alerte au game over.
 @export var heartbeat_interval_max: float = 0.9
 @export var heartbeat_interval_min: float = 0.4

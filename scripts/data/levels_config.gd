@@ -29,6 +29,8 @@ extends Resource
 @export var challenge_level: int = 3
 ## V2-1 : Commandes du marché.
 @export var orders_level: int = 2
+## V2-2 : Rush 90 s.
+@export var rush_level: int = 4
 
 
 ## XP cumulée nécessaire pour être au niveau `level` (niveau 1 = 0).

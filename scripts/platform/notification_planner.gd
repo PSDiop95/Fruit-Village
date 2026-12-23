@@ -10,12 +10,16 @@ extends RefCounted
 
 const ID_REMINDER := 1
 const ID_STREAK := 2
+## V2-2 : coffre du village plein.
+const ID_CHEST := 3
 
 
 ## Textes (V2-0) : clés de traduction, traduites dans la langue courante.
 const TITLE_KEY := "NOTIF_TITLE"
 const REMINDER_KEY := "NOTIF_REMINDER"
 const STREAK_KEY := "NOTIF_STREAK"
+const CHEST_TITLE_KEY := "NOTIF_CHEST_TITLE"
+const CHEST_KEY := "NOTIF_CHEST_BODY"
 
 
 ## Renvoie [{id, delay (s), title, text}], trié par délai.
@@ -41,3 +45,27 @@ static func plan(clock: MetaClock, cfg: DailyRewardsConfig, claimed_today: bool,
 			"text": Loc.t(STREAK_KEY)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["delay"] < b["delay"])
 	return out
+
+## Rappel « coffre plein » dans `seconds_to_full` s (-1 : rien à produire) :
+## repoussé hors des heures calmes, au plus un, et jamais le même jour local que
+## `max_per_day` autres rappels de `others` (résultat de plan()). {} : aucun.
+static func plan_chest(clock: MetaClock, cfg: VillageConfig, seconds_to_full: int,
+		others: Array[Dictionary], max_per_day: int) -> Dictionary:
+	if seconds_to_full < 0:
+		return {}
+	var delay := maxi(seconds_to_full, int(cfg.notify_min_hours * 3600.0))
+	var today := clock.today()
+	for day in range(today, today + 8):
+		var open := clock.seconds_until(day, cfg.notify_quiet_to)
+		var close := clock.seconds_until(day, cfg.notify_quiet_from)
+		if close <= delay:
+			continue
+		var at := maxi(delay, open)
+		var midnight := clock.seconds_until(day, 0)
+		var same_day := 0
+		for n in others:
+			same_day += int(int(n["delay"]) >= midnight and int(n["delay"]) < midnight + 86400)
+		if same_day >= max_per_day:
+			continue
+		return {"id": ID_CHEST, "delay": at, "title": Loc.t(CHEST_TITLE_KEY), "text": Loc.t(CHEST_KEY)}
+	return {}

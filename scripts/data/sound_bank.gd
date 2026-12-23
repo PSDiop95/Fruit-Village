@@ -25,6 +25,17 @@ extends Resource
 ## Pièces gagnées.
 @export var coins: AudioStream
 
+@export_group("V2-2 : Fièvre, fruits magiques, Rush, village")
+@export var fever_start: AudioStream
+@export var fever_end: AudioStream
+@export var gold: AudioStream
+@export var special: AudioStream
+@export var explosion: AudioStream
+@export var build: AudioStream
+@export var milestone: AudioStream
+@export var time_bonus: AudioStream
+@export var tick: AudioStream
+
 @export_group("Musique")
 ## Morceaux de fond joués en alternance (enchaînés, pas de boucle brute).
 ## Vide : `music` en boucle.

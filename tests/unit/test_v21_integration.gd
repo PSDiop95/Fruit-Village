@@ -134,7 +134,8 @@ func test_unlock_order_coherent_and_announced() -> void:
 	var c := ProgressionCore.new(Progression.config)
 	assert_eq(c.unlocks_at(2), [ProgressionCore.MISSIONS, ProgressionCore.ORDERS] as Array[StringName])
 	assert_eq(c.unlocks_at(3), [ProgressionCore.POWERUPS, ProgressionCore.CHALLENGE] as Array[StringName])
-	assert_eq(c.unlocks_at(4), [ProgressionCore.DAILY] as Array[StringName], "calendrier V1 inchangé")
+	assert_eq(c.unlocks_at(4), [ProgressionCore.DAILY, ProgressionCore.RUSH] as Array[StringName],
+		"calendrier V1 + Rush (V2-2)")
 	assert_eq(c.unlocks_at(5), [ProgressionCore.ALBUM] as Array[StringName])
 	assert_eq(c.unlock_level(ProgressionCore.ACHIEVEMENTS), 1, "succès toujours visibles")
 	Locale.set_language("en")

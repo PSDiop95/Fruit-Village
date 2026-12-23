@@ -114,6 +114,27 @@ COLORS = [
 	("terracotta", "c8643a", MATTE),
 	("wall_ochre", "e9c27e", MATTE),
 	("door_blue", "2f6fb0", MATTE),
+	# --- V2-2 : village, baobab, fruits magiques ------------------------------
+	("stone", "b9b2a6", MATTE),
+	("stone_dark", "8f877b", MATTE),
+	("stone_light", "ddd6c8", MATTE),
+	("grass", "86c24a", MATTE),
+	("grass_light", "a9dc62", MATTE),
+	("grass_dark", "5fa03a", MATTE),
+	("dirt", "e2b878", MATTE),
+	("dirt_dark", "c4935a", MATTE),
+	("bark", "a67c5b", MATTE),
+	("bark_light", "c79f7a", MATTE),
+	("bark_dark", "7a563f", MATTE),
+	("lamp", "fff2b0", GLOSSY),
+	("foam", "e8fbff", SATIN),
+	("metal", "a9b8c2", GLOSSY),
+	("carambole", "ffcb22", GLOSSY),
+	("carambole_edge", "fff08a", GLOSSY),
+	("carambole_dark", "f29a12", SATIN),
+	("piment", "ee2c1c", GLOSSY),
+	("piment_light", "ff6a3c", GLOSSY),
+	("piment_dark", "b3160f", SATIN),
 ]
 
 # Dégradés : (nom, [(t, hex), ...], gloss) — ligne RAMP_FIRST_ROW + index.

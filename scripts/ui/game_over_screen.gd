@@ -7,6 +7,8 @@ extends Control
 
 signal replay_pressed
 signal menu_pressed
+## V2-2 : « Construire … » (Mon Village).
+signal village_pressed
 ## M4 : offre « Continuer » acceptée / refusée (ou expirée).
 signal continue_accepted
 signal continue_declined
@@ -14,10 +16,14 @@ signal continue_declined
 signal double_pressed
 
 const CARD_WIDTH := 900.0
+const SHOWCASE_H := 250.0
+const SHOWCASE_MIN := 110.0
+const RIBBON_ROOM := 78.0
 const SCORE_GOLD := Color("ffc93a")
 
 var cfg: JuiceConfig
 var card: PanelContainer
+var _showcase: Control
 var replay_button: Button
 var menu_button: Button
 var score_label: Label
@@ -40,6 +46,9 @@ var continue_box: VBoxContainer
 var continue_button: Button
 var decline_button: Button
 var rewards_box: VBoxContainer
+## V2-2 : raccourci vers Mon Village (prochaine construction).
+var village_button: Button
+var _ribbon_key: String = "GAMEOVER_RIBBON_OVER"
 var double_button: Button
 var coins_pill: PanelContainer
 var _offer_bar: ProgressBar
@@ -69,7 +78,8 @@ func setup(p_cfg: JuiceConfig) -> void:
 
 	# Vitrine : rayons + plus gros fruit + nom
 	var show := Control.new()
-	show.custom_minimum_size = Vector2(0, 250)
+	show.custom_minimum_size = Vector2(0, SHOWCASE_H)
+	_showcase = show
 	show.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(show)
 	_rays = Control.new()
@@ -77,10 +87,11 @@ func setup(p_cfg: JuiceConfig) -> void:
 	_rays.draw.connect(_draw_rays)
 	show.add_child(_rays)
 	_thumb = FruitThumb.new()
-	_thumb.size = Vector2(250, 250)
+	_thumb.size = Vector2(SHOWCASE_H, SHOWCASE_H)
 	show.add_child(_thumb)
 	show.resized.connect(func() -> void:
 		var c := show.size * 0.5 + Vector2(0, 14)
+		_thumb.size = Vector2.ONE * show.size.y
 		_thumb.position = c - _thumb.size * 0.5
 		_rays.size = Vector2(560, 560)
 		_rays.pivot_offset = _rays.size * 0.5
@@ -213,6 +224,7 @@ func setup(p_cfg: JuiceConfig) -> void:
 	add_child(_ribbon)
 	_ribbon_label = _big_label(64, UiTheme.BUTTON_TEXT, 16)
 	_ribbon.add_child(_ribbon_label)
+	card.minimum_size_changed.connect(_fit_showcase)
 	card.resized.connect(_place_ribbon)
 	card.item_rect_changed.connect(_place_ribbon)
 	replay_button.set_meta(UiJuice.META, true)
@@ -240,6 +252,15 @@ func _big_label(size: int, color: Color, outline: int) -> Label:
 	return l
 
 
+## Écran court (16:9) et bilan bien rempli : la vitrine se réduit pour que le
+## ruban et les boutons restent à l'écran.
+func _fit_showcase() -> void:
+	var base := card.get_combined_minimum_size().y - _showcase.custom_minimum_size.y + SHOWCASE_H
+	var h := clampf(SHOWCASE_H - (base + RIBBON_ROOM * 2.0 - size.y), SHOWCASE_MIN, SHOWCASE_H)
+	if not is_equal_approx(h, _showcase.custom_minimum_size.y):
+		_showcase.custom_minimum_size.y = h
+
+
 func _place_ribbon() -> void:
 	_ribbon.size = _ribbon.get_combined_minimum_size()
 	_ribbon.pivot_offset = _ribbon.size * 0.5
@@ -247,17 +268,32 @@ func _place_ribbon() -> void:
 	_ribbon.global_position = Vector2(r.get_center().x - _ribbon.size.x * 0.5, r.position.y - _ribbon.size.y * 0.55)
 
 
+## Ruban particulier (Rush : « Temps écoulé ! »), sauf record.
+func set_ribbon(key: String) -> void:
+	if not _record:
+		_ribbon_key = key
+		Loc.set_text(_ribbon_label, key)
+
+
 ## Affiche les résultats et lance la chorégraphie.
 func show_results(score: int, rank: int, def: FruitDef, is_record: bool, best: int,
 		merges: int, best_combo: int, seconds: float) -> void:
 	_score = score
 	_record = is_record
-	Loc.set_text(_ribbon_label, "GAMEOVER_RIBBON_RECORD" if is_record else "GAMEOVER_RIBBON_OVER")
+	_ribbon_key = "GAMEOVER_RIBBON_RECORD" if is_record else "GAMEOVER_RIBBON_OVER"
+	Loc.set_text(_ribbon_label, _ribbon_key)
 	(_ribbon.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = \
 		Color("e8a800") if is_record else UiTheme.WAX_ORANGE
 	_thumb.set_fruit(rank)
 	Loc.set_text(_fruit_name, "%s", [Loc.fruit_name_key(def.id)])
-	Loc.set_text(_best_label, "HUD_RECORD", [maxi(best, score)])
+	# Presque ! À moins de near_record_gap du record : l'écart donne envie de rejouer.
+	var gap := best - score
+	if not is_record and gap > 0 and score > 0 and gap <= best * cfg.near_record_gap:
+		Loc.set_text(_best_label, "OVER_NEAR_RECORD", [MetaUi.format_int(gap)])
+		_best_label.add_theme_color_override("font_color", UiTheme.WAX_RED)
+	else:
+		Loc.set_text(_best_label, "HUD_RECORD", [maxi(best, score)])
+		_best_label.remove_theme_color_override("font_color")
 	_chip_values[0].text = str(merges)
 	_chip_values[1].text = "x%d" % maxi(best_combo, 1)
 	_chip_values[2].text = "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]
@@ -297,7 +333,7 @@ func _close_offer() -> void:
 ## missions du jour. `can_double` faux : bouton absent (aucune pub prête).
 func show_rewards(summary: Dictionary, can_double: bool) -> void:
 	_close_offer()
-	Loc.set_text(_ribbon_label, "GAMEOVER_RIBBON_RECORD" if _record else "GAMEOVER_RIBBON_OVER")
+	Loc.set_text(_ribbon_label, _ribbon_key)
 	replay_button.visible = true
 	menu_button.visible = true
 	for c in rewards_box.get_children():
@@ -319,6 +355,13 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 			double_pressed.emit(), 44)
 		MetaUi.set_ad_text(double_button, "GAMEOVER_DOUBLE")
 		row.add_child(double_button)
+	for extra in [["OVER_GOLD", "gold_coins"], ["OVER_VILLAGE_BONUS", "market_bonus"]]:
+		var n := int(summary.get(extra[1], 0))
+		if n > 0:
+			var el := MetaUi.tlabel(extra[0], [n], 32, UiTheme.INK_SOFT)
+			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rewards_box.add_child(el)
+	_add_village_goal()
 	var xp := Label.new()
 	Loc.set_text(xp, "GAMEOVER_XP_LINE", [int(summary.get("xp", 0)), Progression.level()])
 	xp.theme_type_variation = &"LabelCaption"
@@ -349,6 +392,32 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 		line.add_child(mb)
 	UiJuice.pop_in(rewards_box)
 	UiJuice.bounce_all(rewards_box)
+
+
+## Prochaine construction : bouton si elle est payable, sinon ce qui manque.
+func _add_village_goal() -> void:
+	village_button = null
+	var goal := Village.core.affordable(Wallet.coins())
+	if goal:
+		village_button = MetaUi.button("", &"ButtonOrange", Vector2(620, 112), func() -> void:
+			village_pressed.emit(), 40)
+		village_button.icon = load("res://assets/ui/icons/village.png")
+		village_button.add_theme_constant_override("icon_max_width", 80)
+		Loc.set_text(village_button, "OVER_CAN_BUILD", [StringName(VillageScreen.name_key(goal.id))])
+		rewards_box.add_child(village_button)
+		return
+	goal = Village.core.next_goal()
+	if goal == null:
+		return
+	var cost := Village.core.next_cost(goal)
+	var l := MetaUi.tlabel("OVER_VILLAGE_GOAL", [StringName(VillageScreen.name_key(goal.id)),
+		MetaUi.format_int(cost - Wallet.coins())], 32, UiTheme.INK_SOFT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rewards_box.add_child(l)
+	var bar := MetaUi.progress_bar(22, UiTheme.WAX_ORANGE)
+	bar.max_value = 1.0
+	bar.value = clampf(float(Wallet.coins()) / maxf(cost, 1.0), 0.0, 1.0)
+	rewards_box.add_child(bar)
 
 
 ## Après le callback rewarded « Doubler ».

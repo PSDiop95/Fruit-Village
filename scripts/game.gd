@@ -27,17 +27,34 @@ signal fruit_removed(fruit: Fruit, reason: StringName)
 signal revived
 ## M4 : power-up « Secouer » appliqué.
 signal basket_shaken
+## V2-2 : Fièvre du marché.
+signal fever_started
+signal fever_ended
+## Carambole gagnée (combo) ; fruit spécial prêt à être lâché.
+signal joker_won
+signal special_ready(kind: StringName)
+## Fusion d'un ou deux fruits dorés : `coins` déjà versées.
+signal gold_merged(position: Vector3, coins: int)
+signal bomb_lit(fruit: Fruit)
+signal exploded(position: Vector3, points: int)
+## Rush : secondes gagnées par une fusion.
+signal time_bonus(position: Vector3, seconds: float)
+signal village_requested
 
 const FRUIT_SCRIPT := preload("res://scripts/fruit.gd")
 ## V2-1 : modes. CLASSIC = jeu V1 inchangé (valeur par défaut).
 const MODE_CLASSIC := &"classic"
 const MODE_CHALLENGE := &"challenge"
 const MODE_ORDER := &"order"
+## V2-2 : contre la montre.
+const MODE_RUSH := &"rush"
 
 @export var catalog: FruitCatalog = preload("res://data/fruits.tres")
 @export var config: GameConfig = preload("res://data/game_config.tres")
 @export var juice_config: JuiceConfig = preload("res://data/juice.tres")
 @export var visual_config: VisualConfig = preload("res://data/visual.tres")
+@export var fever_config: FeverConfig = preload("res://data/fever.tres")
+@export var specials_config: SpecialsConfig = preload("res://data/specials.tres")
 ## false : aucun effet (bancs de perf comparatifs).
 @export var juice_enabled: bool = true
 ## 0 = graine aléatoire. Valeur fixe = partie reproductible (tests, défi du jour).
@@ -58,6 +75,15 @@ var spawner := Spawner.new()
 var merge_system := MergeSystem.new()
 var combo := ComboTracker.new()
 var danger := DangerMonitor.new()
+## V2-2 : Fièvre, fruits magiques, chrono (null hors Rush), bonus du village.
+var fever: FeverCore
+var specials: SpecialsCore
+var rush: RushClock
+var perks: GamePerks
+## Pièces des fruits dorés gagnées dans la partie.
+var gold_coins: int = 0
+## Record à battre au début de la partie.
+var start_best: int = 0
 ## M4 : méta (pièces, XP, missions, album, analytics) et power-ups.
 var meta: GameMeta
 var powerups: PowerupController
@@ -91,6 +117,16 @@ func _ready() -> void:
 	spawner.setup(catalog.droppable_ranks(), s, config.preview_count,
 		catalog.droppable_weights())
 	_power_rng.seed = hash([s, "powerups"])
+	perks = Village.perks() if has_extras() else GamePerks.new()
+	fever = FeverCore.new(fever_config)
+	fever.bonus_time = perks.fever_time
+	specials = SpecialsCore.new(specials_config, s)
+	specials.enabled = has_extras() and SaveManager.games_played >= specials_config.min_games_played
+	specials.gold_bonus = perks.gold_chance
+	specials.joker_every_bonus = perks.joker_every
+	if is_rush():
+		rush = RushClock.new(Rush.config, perks.rush_time)
+	start_best = best_score()
 	combo.configure(config.combo_window, config.combo_max_multiplier)
 	danger.configure(config.danger_warn_time, config.danger_game_over_time)
 	FruitModels.warm_up(catalog)
@@ -280,10 +316,21 @@ func _build_preview() -> void:
 	add_child(_guide)
 
 
+## Fruit tenu : carambole ou piment (lâcher en plus), sinon la file.
+func held_def() -> FruitDef:
+	return _special_def(specials.piece) if specials.is_extra() else catalog.get_def(spawner.current())
+
+
+func _special_def(kind: StringName) -> FruitDef:
+	return specials_config.joker_def if kind == SpecialsCore.JOKER else specials_config.bomb_def
+
+
 func _refresh_preview() -> void:
-	var rank := spawner.current()
-	var def := catalog.get_def(rank)
+	var extra := specials.is_extra()
+	var rank := 0 if extra else spawner.current()
+	var def := held_def()
 	_preview.apply_def(rank, def)
+	_preview.set_gold(specials.piece == SpecialsCore.GOLD)
 	_preview.visible = _cooldown <= 0.0 and not is_over
 	_aim_x = _clamp_x(_aim_x, def.radius)
 	_preview.position = Vector3(_aim_x, config.spawn_y, 0)
@@ -293,9 +340,11 @@ func _refresh_preview() -> void:
 	_guide.visible = _preview.visible
 	if _preview.visible and not _preview_was_visible:
 		preview_shown.emit(rank)
+		if specials.piece != SpecialsCore.NONE:
+			special_ready.emit(specials.piece)
 	_preview_was_visible = _preview.visible
 	if _hud:
-		var next_rank: int = spawner.upcoming()[0]
+		var next_rank: int = spawner.current() if extra else spawner.upcoming()[0]
 		_hud.set_next(next_rank, catalog.get_def(next_rank))
 
 
@@ -315,7 +364,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _aim_at(screen_pos: Vector2) -> void:
 	var world := _camera.project_position(screen_pos, _camera.position.z)
-	_aim_x = _clamp_x(world.x, catalog.get_def(spawner.current()).radius)
+	_aim_x = _clamp_x(world.x, held_def().radius)
 	_preview.position.x = _aim_x
 	_guide.position.x = _aim_x
 
@@ -341,13 +390,23 @@ func drop(at_x: float = NAN) -> Fruit:
 	if meta and not meta.can_drop():
 		return null
 	if not is_nan(at_x):
-		_aim_x = _clamp_x(at_x, catalog.get_def(spawner.current()).radius)
-	var rank := spawner.take()
-	if config.combo_reset_on_drop:
+		_aim_x = _clamp_x(at_x, held_def().radius)
+	if config.combo_reset_on_drop and not fever.is_active():
 		combo.reset()
-	max_rank_reached = maxi(max_rank_reached, rank)
-	var fruit := _spawn_fruit(rank, Vector3(_aim_x, config.spawn_y, 0))
-	_cooldown = config.drop_cooldown
+	var at := Vector3(_aim_x, config.spawn_y, 0)
+	var fruit: Fruit
+	if specials.is_extra():
+		fruit = _spawn_fruit(0, at, false, specials.piece)
+	else:
+		var rank := spawner.take()
+		max_rank_reached = maxi(max_rank_reached, rank)
+		fruit = _spawn_fruit(rank, at)
+		if specials.piece == SpecialsCore.GOLD:
+			fruit.set_gold(true)
+	if rush:
+		rush.start()
+	specials.next_piece(fill_ratio())
+	_cooldown = fever.config.drop_cooldown if fever.is_active() else config.drop_cooldown
 	_refresh_preview()
 	dropped.emit(fruit)
 	return fruit
@@ -356,13 +415,14 @@ func drop(at_x: float = NAN) -> Fruit:
 # ---------------------------------------------------------------- Fruits
 
 ## Fait apparaître un fruit (debug, tests, captures). N'affecte pas le score.
-func spawn_fruit(rank: int, pos: Vector3) -> Fruit:
-	return _spawn_fruit(rank, pos)
+func spawn_fruit(rank: int, pos: Vector3, kind: StringName = &"") -> Fruit:
+	return _spawn_fruit(rank, pos, false, kind)
 
 
-func _spawn_fruit(rank: int, pos: Vector3, from_merge := false) -> Fruit:
+func _spawn_fruit(rank: int, pos: Vector3, from_merge := false, kind: StringName = &"") -> Fruit:
 	var f: Fruit = FRUIT_SCRIPT.new()
-	f.setup(rank, catalog.get_def(rank), config, juice_config)
+	f.kind = kind
+	f.setup(rank, catalog.get_def(rank) if kind == &"" else _special_def(kind), config, juice_config)
 	f.visual().use_batcher(_batcher)
 	f.position = pos
 	f.touched.connect(_on_fruit_touched)
@@ -398,8 +458,14 @@ func _physics_process(delta: float) -> void:
 			_refresh_preview()
 	if is_over:
 		return
+	if fever.tick(delta):
+		fever_ended.emit()
 	_rescan_contacts()
 	_process_merges()
+	_update_bombs(delta)
+	if rush and rush.tick(delta):
+		_end_game()
+		return
 	_check_danger(delta)
 
 
@@ -425,7 +491,8 @@ func _process_merges() -> void:
 func _merge(a: Fruit, b: Fruit) -> void:
 	a.merging = true
 	b.merging = true
-	var rank := a.rank
+	# Carambole : prend le rang du fruit touché.
+	var rank := b.rank if a.kind == SpecialsCore.JOKER else a.rank
 	var pos := (a.global_position + b.global_position) * 0.5
 	pos.z = 0.0
 	var vel := (a.linear_velocity + b.linear_velocity) * 0.5
@@ -434,10 +501,11 @@ func _merge(a: Fruit, b: Fruit) -> void:
 	a.vanish_toward(pos, suck)
 	b.vanish_toward(pos, suck)
 
-	var mult := combo.register(_time)
-	var pts := catalog.merge_points(rank) * mult
+	var mult := fever.combo(combo.register(_time))
+	var pts := catalog.merge_points(rank) * mult * fever.points_multiplier()
 	score += pts
 	score_changed.emit(score)
+	_merge_extras(a, b, rank + 1, pos, mult)
 
 	if catalog.is_top(rank):
 		top_merge.emit(pos)
@@ -453,6 +521,102 @@ func _merge(a: Fruit, b: Fruit) -> void:
 		max_rank_reached = new_rank
 		fruit_discovered.emit(new_rank)
 	merged.emit(new_rank, pos, pts, mult)
+
+
+# ---------------------------------------------------------------- V2-2 : Fièvre, fruits magiques, Rush
+
+## Effets d'une fusion au-delà des points (rang créé `created`, au-dessus du
+## maximum pour deux Pains de singe).
+func _merge_extras(a: Fruit, b: Fruit, created: int, pos: Vector3, mult: int) -> void:
+	if not has_extras():
+		return
+	var coins := specials.gold_coins(created, int(a.gold) + int(b.gold))
+	if coins > 0:
+		coins = Wallet.earn(coins, &"gold")
+		gold_coins += coins
+		gold_merged.emit(pos, coins)
+	if rush:
+		var gain := rush.on_merge(created, mult)
+		if gain > 0.0:
+			time_bonus.emit(pos, gain)
+	if specials.on_combo(mult):
+		joker_won.emit()
+	if fever.add_merge(created, mult):
+		_cooldown = minf(_cooldown, fever.config.drop_cooldown)
+		fever_started.emit()
+
+
+## Remplissage du panier : haut du tas au repos / ligne de danger.
+func fill_ratio() -> float:
+	var top := 0.0
+	for f in _fruits:
+		if not f.merging and f.age >= config.danger_grace_time:
+			top = maxf(top, f.top_y())
+	return top / maxf(config.danger_line_y, 0.01)
+
+
+## Piment : s'allume au premier contact, explose à la fin de la mèche.
+func _update_bombs(delta: float) -> void:
+	for f in _fruits.duplicate():
+		if f.kind != SpecialsCore.BOMB or f.merging:
+			continue
+		if f.fuse < 0.0:
+			if f.get_contact_count() > 0:
+				f.fuse = specials_config.bomb_fuse
+				bomb_lit.emit(f)
+			continue
+		f.fuse -= delta
+		if f.fuse <= 0.0:
+			_explode(f)
+
+
+func _explode(bomb: Fruit) -> void:
+	var pos := bomb.global_position
+	var points := 0
+	remove_fruit(bomb, &"piment_self")
+	for f in fruits():
+		var away := f.global_position - pos
+		away.z = 0.0
+		var gap := away.length() - f.radius - bomb.radius
+		if gap > specials_config.bomb_radius:
+			continue
+		if f.kind == &"" and f.rank <= specials_config.bomb_max_rank:
+			points += catalog.merge_points(f.rank) * fever.points_multiplier()
+			remove_fruit(f, &"piment")
+		else:
+			f.sleeping = false
+			f.apply_central_impulse((away.normalized() + Vector3.UP * 0.6) * specials_config.bomb_push * f.mass)
+	# Les voisins qui dormaient sur les fruits partis doivent retomber.
+	for f in fruits():
+		f.sleeping = false
+	if points > 0:
+		score += points
+		score_changed.emit(score)
+	exploded.emit(pos, points)
+
+
+func is_rush() -> bool:
+	return mode == MODE_RUSH
+
+
+## Fièvre, fruits magiques et bonus du village : Classique et Rush. Le Défi
+## (conditions égales) et les Commandes (étoiles calibrées) restent inchangés.
+func has_extras() -> bool:
+	return mode == MODE_CLASSIC or mode == MODE_RUSH
+
+
+## Record du mode joué.
+func best_score() -> int:
+	return Rush.best if is_rush() else SaveManager.best_score
+
+
+## Enregistre le résultat. Rush : son propre record, le meilleur score
+## classique n'est jamais touché.
+func record_result(count_game: bool = true) -> bool:
+	if not is_rush():
+		return SaveManager.record_game(score, max_rank_reached, count_game)
+	SaveManager.record_game(0, max_rank_reached, count_game)
+	return Rush.record(score)
 
 
 # ---------------------------------------------------------------- Danger
@@ -478,6 +642,9 @@ func _check_danger(delta: float) -> void:
 
 func _end_game() -> void:
 	is_over = true
+	if fever.is_active():
+		fever.stop()
+		fever_ended.emit()
 	_preview.visible = false
 	_guide.visible = false
 	if powerups:
@@ -487,7 +654,7 @@ func _end_game() -> void:
 		for f in _fruits:
 			f.freeze = true
 	# Après « Continuer », la même partie n'est pas comptée deux fois.
-	var is_record := SaveManager.record_game(score, max_rank_reached, not _game_counted)
+	var is_record := record_result(not _game_counted)
 	_game_counted = true
 	game_over.emit(score, max_rank_reached, is_record)
 
@@ -567,6 +734,8 @@ func shake_basket(horizontal: float, vertical: float) -> void:
 
 ## Échange : remplace le fruit à lâcher par un autre fruit lâchable.
 func swap_current() -> void:
+	if specials.is_extra():
+		return
 	var ranks := catalog.droppable_ranks().filter(func(r: int) -> bool: return r != spawner.current())
 	if ranks.is_empty():
 		return
@@ -576,6 +745,8 @@ func swap_current() -> void:
 
 ## Agrandir : le fruit à lâcher monte d'un rang, plafonné à `max_rank`.
 func grow_current(max_rank: int) -> bool:
+	if specials.is_extra():
+		return false
 	var r := spawner.current()
 	if r >= max_rank:
 		return false
@@ -655,7 +826,7 @@ func is_order() -> bool:
 func allows_powerups() -> bool:
 	if is_order():
 		return not order.no_powerups
-	return not is_challenge()
+	return not is_challenge() and not is_rush()
 
 
 ## « Continuer » : jeu classique uniquement (Défi : équité ; Commande : la
@@ -702,6 +873,17 @@ func go_to_menu() -> void:
 		get_tree().reload_current_scene()
 	else:
 		menu_requested.emit()
+
+
+## Écran de fin → Mon Village (Main écoute, sinon retour au menu).
+func go_to_village() -> void:
+	get_tree().paused = false
+	if meta:
+		meta.finalize(&"quit")
+	if village_requested.get_connections().is_empty():
+		go_to_menu()
+	else:
+		village_requested.emit()
 
 
 func hud() -> GameHud:
