@@ -149,6 +149,20 @@ func save_data() -> void:
 	if writes_blocked:
 		push_warning("Sauvegarde suspendue : fichier d'origine conservé (voir integrity_issue)")
 		return
+	var text := SaveCodec.encode(export_data())
+	var err := SaveCodec.write_atomic(save_path, text)
+	if err != OK:
+		push_warning("Sauvegarde impossible (%s) : %s" % [save_path, error_string(err)])
+		return
+	last_write_ok = true
+	# Copie de secours = dernier état écrit et vérifié par le jeu.
+	err = SaveCodec.write_atomic(backup_path(), text)
+	if err != OK:
+		push_warning("Copie de secours impossible : %s" % error_string(err))
+
+
+## Contenu complet de la sauvegarde, à jour (écriture, envoi en ligne).
+func export_data() -> Dictionary:
 	# Toutes les sections connues (y compris celles d'aucun système enregistré)
 	# sont réécrites ; les systèmes enregistrés fournissent leur état à jour.
 	var systems := _systems_data.duplicate(true)
@@ -166,16 +180,26 @@ func save_data() -> void:
 	var payload := _extra_top.duplicate(true)
 	payload["core"] = core
 	payload["systems"] = systems
-	var text := SaveCodec.encode(payload)
-	var err := SaveCodec.write_atomic(save_path, text)
-	if err != OK:
-		push_warning("Sauvegarde impossible (%s) : %s" % [save_path, error_string(err)])
-		return
-	last_write_ok = true
-	# Copie de secours = dernier état écrit et vérifié par le jeu.
-	err = SaveCodec.write_atomic(backup_path(), text)
-	if err != OK:
-		push_warning("Copie de secours impossible : %s" % error_string(err))
+	return payload
+
+
+## V2-4 : remplace toute la partie (sauvegarde en ligne). L'état actuel est
+## d'abord copié à part (deux dernières copies gardées) ; sans cette copie,
+## rien n'est remplacé. Jamais pendant une partie (à l'appelant d'y veiller).
+func replace_data(data: Dictionary) -> bool:
+	if writes_blocked:
+		return false
+	var keep := save_path + ".before-cloud"
+	if FileAccess.file_exists(keep) and SaveCodec.write_atomic(keep + "-2", FileAccess.get_file_as_string(keep)) != OK:
+		return false
+	if SaveCodec.write_atomic(keep, SaveCodec.encode(export_data())) != OK:
+		return false
+	_reset_memory()
+	_apply(data)
+	_push_to_systems()
+	save_data()
+	loaded.emit()
+	return last_write_ok
 
 
 func backup_path() -> String:

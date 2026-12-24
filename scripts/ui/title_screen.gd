@@ -7,7 +7,8 @@ extends CanvasLayer
 ##   sous JOUER   : DÉFI et COMMANDES ;
 ##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D) ;
 ##   bas centre   : Mon Village ; sous Réglages : Rush (V2-2) ;
-##   sous le niveau : Boutique (V2-3), masquée sans store.
+##   sous le niveau : Boutique (V2-3), masquée sans store ;
+##   à droite de Réglages : Classement de la semaine (V2-4).
 ## Les icônes sont modélisées dans Blender (tools/blender/menu_icons.py).
 ## Positions calculées depuis la zone sûre et le cadre du panier : tient de
 ## 9:16 à 9:21 sans rien faire déborder.
@@ -25,6 +26,8 @@ const LOGO := "res://assets/branding/fruit-village-logo.png"
 const ICON_DIR := "res://assets/ui/icons/"
 ## Marge aux bords de la zone sûre (px, écran 1080 de large).
 const EDGE := 36.0
+## Bord gauche + écart entre Réglages et Classement.
+const EDGE_IN := EDGE + 20.0
 const PLAY_SIZE := Vector2(720, 256)
 ## Défi et Commandes : même largeur (la plus longue traduction y tient).
 const ROW_BUTTON_SIZE := Vector2(390, 170)
@@ -35,6 +38,8 @@ const PILL_SIZE := Vector2(620, 200)
 const ROUND := 150.0
 const ROUND_SETTINGS := 132.0
 const ROUND_LABEL := 36
+## Clé de la pastille du Classement (choix de sauvegarde à faire).
+const RANKING := &"ranking"
 const ROUND_CELL := Vector2(176, 206)
 const GAP := 40.0
 ## Mon Village : plus grand que ses voisins, il dépasse de la barre du bas.
@@ -59,6 +64,7 @@ var village_label: Label
 var rush_label: Label
 var shop_button: Button
 var shop_label: Label
+var ranking_button: Button
 var orders_panel: OrdersPanel
 var challenge_panel: ChallengePanel
 var best_thumb: FruitThumb
@@ -114,6 +120,7 @@ func _ready() -> void:
 	Village.changed.connect(refresh_meta)
 	Rush.changed.connect(refresh_meta)
 	IAP.changed.connect(refresh_meta)
+	CloudSave.changed.connect(_on_cloud)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
 	_start_wiggle()
@@ -139,12 +146,22 @@ func _build_top_bar(canvas: Vector2) -> void:
 	settings_button.pressed.connect(open_settings)
 	top_bar.add_child(settings_button)
 
+	ranking_button = round_button("ranking", ROUND_SETTINGS)
+	ranking_button.position = Vector2(EDGE_IN + ROUND_SETTINGS, 0)
+	ranking_button.pressed.connect(open_ranking)
+	ranking_button.visible = Social.config.leaderboard_enabled
+	Loc.set_text(ranking_button, "")
+	ranking_button.tooltip_text = Loc.t("FEATURE_RANKING")
+	top_bar.add_child(ranking_button)
+	_badges[RANKING] = _add_badge(ranking_button, ROUND_SETTINGS)
+
 	var right := HBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.add_theme_constant_override("separation", 16)
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.position = Vector2(EDGE + ROUND_SETTINGS + 24, 0)
-	right.size = Vector2(canvas.x - EDGE * 2 - ROUND_SETTINGS - 24, ROUND_SETTINGS)
+	var x0 := EDGE_IN + ROUND_SETTINGS * 2.0 + 16.0
+	right.position = Vector2(x0, 0)
+	right.size = Vector2(canvas.x - EDGE - x0, ROUND_SETTINGS)
 	top_bar.add_child(right)
 	coins_pill = MetaUi.coin_pill(Wallet.coins(), 46)
 	coins_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -297,6 +314,42 @@ func open_shop() -> MetaModal:
 	return panel
 
 
+## V2-4 : classement de la semaine.
+func open_ranking() -> MetaModal:
+	if panel:
+		panel.close()
+	var rp := RankingPanel.new()
+	rp.account_requested.connect(func() -> void: open_account())
+	return _show_panel(rp)
+
+
+## V2-4 : sauvegarde en ligne. `restored` : une partie vient d'être récupérée.
+func open_account(restored: bool = false) -> MetaModal:
+	if not Social.has_cloud():
+		return null
+	if panel:
+		panel.close()
+	return _show_panel(AccountPanel.new(restored))
+
+
+func _show_panel(p: MetaModal) -> MetaModal:
+	panel = p
+	_root.add_child(p)
+	p.closed.connect(func() -> void:
+		if panel == p:
+			panel = null
+		refresh_meta())
+	return p
+
+
+## Deux parties à départager : la question s'ouvre d'elle-même si rien d'autre
+## n'est affiché ; sinon la pastille du Classement la signale.
+func _on_cloud() -> void:
+	refresh_meta()
+	if CloudSave.state == CloudSave.State.CONFLICT and panel == null and _settings == null:
+		open_account()
+
+
 func _cell_label(key: String, px: int) -> Label:
 	var l := MetaUi.outlined("", px, UiTheme.CREAM, 10)
 	Loc.set_text(l, key)
@@ -431,6 +484,8 @@ func refresh_meta() -> void:
 		return
 	MetaUi.set_pill_amount(coins_pill, Wallet.coins())
 	shop_button.visible = IAP.is_available()
+	_badges[RANKING].visible = CloudSave.state in [CloudSave.State.CONFLICT, CloudSave.State.NEWER,
+		CloudSave.State.DAMAGED]
 	shop_label.visible = shop_button.visible
 	Loc.set_text(level_label, "META_LEVEL", [Progression.level()])
 	level_bar.value = Progression.core.progress_ratio()
@@ -592,6 +647,8 @@ static func basket_screen_rect(canvas: Vector2) -> Rect2:
 func open_settings() -> SettingsPanel:
 	if _settings == null:
 		_settings = SettingsPanel.new()
+		_settings.show_account = true
+		_settings.account_requested.connect(func() -> void: open_account())
 		_root.add_child(SettingsPanel.centered(_settings, true))
 		UiJuice.pop_in(_settings)
 		_settings.closed.connect(func() -> void: _settings = null)

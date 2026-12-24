@@ -21,6 +21,9 @@ const MAX_QUANTITY := 10
 var config: IapConfig
 var owned: Dictionary = {}  # String -> true
 var credited: Array[String] = []
+## V2-4 : contenu de chaque livraison (empreinte -> « produit:quantité »), pour
+## ne pas perdre un achat quand deux appareils sont réunis (SaveMerge).
+var paid: Dictionary = {}
 
 
 func _init(p_config: IapConfig) -> void:
@@ -65,10 +68,10 @@ func apply(p: IapPurchase) -> Dictionary:
 	# Achat définitif restauré : le droit revient, les pièces ne sont pas reversées.
 	if not def.consumable and not p.fresh:
 		return _out(OWNED, true)
-	credited.append(key)
-	if credited.size() > MAX_CREDITED:
-		credited = credited.slice(credited.size() - MAX_CREDITED)
 	var n := clampi(p.quantity, 1, MAX_QUANTITY) if def.consumable else 1
+	credited.append(key)
+	paid[key] = "%s:%d" % [def.id, n]
+	_trim()
 	var out := _out(GRANTED, true)
 	out["coins"] = def.coins * n
 	var pw := {}
@@ -102,12 +105,21 @@ func reconcile(store_owned: Array[StringName]) -> bool:
 func to_dict() -> Dictionary:
 	var ids := owned.keys()
 	ids.sort()
-	return {"owned": ids, "credited": credited.duplicate()}
+	return {"owned": ids, "credited": credited.duplicate(), "paid": paid.duplicate()}
+
+
+func _trim() -> void:
+	if credited.size() > MAX_CREDITED:
+		credited = credited.slice(credited.size() - MAX_CREDITED)
+	for k in paid.keys():
+		if not credited.has(k):
+			paid.erase(k)
 
 
 func from_dict(d: Dictionary) -> void:
 	owned.clear()
 	credited.clear()
+	paid.clear()
 	var o: Variant = d.get("owned", [])
 	if o is Array:
 		for id in o:
@@ -118,5 +130,8 @@ func from_dict(d: Dictionary) -> void:
 		for k in c:
 			if k is String and not (k as String).is_empty() and not credited.has(k):
 				credited.append(k)
-	if credited.size() > MAX_CREDITED:
-		credited = credited.slice(credited.size() - MAX_CREDITED)
+	var pd: Variant = d.get("paid", {})
+	if pd is Dictionary:
+		for k in pd:
+			paid[str(k)] = str(pd[k])
+	_trim()

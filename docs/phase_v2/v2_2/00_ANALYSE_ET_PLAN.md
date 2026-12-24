@@ -38,7 +38,7 @@ Défi du jour et Commandes restent **sans** Fièvre, fruits magiques ni bonus de
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | V2-3 | Retirer les pubs, pack de démarrage, packs de pièces | comptes Play / App Store, plugins d'achat |
-| V2-4 | Classement hebdomadaire, sauvegarde cloud | Game Center, Play Games |
+| V2-4 | Classement hebdomadaire, sauvegarde cloud (code fait, activation à venir : `v2_4/00_BILAN.md`) | Game Center, Play Games |
 | V2-5 | Saisons (Tabaski, Magal, mangues) : décor, fruit et bâtiment limités | retours du lot V2-2 |
 | V2-6 | Partage en image et clip du Moment Baobab vers WhatsApp | plugin natif de partage |
 | V2-7 | Réglages à distance et tests A/B | Firebase Remote Config |

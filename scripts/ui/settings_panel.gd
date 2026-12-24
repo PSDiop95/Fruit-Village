@@ -7,6 +7,8 @@ extends PanelContainer
 ## Chaque changement est sauvegardé tout de suite (SaveManager.set_setting).
 
 signal closed
+## V2-4 : « Sauvegarde en ligne » (l'écran titre ouvre la fenêtre).
+signal account_requested
 ## Qualité choisie (déjà sauvegardée) : la partie en cours l'applique.
 signal quality_changed(setting: int)
 
@@ -38,6 +40,9 @@ var x_button: Button
 var consent_button: Button
 var privacy_button: Button
 var restore_button: Button
+## V2-4 : visible seulement si `show_account` (écran titre) et service présent.
+var account_button: Button
+var show_account: bool = false
 var privacy_toggles: Dictionary = {}  # clé -> CheckButton (M4)
 
 
@@ -118,6 +123,14 @@ func _ready() -> void:
 	privacy_button = _link_button("SETTINGS_PRIVACY_POLICY",
 		func() -> void: OS.shell_open(AdsManager.config.privacy_policy_url))
 	links.add_child(privacy_button)
+	if show_account and Social.has_cloud():
+		account_button = _link_button("CLOUD_SHORT", func() -> void:
+			close()
+			account_requested.emit())
+		links.add_child(account_button)
+		# Trois libellés sur une ligne : plus petits, la carte garde sa largeur.
+		for b: Button in links.get_children():
+			b.add_theme_font_size_override("font_size", 30)
 
 	close_button = Button.new()
 	Loc.set_text(close_button, "COMMON_OK")

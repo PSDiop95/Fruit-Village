@@ -361,6 +361,10 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 			var el := MetaUi.tlabel(extra[0], [n], 32, UiTheme.INK_SOFT)
 			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rewards_box.add_child(el)
+	if summary.get("week_best", false):
+		var wk := MetaUi.tlabel("OVER_WEEK_BEST", [], 38, UiTheme.WAX_GREEN, true)
+		wk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rewards_box.add_child(wk)
 	_add_village_goal()
 	var xp := Label.new()
 	Loc.set_text(xp, "GAMEOVER_XP_LINE", [int(summary.get("xp", 0)), Progression.level()])

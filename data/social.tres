@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SocialConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/social_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+leaderboard_enabled = true
+cloud_enabled = true
+play_games_board = ""
+game_center_board = ""
+cloud_slot = "fruit_village"
+week_start_weekday = 0
+week_utc_offset_hours = -7
+history_weeks = 8
+top_count = 10
+start_delay = 4.0
+request_timeout = 20.0
+sync_interval = 60.0
+icloud_first_wait = 8.0

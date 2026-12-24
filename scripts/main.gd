@@ -17,6 +17,7 @@ func _ready() -> void:
 	ScreenFit.apply(get_window())
 	add_child(curtain)
 	Wallet.coins_changed.connect(_on_coins_changed)
+	CloudSave.restored.connect(_on_cloud_restored, CONNECT_DEFERRED)
 	if _needs_loading_screen():
 		var loading := LoadingScreen.new()
 		add_child(loading)
@@ -52,6 +53,9 @@ func _on_coins_changed(_coins: int, delta: int, reason: StringName) -> void:
 func show_title() -> void:
 	AdsManager.begin()
 	IAP.begin()
+	Social.begin()
+	CloudSave.at_title = true
+	CloudSave.autosync()
 	_free_game()
 	_free_village()
 	_backdrop = _make_backdrop()
@@ -68,6 +72,15 @@ func show_title() -> void:
 	Audio.start_game_music(load("res://data/juice.tres"))
 	Audio.set_tension(false)
 	Audio.set_danger_filter(0.0)
+
+
+## V2-4 : partie remplacée par la sauvegarde en ligne : titre reconstruit.
+func _on_cloud_restored() -> void:
+	if title == null:
+		return
+	_free_title()
+	show_title()
+	title.open_account(true)
 
 
 ## « Jouer » : rideau fermé PUIS construction de la partie (lourde sur
@@ -130,6 +143,7 @@ func _on_village_pressed() -> void:
 
 ## V2-2 : Mon Village. Remplace le titre (une seule scène 3D à la fois).
 func show_village() -> void:
+	CloudSave.at_title = false
 	_free_title()
 	_free_game()
 	_free_village()
@@ -165,6 +179,7 @@ func _free_title() -> void:
 
 
 func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> void:
+	CloudSave.at_title = false
 	_free_title()
 	_free_village()
 	_free_game()

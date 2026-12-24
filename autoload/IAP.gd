@@ -220,9 +220,9 @@ func _on_ready_changed(ok: bool) -> void:
 		var d := config.retry_delays
 		var wait := d[mini(_retries, d.size() - 1)] if not d.is_empty() else 60.0
 		_retries += 1
-		var p := provider
+		var id := provider.get_instance_id()  # pas le nœud : il peut être libéré avant
 		get_tree().create_timer(wait, true, false, true).timeout.connect(func() -> void:
-			if provider == p and _started and not store_ready:
+			if provider.get_instance_id() == id and _started and not store_ready:
 				provider.start(config))
 	changed.emit()
 

@@ -134,6 +134,9 @@ func finalize(cause: StringName) -> Dictionary:
 		# Partie abandonnée (menu) : comptée et enregistrée ici.
 		game.record_result()
 	Achievements.on_game_end(score)
+	# V2-4 : semaine en cours (parties classiques) puis sauvegarde en ligne.
+	var week_best := game.mode == Game.MODE_CLASSIC and Leaderboards.record(score)
+	CloudSave.autosync()
 	AdsManager.notify_game_finished()
 	Analytics.log_event(&"game_over", {"mode": String(game.mode), "score": score, "max_fruit": game.max_rank_reached + 1,
 		"duration": int(duration), "cause": String(cause), "merges": merges,
@@ -145,6 +148,7 @@ func finalize(cause: StringName) -> Dictionary:
 		"cause": cause, "duration": duration, "merges": merges, "combos": combos,
 		"mode": game.mode, "gold_coins": game.gold_coins, "market_bonus": market_bonus,
 		"fevers": game.fever.count, "start_best": game.start_best,
+		"week_best": week_best and score <= game.start_best,
 	}
 	if game.is_challenge():
 		summary["challenge"] = challenge

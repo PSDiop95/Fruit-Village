@@ -414,3 +414,50 @@ SHOP_RESTORED,Achats restaurés.,Purchases restored.
 SHOP_RESTORED_NONE,Aucun achat à restaurer sur ce compte.,No purchases to restore on this account.
 SHOP_RESTORE_FAILED,Magasin injoignable. Vérifie ta connexion.,Store unreachable. Check your connection.
 SHOP_WALLET_FULL,Ton porte-monnaie est presque plein.,Your wallet is almost full.
+FEATURE_RANKING,Classement,Ranking
+RANK_ENDS_DAYS,Fin de la semaine dans %d j %d h,Week ends in %d d %d h
+RANK_ENDS_HOURS,Fin de la semaine dans %d h %d min,Week ends in %d h %d min
+RANK_MY_WEEK,Ton meilleur score cette semaine,Your best score this week
+RANK_NO_SCORE,Joue une partie pour lancer ta semaine !,Play a game to start your week!
+RANK_GAMES_ONE,%d partie jouée,%d game played
+RANK_GAMES_OTHER,%d parties jouées,%d games played
+RANK_HISTORY,Tes semaines passées,Your past weeks
+RANK_WEEK_OF,Semaine du %s,Week of %s
+RANK_ME,Toi,You
+RANK_LOADING,Chargement du classement…,Loading the ranking…
+RANK_FAILED,Classement injoignable. Ton score partira tout seul au retour du réseau.,Ranking unreachable. Your score will be sent once you are back online.
+RANK_EMPTY,Personne n'a encore joué cette semaine. À toi l'honneur !,Nobody has played yet this week. Be the first!
+RANK_LINK_INFO,Connecte-toi pour te comparer aux autres joueurs. Ce n'est pas obligatoire.,Sign in to compare with other players. It's optional.
+RANK_SEE_ALL,Monde et amis,World and friends
+DATE_DAY_MONTH,{d}/{m},{m}/{d}
+DATE_AT,%s à %s,%s at %s
+ACCOUNT_CONNECT,Se connecter à %s,Sign in to %s
+ACCOUNT_CONNECTING,Connexion…,Signing in…
+ACCOUNT_DISCONNECT,Se déconnecter,Sign out
+ACCOUNT_PLAY_GAMES,Play Jeux,Play Games
+ACCOUNT_APPLE,Game Center,Game Center
+CLOUD_TITLE,Sauvegarde en ligne,Online save
+CLOUD_SHORT,Sauvegarde,Backup
+CLOUD_INFO,Retrouve ta partie si tu changes de téléphone.,Get your game back if you change phones.
+CLOUD_OPTIONAL,Facultatif : le jeu marche entièrement sans connexion.,Optional: the game works fully offline.
+CLOUD_OK,Ta partie est sauvegardée en ligne.,Your game is saved online.
+CLOUD_RESTORED,Ta partie en ligne est de retour !,Your online game is back!
+CLOUD_WORKING,Synchronisation…,Syncing…
+CLOUD_OFFLINE,Service injoignable. Ta partie reste enregistrée sur ce téléphone.,Service unreachable. Your game is still saved on this phone.
+CLOUD_FAILED,Synchronisation impossible pour l'instant. Ta partie reste enregistrée sur ce téléphone.,Can't sync right now. Your game is still saved on this phone.
+CLOUD_NEWER,Ta partie en ligne vient d'une version plus récente du jeu. Mets le jeu à jour pour la retrouver.,Your online game comes from a newer version. Update the game to get it back.
+CLOUD_DAMAGED,La sauvegarde en ligne est abîmée. Elle n'a pas été touchée.,The online save is damaged. It has not been changed.
+CLOUD_REPLACE,La remplacer par ce téléphone,Replace it with this phone
+CLOUD_LAST,Dernière synchronisation : %s,Last sync: %s
+CLOUD_SYNC_NOW,Synchroniser,Sync now
+CLOUD_CHOICE,Tu as deux parties différentes. Laquelle veux-tu garder ?,You have two different games. Which one do you want to keep?
+CLOUD_THIS_DEVICE,Ce téléphone,This phone
+CLOUD_ONLINE,En ligne,Online
+CLOUD_NOW,Maintenant,Now
+CLOUD_COINS,%s pièces,%s coins
+CLOUD_VILLAGE,Village : %s,Village: %s
+CLOUD_BEST,Record : %s,Best: %s
+CLOUD_KEEP,Garder,Keep
+CLOUD_CHOICE_NOTE,"Pièces et village : ceux de la partie choisie. Niveau, records, album, étoiles et achats : gardés dans les deux cas.","Coins and village come from the game you choose. Level, records, album, stars and purchases are kept either way."
+CLOUD_DESCRIPTION,Niveau %d · %d pièces,Level %d · %d coins
+OVER_WEEK_BEST,Meilleur score de ta semaine !,Your best score this week!
