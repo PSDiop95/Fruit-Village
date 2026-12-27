@@ -583,3 +583,31 @@ func test_admob_loads_only_after_sdk_initialized() -> void:
 	await wait_physics_frames(2)
 	assert_eq(got, [[true, false]], "feu vert une seule fois, à l'initialisation terminée")
 	assert_true(a._initialized)
+
+
+class SpyAds extends MockAds:
+	var asked: Array[StringName] = []
+	func load_ad(kind: StringName) -> void: asked.append(kind)
+
+
+## Mémoire et ANR (Android Vitals 1.0.0 (6)) : l'interstitiel (WebView) n'est
+## chargé qu'au début d'une partie après laquelle il peut passer.
+func test_interstitial_loaded_only_when_it_can_be_shown_soon() -> void:
+	var spy := SpyAds.new()
+	spy.manual = true
+	AdsManager.policy.lifetime_games = 0
+	AdsManager.policy.games_since_last = 3
+	AdsManager.use_provider(spy)
+	await wait_physics_frames(2)
+	assert_eq(spy.asked, [AdProvider.REWARDED] as Array[StringName], "au menu : la vidéo seule")
+	AdsManager.notify_game_started()
+	AdsManager.notify_game_finished()
+	assert_does_not_have(spy.asked, AdProvider.INTERSTITIAL, "joueur trop récent")
+	AdsManager.policy.lifetime_games = AdsManager.config.interstitial_min_lifetime_games - 1
+	AdsManager.notify_game_started()
+	assert_has(spy.asked, AdProvider.INTERSTITIAL, "prêt pour la fin de cette partie")
+	AdsManager.notify_game_finished()
+	spy.asked.clear()
+	AdsManager.policy.on_interstitial_shown(AdsManager.clock.now())
+	AdsManager.notify_game_started()
+	assert_does_not_have(spy.asked, AdProvider.INTERSTITIAL, "trop tôt après le précédent")

@@ -56,6 +56,7 @@ func show_title() -> void:
 	Social.begin()
 	CloudSave.at_title = true
 	CloudSave.autosync()
+	_free_title()
 	_free_game()
 	_free_village()
 	_stage = _make_stage()

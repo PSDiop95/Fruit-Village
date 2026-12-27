@@ -69,6 +69,14 @@ func can_show(now: float) -> bool:
 	return block_reason(now).is_empty()
 
 
+## Pourra-t-il passer à la fin de la partie qui commence ? (seul cas où le
+## charger vaut sa mémoire ; les délais en secondes ne sont pas anticipés)
+func can_show_after_next_game() -> bool:
+	return config.interstitial_enabled and not no_ads \
+		and lifetime_games + 1 >= config.interstitial_min_lifetime_games \
+		and games_since_last + 1 >= config.interstitial_min_games_between
+
+
 ## Entre deux parties : la fenêtre « après rewarded » se referme au lancement
 ## de la partie suivante.
 func on_game_started() -> void:

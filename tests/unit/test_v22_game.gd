@@ -286,3 +286,21 @@ func test_chest_reminder_respects_quiet_hours_and_daily_cap() -> void:
 	var busy: Array[Dictionary] = [{"id": 1, "delay": 3600}, {"id": 2, "delay": 7200}]
 	assert_eq(NotificationPlanner.plan_chest(c, Village.config, 3 * 3600, busy, 2)["delay"], 23 * 3600,
 		"jour déjà plein : lendemain 9 h")
+
+
+## Double appui sur « Retour » : un seul menu, l'ancien décor 3D est libéré
+## (sinon il restait en mémoire jusqu'à la fermeture du jeu).
+func test_double_return_never_leaves_a_second_title() -> void:
+	var m: Main = MainScene.instantiate()
+	add_child_autofree(m)
+	await wait_physics_frames(3)
+	m.show_village()
+	m._leave_village(m.show_title)
+	m._leave_village(m.show_title)
+	assert_true(m.curtain.blocks_input(), "aucun appui pendant que le rideau se ferme")
+	await wait_seconds(0.5)
+	await wait_physics_frames(3)
+	var titles := m.get_children().filter(func(c: Node) -> bool: return c is TitleScreen)
+	var stages := m.get_children().filter(func(c: Node) -> bool: return c is TitleStage)
+	assert_eq([titles.size(), stages.size()], [1, 1])
+	assert_false(m.curtain.blocks_input(), "menu de nouveau utilisable")

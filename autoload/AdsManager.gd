@@ -44,6 +44,7 @@ var _retry: Dictionary = {}  # kind -> nombre d'échecs consécutifs
 var _show_started: float = 0.0
 var _ids: Dictionary = {}
 var _started: bool = false
+var _in_game: bool = false
 
 
 func _ready() -> void:
@@ -139,7 +140,8 @@ func _on_consent(can: bool, analytics_ok: bool) -> void:
 	consent_changed.emit(can)
 	if can:
 		_load(AdProvider.REWARDED)
-		_load(AdProvider.INTERSTITIAL)
+		if _in_game:
+			_load_interstitial_if_useful()
 	availability_changed.emit()
 
 
@@ -159,7 +161,13 @@ func show_privacy_options() -> void:
 ## avec récompense restent proposées (choix du joueur).
 func _on_no_ads_changed(on: bool) -> void:
 	policy.no_ads = on
-	if not on:
+
+
+## L'interstitiel ouvre une WebView : chargé au début d'une partie après laquelle
+## il peut passer, jamais au menu en même temps que la vidéo (mémoire et ANR des
+## petits téléphones, Android Vitals 1.0.0 (6)).
+func _load_interstitial_if_useful() -> void:
+	if policy.can_show_after_next_game():
 		_load(AdProvider.INTERSTITIAL)
 
 
@@ -225,10 +233,13 @@ func _on_earned() -> void:
 # ---------------------------------------------------------------- Interstitiel
 
 func notify_game_started() -> void:
+	_in_game = true
 	policy.on_game_started()
+	_load_interstitial_if_useful()
 
 
 func notify_game_finished() -> void:
+	_in_game = false
 	policy.on_game_finished()
 	SaveManager.request_save()
 
@@ -298,7 +309,8 @@ func _finish(kind: StringName, failed: bool) -> void:
 		_interstitial_done = Callable()
 		cb.call()
 	ad_finished.emit(kind)
-	_load(kind)
+	if kind == AdProvider.REWARDED:
+		_load(kind)
 	availability_changed.emit()
 
 

@@ -97,15 +97,21 @@ class Curtain extends CanvasLayer:
 
 	func reveal(duration := 0.4) -> void:
 		_rect.modulate.a = 1.0
+		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var tw := create_tween().set_ignore_time_scale(true)
 		tw.tween_property(_rect, "modulate:a", 0.0, duration).set_trans(Tween.TRANS_SINE) \
 			.set_ease(Tween.EASE_OUT)
 
 	## Ferme le rideau (avant une construction lourde : la pause est masquée).
+	## Les appuis sont bloqués jusqu'à reveal : un double appui lançait deux écrans.
 	func cover(duration := 0.15) -> void:
+		_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 		var tw := create_tween().set_ignore_time_scale(true)
 		tw.tween_property(_rect, "modulate:a", 1.0, duration).set_trans(Tween.TRANS_SINE) 			.set_ease(Tween.EASE_IN)
 		await tw.finished
+
+	func blocks_input() -> bool:
+		return _rect.mouse_filter == Control.MOUSE_FILTER_STOP
 
 	func is_covering() -> bool:
 		return _rect.modulate.a > 0.01
