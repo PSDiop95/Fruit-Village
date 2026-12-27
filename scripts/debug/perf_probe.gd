@@ -15,6 +15,27 @@ static func enabled() -> bool:
 	return OS.is_debug_build() and FileAccess.file_exists(FLAG)
 
 
+## Menu puis village tels que le joueur les voit (sans rien changer à sa
+## partie), avant la mesure du panier plein. Une fois par lancement.
+static var _toured: bool = false
+
+
+static func tour(main: Main) -> void:
+	if _toured or not enabled():
+		return
+	_toured = true
+	var p := PerfProbe.new()
+	main.add_child(p)
+	await main.get_tree().create_timer(3.0).timeout
+	if main.title and main.title.panel:
+		main.title.panel.close()
+	await p._measure("menu")
+	main.show_village()
+	await p._measure("village")
+	p.queue_free()
+	main.start_game()
+
+
 func run(p_game: Game) -> void:
 	game = p_game
 	await get_tree().create_timer(1.0).timeout

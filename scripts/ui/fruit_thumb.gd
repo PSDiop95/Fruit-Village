@@ -63,9 +63,10 @@ func set_fruit(rank: int) -> void:
 		return
 	var def := catalog.get_def(rank)
 	_visual.apply_def(rank, def)
+	# Halo additif : il noircirait le fond transparent de la miniature.
+	_visual.hide_halo()
 	if silhouette:
-		_visual.hide_halo()
-		modulate = Color(0.12, 0.08, 0.05, 0.8)
+		modulate = Color(0.3, 0.19, 0.11, 0.62)
 	# Cadrage : le fruit remplit la bulle quelle que soit sa taille.
 	_cam.size = def.radius * 2.0 * 1.22
 

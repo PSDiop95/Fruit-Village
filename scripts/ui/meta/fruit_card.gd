@@ -6,7 +6,10 @@ extends MetaModal
 var rank: int
 var thumb: FruitThumb
 var share_button: Button
-var last_share_path: String = ""
+## Résultat du dernier partage (ShareService).
+var last_share: StringName = &""
+var _status: Label
+var _sharing: bool = false
 
 
 func _init(p_rank: int) -> void:
@@ -61,16 +64,24 @@ func _ready() -> void:
 			bv.add_child(ben)
 	share_button = MetaUi.button("CARD_SHARE", &"ButtonGreen", Vector2(460, 116), share, 48)
 	body.add_child(share_button)
+	_status = MetaUi.tlabel("%s", [""], 34, UiTheme.INK_SOFT)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.visible = false
+	body.add_child(_status)
 
 
-## Capture de la carte + texte avec lien du store, via le partage natif.
+## Image de la fiche + texte avec lien du store.
 func share() -> void:
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	var r := Rect2i(card.get_global_rect())
-	r = r.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	if r.size.x > 0 and r.size.y > 0:
-		img = img.get_region(r)
+	if _sharing:
+		return
+	_sharing = true
 	var def := Collection.catalog.get_def(rank)
-	var text := Loc.f("SHARE_FRUIT_TEXT", [Loc.fruit_name_key(def.id), Collection.lore.store_url])
-	last_share_path = ShareService.share(img, text, "fruit_%s" % def.id, self)
+	var text := ShareText.with_link(Loc.f("SHARE_FRUIT_TEXT", [Loc.fruit_name_key(def.id)]))
+	var item := "fruit_%s" % def.id
+	var img: Image = await SharePicture.of_fruit(rank, self) if ShareService.sends_files() else null
+	_sharing = false
+	last_share = ShareService.share_image(img, text, item, item)
+	var key := ShareService.status_key(last_share)
+	_status.visible = key != ""
+	if key != "":
+		Loc.set_text(_status, key)

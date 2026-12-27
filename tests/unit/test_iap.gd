@@ -220,7 +220,7 @@ func test_no_ads_blocks_interstitials_only() -> void:
 	assert_true(AdsManager.policy.no_ads, "conservé après relance, même hors ligne")
 
 
-func test_no_store_hides_everything() -> void:
+func test_no_store_keeps_the_coin_shop_only() -> void:
 	IAP.use_provider(IapProvider.new())
 	assert_false(IAP.is_available())
 	assert_false(IAP.buy(COINS))
@@ -228,8 +228,13 @@ func test_no_store_hides_everything() -> void:
 	var t := TitleScreen.new()
 	add_child_autofree(t)
 	await wait_process_frames(2)
-	assert_false(t.shop_button.visible)
-	assert_null(t.open_shop())
+	assert_null(t.coins_pill.find_child("Plus", true, false), "pas de « + » sans boutique")
+	assert_not_null(t.shop_tab, "l'onglet Boutique reste visible")
+	var shop := t.open_shop() as ShopPanel
+	await wait_process_frames(1)
+	assert_true(shop.buy_buttons.is_empty(), "aucun produit en argent réel")
+	assert_false(shop.restore_button.visible)
+	assert_not_null(shop.open_companions(), "compagnons et tenues, en pièces")
 
 
 # ---------------------------------------------------------------- Réponses des stores

@@ -8,6 +8,7 @@ var coins: int
 var unlocks: Array[StringName]
 var _rays: Control
 var _big: Label
+var _mascot: MascotThumb
 
 
 func _init(p_level: int, p_coins: int, p_unlocks: Array[StringName]) -> void:
@@ -33,9 +34,14 @@ func _ready() -> void:
 	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_big.size = Vector2(400, 300)
 	show.add_child(_big)
+	_mascot = MascotThumb.new()
+	_mascot.size = Vector2(300, 300)
+	show.add_child(_mascot)
+	_mascot.react(Mascot.Mood.PARTY)
 	show.resized.connect(func() -> void:
 		_rays.position = show.size * 0.5 - _rays.size * 0.5
-		_big.position = Vector2(show.size.x * 0.5 - 200, 0)
+		_big.position = Vector2(show.size.x * 0.5 - 70, 0)
+		_mascot.position = Vector2(show.size.x * 0.5 - 300, 0)
 		_big.pivot_offset = _big.size * 0.5)
 	if coins > 0:
 		var row := HBoxContainer.new()

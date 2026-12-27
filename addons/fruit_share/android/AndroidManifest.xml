@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aucune permission : le fichier est prêté par le FileProvider de Godot. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.fruitvillage.share">
+    <uses-sdk android:minSdkVersion="29" />
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.FruitShare"
+            android:value="com.fruitvillage.share.FruitShare" />
+    </application>
+</manifest>

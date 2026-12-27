@@ -9,7 +9,7 @@ extends Resource
 @export var price: int = 100
 ## Pictogramme (caractère affiché dans le bouton, si pas d'icône peinte).
 @export var glyph: String = "?"
-## Bouton peint complet (anneau + icône), assets/ui/hud/pu_<id>.png.
+## Icône 3D, assets/ui/icons/pu_<id>.png (tools/blender/menu_icons_v25.py).
 @export var icon: Texture2D
 @export var color: Color = Color.WHITE
 ## Stock offert au déblocage (onboarding).

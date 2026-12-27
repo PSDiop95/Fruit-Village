@@ -21,6 +21,11 @@ var build_button: Button
 var collect_button: Button
 var double_button: Button
 var tags: Dictionary = {}  # id -> Button
+## V2-5 : étiquette du bâtiment de la saison en cours (null hors saison).
+var season_tag: Button
+var season_panel: SeasonPanel
+## Premier bâtiment : le compagnon montre quoi toucher.
+var guide: VillageGuide
 
 var _root: Control
 var _level_label: Label
@@ -69,12 +74,18 @@ func _ready() -> void:
 	_shown_coins = Wallet.coins()
 	Village.changed.connect(refresh)
 	Village.built.connect(_on_built)
+	Seasons.built.connect(_on_season_built)
+	Seasons.changed.connect(refresh)
 	Village.milestone.connect(_on_milestone)
 	Village.collected.connect(_on_collected)
 	Wallet.coins_changed.connect(_on_coins)
 	AdsManager.availability_changed.connect(refresh)
 	refresh()
 	UiJuice.pop_in(_chest_card)
+	if VillageGuide.wanted():
+		guide = VillageGuide.new()
+		_root.add_child(guide)
+		guide.bind(self)
 
 
 # ---------------------------------------------------------------- Construction
@@ -130,6 +141,56 @@ func _build_tags() -> void:
 		t.pressed.connect(select.bind(b.id))
 		_root.add_child(t)
 		tags[b.id] = t
+	_build_season_tag()
+
+
+func _build_season_tag() -> void:
+	var def := Seasons.current()
+	if def == null:
+		return
+	season_tag = Button.new()
+	season_tag.name = "Tag_saison"
+	season_tag.focus_mode = Control.FOCUS_NONE
+	season_tag.size = TAG_SIZE
+	season_tag.icon = def.icon
+	season_tag.add_theme_font_override("font", UiTheme.display_font())
+	season_tag.add_theme_font_size_override("font_size", 38)
+	season_tag.add_theme_constant_override("icon_max_width", 56)
+	season_tag.add_theme_constant_override("h_separation", 6)
+	season_tag.pressed.connect(open_season)
+	_root.add_child(season_tag)
+
+
+func open_season() -> void:
+	var def := Seasons.current()
+	if def == null or season_panel:
+		return
+	select(&"")
+	season_panel = SeasonPanel.new(def, true)
+	_root.add_child(season_panel)
+	season_panel.closed.connect(func() -> void: season_panel = null)
+
+
+## Le bâtiment de saison monte d'un niveau : la fenêtre s'efface pour la fête.
+func _on_season_built(id: StringName, _level: int) -> void:
+	if season_panel:
+		season_panel.close()
+	scene.play_build(id)
+	refresh()
+
+
+func _refresh_season_tag() -> void:
+	var def := Seasons.current()
+	if season_tag == null or def == null:
+		return
+	var core := Seasons.core
+	if core.is_max(def):
+		Loc.set_text(season_tag, "VILLAGE_MAX_SHORT")
+		_style_tag(season_tag, UiTheme.WAX_YELLOW, UiTheme.INK)
+		return
+	_plain(season_tag, "%d/%d" % [core.available(def), core.next_cost(def)])
+	var ok := core.can_build(def)
+	_style_tag(season_tag, Color("6fc23f") if ok else UiTheme.CREAM, Color.WHITE if ok else UiTheme.INK)
 
 
 static func _tag_style(color: Color, pressed: bool) -> StyleBoxFlat:
@@ -307,6 +368,7 @@ func refresh() -> void:
 		Loc.set_text(_gift_label, "VILLAGE_COMPLETE")
 	for b in Village.config.buildings:
 		_refresh_tag(b)
+	_refresh_season_tag()
 	_refresh_chest()
 	if selected != &"":
 		_refresh_sheet(Village.config.get_def(selected))
@@ -427,7 +489,9 @@ func select(id: StringName) -> void:
 
 
 func _on_back() -> void:
-	if shop:
+	if season_panel:
+		season_panel.close()
+	elif shop:
 		shop.close()
 	elif selected != &"":
 		select(&"")
@@ -558,6 +622,11 @@ func _process(delta: float) -> void:
 		var t: Button = tags[b.id]
 		t.visible = selected == &""
 		t.position = inv * scene.label_position(b) - TAG_SIZE * 0.5
+	if season_tag:
+		var def := Seasons.current()
+		season_tag.visible = selected == &"" and def != null
+		if def:
+			season_tag.position = inv * scene.season_label_position(def) - TAG_SIZE * 0.5
 	_refresh_in -= delta
 	if _refresh_in <= 0.0:
 		_refresh_in = 5.0

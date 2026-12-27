@@ -1,17 +1,14 @@
 class_name TitleScreen
 extends CanvasLayer
-## Écran titre (V2-1, menu modernisé). Disposition portrait :
-##   haut gauche  : Réglages (icône ronde) ;
-##   haut droite  : pièces + niveau (barre de progression) ;
-##   centre       : logo, « Plus gros fruit », grand bouton JOUER ;
-##   sous JOUER   : DÉFI et COMMANDES ;
-##   bas gauche   : Missions, Cadeau ; bas droite : Album, Succès (icônes 3D) ;
-##   bas centre   : Mon Village ; sous Réglages : Rush (V2-2) ;
-##   sous le niveau : Boutique (V2-3), masquée sans store ;
-##   à droite de Réglages : Classement de la semaine (V2-4).
-## Les icônes sont modélisées dans Blender (tools/blender/menu_icons.py).
-## Positions calculées depuis la zone sûre et le cadre du panier : tient de
-## 9:16 à 9:21 sans rien faire déborder.
+## Écran titre premium : la scène 3D (TitleStage : mascotte sur son djembé,
+## fruits, marché peint) occupe l'écran, l'interface tient en trois zones.
+##   haut   : niveau, pièces (+ : Boutique), Réglages ;
+##   milieu : logo, mascotte et sa bulle (UN conseil, touchable), JOUER ;
+##   bas    : cinq onglets — Boutique, Album, Mon Village, Modes, Cadeaux.
+## Le reste s'ouvre en deux touches, dans MenuHubPanel :
+##   Modes   : Défi du jour, Commandes, Rush, Classement ;
+##   Cadeaux : Cadeau du jour, Missions, Succès, Saison.
+## Une nouveauté se signale par une pastille sur le bouton qui y mène.
 
 signal play_pressed
 ## V2-1 : Défi du jour (Main démarre la partie seedée).
@@ -21,67 +18,72 @@ signal order_pressed(index: int)
 ## V2-2
 signal rush_pressed
 signal village_pressed
+## La mascotte est touchée (Main la fait réagir).
+signal mascot_pressed
 
 const LOGO := "res://assets/branding/fruit-village-logo.png"
 const ICON_DIR := "res://assets/ui/icons/"
 ## Marge aux bords de la zone sûre (px, écran 1080 de large).
-const EDGE := 36.0
-## Bord gauche + écart entre Réglages et Classement.
-const EDGE_IN := EDGE + 20.0
-const PLAY_SIZE := Vector2(720, 256)
-## Défi et Commandes : même largeur (la plus longue traduction y tient).
-const ROW_BUTTON_SIZE := Vector2(390, 170)
-const ROW_FONT := 40
-const ROW_ICON := 84
-const PILL_SIZE := Vector2(620, 200)
-## Bouton rond à icône (Réglages, Missions, Cadeau, Album, Succès).
-const ROUND := 150.0
-const ROUND_SETTINGS := 132.0
-const ROUND_LABEL := 36
-## Clé de la pastille du Classement (choix de sauvegarde à faire).
-const RANKING := &"ranking"
-const ROUND_CELL := Vector2(176, 206)
-const GAP := 40.0
-## Mon Village : plus grand que ses voisins, il dépasse de la barre du bas.
-const ROUND_VILLAGE := 196.0
-const VILLAGE_CELL := Vector2(280, 252)
-## Libellés courts des boutons Missions / Cadeau / Album / Succès (clés Loc).
-const FEATURE_SHORT := {ProgressionCore.MISSIONS: "TITLE_MISSIONS", ProgressionCore.DAILY: "TITLE_DAILY",
-	ProgressionCore.ALBUM: "TITLE_ALBUM", ProgressionCore.ACHIEVEMENTS: "TITLE_ACHIEVEMENTS"}
-const FEATURE_ICON := {ProgressionCore.MISSIONS: "missions", ProgressionCore.DAILY: "gift",
-	ProgressionCore.ALBUM: "album", ProgressionCore.ACHIEVEMENTS: "trophy"}
-## Bas gauche puis bas droite.
-const BOTTOM_LEFT: Array[StringName] = [ProgressionCore.MISSIONS, ProgressionCore.DAILY]
-const BOTTOM_RIGHT: Array[StringName] = [ProgressionCore.ALBUM, ProgressionCore.ACHIEVEMENTS]
+const EDGE := 32.0
+const TOP_BAR := 112.0
+const PLAY_W := 720.0
+const DOCK_H := 232.0
+const TAB_MAIN_RISE := 50.0
+## Bulle de la mascotte : à droite de sa tête.
+const BUBBLE_W := 350.0
+## Décalage du groupe vers la gauche : la place de la bulle.
+const HERO_SHIFT := 118.0
+const LOGO_RATIO := 720.0 / 561.0
+## Clés des pastilles des boutons du menu.
+const MODES := &"modes"
+const GIFTS := &"gifts"
+const SETTINGS := &"settings"
+const COMPANIONS := &"companions"
+const COMPANIONS_PX := 140.0
+## Cadenas posé sur ce qui n'est pas encore débloqué (barre de power-ups).
+const LOCK := "Lock"
+const DIMMED := Color(0.78, 0.76, 0.76)
 
 var play_button: Button
+var shop_tab: DockTab
+var album_button: DockTab
+var village_button: DockTab
+var modes_button: DockTab
+var gifts_button: DockTab
 var settings_button: Button
-var challenge_button: Button
-var orders_button: Button
-var village_button: Button
-var rush_button: Button
-var village_label: Label
-var rush_label: Label
-var shop_button: Button
-var shop_label: Label
-var ranking_button: Button
+var companions_button: Button
+var _pointer: HandPointer
 var orders_panel: OrdersPanel
 var challenge_panel: ChallengePanel
-var best_thumb: FruitThumb
-var best_name: Label
 var logo: TextureRect
-var menu: VBoxContainer
-var top_bar: Control
-var bottom_bar: Control
+var bubble: SpeechBubble
+var tip: Dictionary = {}
+var dock: WoodDock
 var coins_pill: PanelContainer
+var level_chip: Control
 var level_label: Label
 var level_bar: ProgressBar
-var feature_buttons: Dictionary = {}  # ProgressionCore.* -> Button
-var feature_labels: Dictionary = {}  # ProgressionCore.* -> Label
 var panel: MetaModal
 var _root: Control
 var _settings: SettingsPanel
 var _badges: Dictionary = {}
+
+
+## Place de chaque zone (px, repère de la zone sûre), partagée avec TitleStage.
+static func layout(canvas: Vector2) -> Dictionary:
+	var dock_y := canvas.y - DOCK_H
+	var play_h := clampf(canvas.y * 0.105, 205.0, 240.0)
+	var play := Rect2((canvas.x - PLAY_W) * 0.5, dock_y - TAB_MAIN_RISE - 34.0 - play_h, PLAY_W, play_h)
+	var logo_h := clampf(canvas.y * 0.2, 340.0, 480.0)
+	var logo_w := logo_h * LOGO_RATIO
+	var logo_rect := Rect2((canvas.x - logo_w) * 0.5, EDGE + TOP_BAR + 6.0, logo_w, logo_h)
+	var hero_top := logo_rect.end.y + 6.0
+	return {
+		"logo": logo_rect,
+		"hero": Rect2(-HERO_SHIFT, hero_top, canvas.x, play.position.y - 24.0 - hero_top),
+		"play": play,
+		"dock": Rect2(0, dock_y, canvas.x, DOCK_H),
+	}
 
 
 func _ready() -> void:
@@ -92,16 +94,17 @@ func _ready() -> void:
 	add_child(_root)
 	ScreenFit.fit_to_safe(_root)
 	var canvas := ScreenFit.safe_rect(get_viewport()).size
-	var basket := basket_screen_rect(canvas)
+	var places := layout(canvas)
 
+	_build_hero_area(places)
+	_build_logo(places["logo"])
+	_build_play(places["play"])
+	_build_dock(places["dock"])
 	_build_top_bar(canvas)
-	_build_center(canvas, basket)
-	_build_bottom_bar(canvas)
-	_build_v22(canvas)
-	_build_shop(canvas)
 
+	_root.add_child(_pointer)  # au-dessus du dock
 	# Entrée en cascade, puis vie discrète (Jouer respire, logo flotte).
-	var order: Array[Control] = [logo, top_bar, menu, bottom_bar]
+	var order: Array[Control] = [logo, level_chip, coins_pill, settings_button, play_button, bubble]
 	for i in order.size():
 		_pop_later(order[i], 0.06 * i)
 	play_button.set_meta(UiJuice.META, true)
@@ -118,12 +121,13 @@ func _ready() -> void:
 	Orders.changed.connect(refresh_meta)
 	Achievements.changed.connect(refresh_meta)
 	Village.changed.connect(refresh_meta)
+	Companions.changed.connect(refresh_meta)
 	Rush.changed.connect(refresh_meta)
+	Seasons.changed.connect(refresh_meta)
 	IAP.changed.connect(refresh_meta)
 	CloudSave.changed.connect(_on_cloud)
 	Locale.changed.connect(_on_locale_changed)
 	refresh_meta()
-	_start_wiggle()
 	# Cadeau du jour disponible : la fenêtre s'ouvre d'elle-même à l'arrivée.
 	if DailyRewards.can_claim():
 		get_tree().create_timer(0.6).timeout.connect(func() -> void:
@@ -133,185 +137,232 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- Construction
 
-## Haut : Réglages à gauche, pièces + niveau à droite.
-func _build_top_bar(canvas: Vector2) -> void:
-	top_bar = Control.new()
-	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_bar.position = Vector2(0, EDGE)
-	top_bar.size = Vector2(canvas.x, ROUND_SETTINGS)
-	_root.add_child(top_bar)
-
-	settings_button = round_button("settings", ROUND_SETTINGS)
-	settings_button.position = Vector2(EDGE, 0)
-	settings_button.pressed.connect(open_settings)
-	top_bar.add_child(settings_button)
-
-	ranking_button = round_button("ranking", ROUND_SETTINGS)
-	ranking_button.position = Vector2(EDGE_IN + ROUND_SETTINGS, 0)
-	ranking_button.pressed.connect(open_ranking)
-	ranking_button.visible = Social.config.leaderboard_enabled
-	Loc.set_text(ranking_button, "")
-	ranking_button.tooltip_text = Loc.t("FEATURE_RANKING")
-	top_bar.add_child(ranking_button)
-	_badges[RANKING] = _add_badge(ranking_button, ROUND_SETTINGS)
-
-	var right := HBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_END
-	right.add_theme_constant_override("separation", 16)
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var x0 := EDGE_IN + ROUND_SETTINGS * 2.0 + 16.0
-	right.position = Vector2(x0, 0)
-	right.size = Vector2(canvas.x - EDGE - x0, ROUND_SETTINGS)
-	top_bar.add_child(right)
-	coins_pill = MetaUi.coin_pill(Wallet.coins(), 46)
-	coins_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right.add_child(coins_pill)
-	var lv := PanelContainer.new()
-	lv.theme_type_variation = &"Pill"
-	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right.add_child(lv)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
-	lv.add_child(col)
-	level_label = MetaUi.label("", 40, UiTheme.INK, true)
-	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(level_label)
-	level_bar = MetaUi.progress_bar(18, UiTheme.WAX_YELLOW)
-	level_bar.custom_minimum_size = Vector2(190, 18)
-	level_bar.max_value = 1.0
-	col.add_child(level_bar)
-
-
-## Centre : logo dans le ciel, puis dans le panier : plus gros fruit, JOUER,
-## DÉFI + COMMANDES.
-func _build_center(canvas: Vector2, basket: Rect2) -> void:
+func _build_logo(at: Rect2) -> void:
 	logo = TextureRect.new()
 	logo.texture = load(LOGO)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := EDGE + ROUND_SETTINGS + 16.0
-	var h := clampf(basket.position.y - 12.0 - top, 300.0, 640.0)
-	logo.size = Vector2(h, h)
-	logo.position = Vector2(canvas.x * 0.5 - h * 0.5, top + maxf(basket.position.y - 12.0 - top - h, 0.0) * 0.5)
+	logo.position = at.position
+	logo.size = at.size
 	_root.add_child(logo)
 
-	menu = VBoxContainer.new()
-	menu.alignment = BoxContainer.ALIGNMENT_CENTER
-	menu.add_theme_constant_override("separation", GAP)
-	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Le bas du panier peut passer sous la barre du bas (écrans 9:16) : le
-	# groupe se centre dans la partie du panier qui reste libre.
-	var free_bottom := minf(basket.end.y, canvas.y - EDGE - VILLAGE_CELL.y - 12.0)
-	menu.position = Vector2(basket.position.x, basket.position.y)
-	menu.size = Vector2(basket.size.x, maxf(free_bottom - basket.position.y, 0.0))
-	_root.add_child(menu)
 
-	menu.add_child(_best_pill())
+## Zone de la mascotte (elle réagit au toucher) et sa bulle.
+func _build_hero_area(places: Dictionary) -> void:
+	var hero: Rect2 = places["hero"]
+	var area := Control.new()
+	area.name = "HeroArea"
+	area.size = Vector2(hero.size.y * 0.62, hero.size.y * 0.72)
+	area.position = Vector2(hero.get_center().x - area.size.x * 0.5, hero.position.y)
+	area.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			mascot_pressed.emit())
+	_root.add_child(area)
+	bubble = SpeechBubble.new(BUBBLE_W)
+	bubble.position.x = hero.size.x - BUBBLE_W - EDGE
+	_root.add_child(bubble)
+	bubble.center_on(hero.position.y + hero.size.y * 0.25)
+	bubble.pressed.connect(func() -> void: follow_tip())
+	# Compagnons et tenues : à portée de la mascotte, sous sa bulle.
+	companions_button = round_button("tenue_roi", COMPANIONS_PX)
+	companions_button.position = Vector2(bubble.position.x + (BUBBLE_W - COMPANIONS_PX) * 0.5,
+		hero.position.y + hero.size.y * 0.25 + 104.0)
+	companions_button.pressed.connect(open_companions)
+	_root.add_child(companions_button)
+	var name_pill := PanelContainer.new()
+	name_pill.theme_type_variation = &"Pill"
+	name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_pill.add_theme_stylebox_override("panel", PowerupBar._small_pill())
+	name_pill.add_child(MetaUi.tlabel("TITLE_COMPANIONS", [], 30, UiTheme.INK, true))
+	companions_button.add_child(name_pill)
+	name_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	name_pill.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	name_pill.position.y = COMPANIONS_PX - 26.0
+	_badges[COMPANIONS] = _add_badge(companions_button, Vector2(COMPANIONS_PX - 44.0, -10.0))
+	_pointer = HandPointer.new()
 
+
+func _build_play(at: Rect2) -> void:
 	play_button = Button.new()
 	Loc.set_text(play_button, "MENU_PLAY")
 	play_button.theme_type_variation = &"ButtonGreenBig"
-	play_button.custom_minimum_size = PLAY_SIZE
-	play_button.add_theme_font_size_override("font_size", 96)
-	play_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	play_button.position = at.position
+	play_button.size = at.size
+	play_button.custom_minimum_size = at.size
+	play_button.add_theme_font_size_override("font_size", 112)
 	play_button.pressed.connect(func() -> void: play_pressed.emit())
-	menu.add_child(play_button)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 20)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	menu.add_child(row)
-	challenge_button = _row_button("TITLE_CHALLENGE", "challenge", open_challenge)
-	row.add_child(challenge_button)
-	orders_button = _row_button("TITLE_ORDERS", "orders", open_orders)
-	row.add_child(orders_button)
-	_badges[ProgressionCore.CHALLENGE] = _add_badge(challenge_button, ROW_BUTTON_SIZE.x)
-	_badges[ProgressionCore.ORDERS] = _add_badge(orders_button, ROW_BUTTON_SIZE.x)
+	_root.add_child(play_button)
+	play_button.add_child(ShineSweep.new())
 
 
-## Bas : Missions + Cadeau à gauche, Album + Succès à droite.
-func _build_bottom_bar(canvas: Vector2) -> void:
-	bottom_bar = Control.new()
-	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_bar.position = Vector2(0, canvas.y - EDGE - ROUND_CELL.y)
-	bottom_bar.size = Vector2(canvas.x, ROUND_CELL.y)
-	_root.add_child(bottom_bar)
-	for i in BOTTOM_LEFT.size():
-		_feature_cell(BOTTOM_LEFT[i], Vector2(EDGE + i * (ROUND_CELL.x + 8.0), 0))
-	for i in BOTTOM_RIGHT.size():
-		var x := canvas.x - EDGE - (BOTTOM_RIGHT.size() - i) * ROUND_CELL.x - (BOTTOM_RIGHT.size() - 1 - i) * 8.0
-		_feature_cell(BOTTOM_RIGHT[i], Vector2(x, 0))
-
-
-func _feature_cell(f: StringName, pos: Vector2) -> void:
-	var cell := Control.new()
-	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.position = pos
-	cell.size = ROUND_CELL
-	bottom_bar.add_child(cell)
-	var b := round_button(FEATURE_ICON[f], ROUND)
-	b.position = Vector2((ROUND_CELL.x - ROUND) * 0.5, 0)
-	b.pressed.connect(open_feature.bind(f))
-	cell.add_child(b)
-	feature_buttons[f] = b
-	var l := MetaUi.outlined("", ROUND_LABEL, UiTheme.CREAM, 10)
-	Loc.set_text(l, FEATURE_SHORT[f])
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(-20, ROUND - 4)
-	l.size = Vector2(ROUND_CELL.x + 40, ROUND_CELL.y - ROUND + 4)
-	cell.add_child(l)
-	feature_labels[f] = l
-	_badges[f] = _add_badge(b, ROUND)
-
-
-## Mon Village (bas centre) et Rush (sous Réglages).
-func _build_v22(canvas: Vector2) -> void:
-	village_button = round_button("village", ROUND_VILLAGE)
-	village_button.position = Vector2((canvas.x - ROUND_VILLAGE) * 0.5, canvas.y - EDGE - VILLAGE_CELL.y)
+func _build_dock(at: Rect2) -> void:
+	dock = WoodDock.new()
+	dock.position = at.position
+	dock.size = at.size
+	_root.add_child(dock)
+	var n := 5
+	var w := (at.size.x - 24.0) / n
+	var tab := Vector2(w, at.size.y - 52.0)
+	var big := Vector2(w, at.size.y + TAB_MAIN_RISE)
+	album_button = DockTab.new("TITLE_ALBUM", "album", tab)
+	village_button = DockTab.new("TITLE_VILLAGE_TAB", "village", big, true)
+	modes_button = DockTab.new("TITLE_MODES", "challenge", tab)
+	gifts_button = DockTab.new("TITLE_GIFTS", "gift", tab)
+	shop_tab = DockTab.new("FEATURE_SHOP", "shop", tab)
+	shop_tab.pressed.connect(open_shop)
+	var tabs: Array[DockTab] = [shop_tab, album_button, village_button, modes_button, gifts_button]
+	for i in n:
+		var t := tabs[i]
+		t.position = Vector2(12.0 + w * i, at.end.y - t.size.y - 4.0)
+		_root.add_child(t)
+	album_button.pressed.connect(open_feature.bind(ProgressionCore.ALBUM))
 	village_button.pressed.connect(func() -> void: village_pressed.emit())
-	_root.add_child(village_button)
-	village_label = _cell_label("TITLE_VILLAGE", 42)
-	village_label.position = Vector2((canvas.x - VILLAGE_CELL.x) * 0.5, canvas.y - EDGE - VILLAGE_CELL.y + ROUND_VILLAGE - 6)
-	village_label.size = Vector2(VILLAGE_CELL.x, VILLAGE_CELL.y - ROUND_VILLAGE + 6)
-	_badges[ProgressionCore.VILLAGE] = _add_badge(village_button, ROUND_VILLAGE)
-	rush_button = round_button("rush", ROUND_SETTINGS)
-	rush_button.position = Vector2(EDGE, EDGE + ROUND_SETTINGS + 28.0)
-	rush_button.pressed.connect(func() -> void: open_feature(ProgressionCore.RUSH))
-	_root.add_child(rush_button)
-	rush_label = _cell_label("TITLE_RUSH", ROUND_LABEL)
-	rush_label.position = Vector2(EDGE - 20, rush_button.position.y + ROUND_SETTINGS - 4)
-	rush_label.size = Vector2(ROUND_SETTINGS + 40, 56)
-	_badges[ProgressionCore.RUSH] = _add_badge(rush_button, ROUND_SETTINGS)
+	modes_button.pressed.connect(open_modes)
+	gifts_button.pressed.connect(open_gifts)
+	_badges[ProgressionCore.VILLAGE] = _add_badge(village_button, village_button.badge_position())
+	_badges[MODES] = _add_badge(modes_button, modes_button.badge_position())
+	_badges[GIFTS] = _add_badge(gifts_button, gifts_button.badge_position())
 
 
-## Boutique : symétrique du Rush, à droite. Pas de pastille d'appel (la boutique
-## ne réclame jamais l'attention).
-func _build_shop(canvas: Vector2) -> void:
-	shop_button = round_button("shop", ROUND_SETTINGS)
-	shop_button.position = Vector2(canvas.x - EDGE - ROUND_SETTINGS, EDGE + ROUND_SETTINGS + 28.0)
-	shop_button.pressed.connect(open_shop)
-	_root.add_child(shop_button)
-	shop_label = _cell_label("TITLE_SHOP", ROUND_LABEL)
-	shop_label.position = Vector2(canvas.x - EDGE - ROUND_SETTINGS - 24, shop_button.position.y + ROUND_SETTINGS - 4)
-	shop_label.size = Vector2(ROUND_SETTINGS + 48, 56)
+## Niveau à gauche, pièces au centre (la Boutique s'ouvre d'ici), Réglages.
+func _build_top_bar(canvas: Vector2) -> void:
+	level_chip = _level_chip()
+	level_chip.position = Vector2(EDGE, EDGE)
+	_root.add_child(level_chip)
+	settings_button = round_button("settings", TOP_BAR)
+	settings_button.position = Vector2(canvas.x - EDGE - TOP_BAR, EDGE)
+	settings_button.pressed.connect(open_settings)
+	_root.add_child(settings_button)
+	_badges[SETTINGS] = _add_badge(settings_button, Vector2(TOP_BAR - 46.0, -14.0))
+	coins_pill = MetaUi.coin_pill(Wallet.coins(), 48)
 	ShopPanel.link_pill(coins_pill, open_shop)
+	_root.add_child(coins_pill)
+	coins_pill.resized.connect(_place_coins)
+	_place_coins()
 
 
-func open_shop() -> MetaModal:
-	if not IAP.is_available():
+## Collée aux Réglages : la largeur suit le nombre de pièces.
+func _place_coins() -> void:
+	coins_pill.position = Vector2(settings_button.position.x - 20.0 - coins_pill.size.x,
+		EDGE + (TOP_BAR - coins_pill.size.y) * 0.5)
+
+
+## Étoile dorée à cheval sur une pastille : niveau et progression.
+func _level_chip() -> Control:
+	var holder := Control.new()
+	holder.size = Vector2(330, TOP_BAR)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"Pill"
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.position = Vector2(44, 6)
+	pill.size = Vector2(286, TOP_BAR - 16.0)
+	holder.add_child(pill)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 0)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 36)
+	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inset.add_child(col)
+	pill.add_child(inset)
+	level_label = MetaUi.label("", 38, UiTheme.INK, true)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.add_theme_constant_override("line_spacing", 0)
+	col.add_child(level_label)
+	level_bar = MetaUi.progress_bar(18, UiTheme.WAX_YELLOW)
+	level_bar.max_value = 1.0
+	col.add_child(level_bar)
+	var star := TextureRect.new()
+	star.texture = load("res://assets/ui/hud/star.png")
+	star.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	star.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	star.position = Vector2(-8, -4)
+	star.size = Vector2(TOP_BAR, TOP_BAR)
+	holder.add_child(star)
+	return holder
+
+
+# ---------------------------------------------------------------- Bulle
+
+func _refresh_tip() -> void:
+	tip = HeroTips.pick({
+		HeroTips.GUIDE: VillageGuide.wanted() and Village.has_action(),
+		HeroTips.COMPANIONS: Companions.has_action(),
+		HeroTips.DAILY: MenuHubPanel.has_news(ProgressionCore.DAILY),
+		HeroTips.MISSIONS: MenuHubPanel.has_news(ProgressionCore.MISSIONS),
+		HeroTips.ACHIEVEMENTS: MenuHubPanel.has_news(ProgressionCore.ACHIEVEMENTS),
+		HeroTips.VILLAGE: Village.has_action(),
+		HeroTips.CHALLENGE: MenuHubPanel.has_news(ProgressionCore.CHALLENGE),
+		HeroTips.SEASON: MenuHubPanel.has_news(MenuHubPanel.SEASON),
+	}, SaveManager.best_score)
+	bubble.say(tip["key"], tip["args"])
+	_pointer.point_at(village_button if tip["id"] == HeroTips.GUIDE else null)
+
+
+## La bulle mène droit à ce qu'elle annonce.
+func follow_tip() -> void:
+	match tip["id"]:
+		HeroTips.VILLAGE, HeroTips.GUIDE: village_pressed.emit()
+		HeroTips.COMPANIONS: open_companions()
+		HeroTips.RECORD, HeroTips.WELCOME: play_pressed.emit()
+		HeroTips.SEASON: open_season()
+		_: open_feature(tip["id"])
+
+
+## Défi du jour, Commandes, Rush, Classement.
+func open_modes() -> MetaModal:
+	return _open_hub("TITLE_MODES", MenuHubPanel.MODES)
+
+
+## Cadeau du jour, Missions, Succès, Saison.
+func open_gifts() -> MetaModal:
+	return _open_hub("TITLE_GIFTS", MenuHubPanel.GIFTS)
+
+
+func _open_hub(title: String, entries: Array[StringName]) -> MetaModal:
+	if panel:
+		panel.close()
+	var hub := MenuHubPanel.new(title, entries)
+	hub.entry_pressed.connect(open_entry)
+	return _show_panel(hub)
+
+
+## Destination d'une ligne de Modes ou Cadeaux.
+func open_entry(id: StringName) -> MetaModal:
+	match id:
+		MenuHubPanel.RANKING: return open_ranking()
+		MenuHubPanel.SEASON: return open_season()
+		_: return open_feature(id)
+
+
+func open_season() -> MetaModal:
+	var def := Seasons.current()
+	if def == null:
 		return null
 	if panel:
 		panel.close()
-	panel = ShopPanel.new()
-	_root.add_child(panel)
-	panel.closed.connect(func() -> void:
-		panel = null
-		refresh_meta())
-	return panel
+	var sp := SeasonPanel.new(def)
+	sp.village_requested.connect(func() -> void:
+		sp.close()
+		village_pressed.emit())
+	return _show_panel(sp)
+
+
+## Toujours ouverte : sans store, elle ne propose que les compagnons et tenues.
+func open_shop() -> MetaModal:
+	if panel:
+		panel.close()
+	return _show_panel(ShopPanel.new())
+
+
+func open_companions() -> MetaModal:
+	if panel:
+		panel.close()
+	return _show_panel(CompanionsPanel.new())
 
 
 ## V2-4 : classement de la semaine.
@@ -343,35 +394,35 @@ func _show_panel(p: MetaModal) -> MetaModal:
 
 
 ## Deux parties à départager : la question s'ouvre d'elle-même si rien d'autre
-## n'est affiché ; sinon la pastille du Classement la signale.
+## n'est affiché ; sinon la pastille des Réglages la signale.
 func _on_cloud() -> void:
 	refresh_meta()
 	if CloudSave.state == CloudSave.State.CONFLICT and panel == null and _settings == null:
 		open_account()
 
 
-func _cell_label(key: String, px: int) -> Label:
-	var l := MetaUi.outlined("", px, UiTheme.CREAM, 10)
-	Loc.set_text(l, key)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_root.add_child(l)
-	return l
+## Petit cadenas (masqué une fois la fonctionnalité débloquée).
+static func _add_lock(parent: Control, pos: Vector2, px: float) -> void:
+	var t := TextureRect.new()
+	t.name = LOCK
+	t.texture = load(ICON_DIR + "cadenas.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = pos
+	t.size = Vector2(px, px)
+	t.visible = false
+	parent.add_child(t)
 
 
-## Bouton orange large avec icône 3D (Défi, Commandes).
-func _row_button(key: String, icon: String, cb: Callable) -> Button:
-	var b := Button.new()
-	Loc.set_text(b, key)
-	b.theme_type_variation = &"ButtonOrangeBig"
-	b.custom_minimum_size = ROW_BUTTON_SIZE
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", ROW_FONT)
-	b.icon = load(ICON_DIR + icon + ".png")
-	b.expand_icon = false
-	b.add_theme_constant_override("icon_max_width", ROW_ICON)
-	b.add_theme_constant_override("h_separation", 6)
-	b.pressed.connect(cb)
-	return b
+## Verrouillé : icône un peu éteinte + cadenas ; le dessin reste reconnaissable.
+static func _set_locked(b: Button, locked: bool) -> void:
+	(b.get_node(LOCK) as CanvasItem).visible = locked
+	var icon := b.get_node_or_null("Icon") as CanvasItem
+	if icon:
+		icon.modulate = Color(DIMMED, 0.62) if locked else Color.WHITE
+	else:
+		b.self_modulate = DIMMED if locked else Color.WHITE
 
 
 ## Bouton rond crème en relief (ombre douce, contour encre) portant une icône.
@@ -417,9 +468,9 @@ static func round_style(state: String) -> StyleBoxFlat:
 	return sb
 
 
-func _add_badge(parent: Control, width: float) -> Control:
+func _add_badge(parent: Control, at: Vector2) -> Control:
 	var badge := MetaUi.badge("!")
-	badge.position = Vector2(width - 46, -14)
+	badge.position = at
 	badge.visible = false
 	parent.add_child(badge)
 	UiJuice.breathe(badge, 0.12, 1.0)
@@ -441,30 +492,6 @@ func _float_logo() -> void:
 	UiJuice.float_idle(logo, 8.0, 3.2)
 
 
-## Les boutons qui ont quelque chose à réclamer se dandinent de temps en temps.
-func _start_wiggle() -> void:
-	var tw := create_tween().set_loops()
-	tw.tween_interval(2.6)
-	tw.tween_callback(func() -> void:
-		for f in feature_buttons:
-			if _badges[f].visible:
-				_wiggle(feature_buttons[f])
-		for v in [[village_button, ProgressionCore.VILLAGE], [rush_button, ProgressionCore.RUSH]]:
-			if _badges[v[1]].visible:
-				_wiggle(v[0])
-		for b in [challenge_button, orders_button]:
-			var key: StringName = ProgressionCore.CHALLENGE if b == challenge_button else ProgressionCore.ORDERS
-			if _badges[key].visible:
-				_wiggle(b))
-
-
-func _wiggle(c: Control) -> void:
-	c.pivot_offset = c.size * 0.5
-	var tw := c.create_tween()
-	for a in [0.12, -0.10, 0.06, 0.0]:
-		tw.tween_property(c, "rotation", a, 0.08).set_trans(Tween.TRANS_SINE)
-
-
 # ---------------------------------------------------------------- État
 
 func _on_coins_changed(_c: int, _d: int, _r: StringName) -> void:
@@ -483,43 +510,17 @@ func refresh_meta() -> void:
 	if coins_pill == null:
 		return
 	MetaUi.set_pill_amount(coins_pill, Wallet.coins())
-	shop_button.visible = IAP.is_available()
-	_badges[RANKING].visible = CloudSave.state in [CloudSave.State.CONFLICT, CloudSave.State.NEWER,
+	_badges[SETTINGS].visible = CloudSave.state in [CloudSave.State.CONFLICT, CloudSave.State.NEWER,
 		CloudSave.State.DAMAGED]
-	shop_label.visible = shop_button.visible
 	Loc.set_text(level_label, "META_LEVEL", [Progression.level()])
 	level_bar.value = Progression.core.progress_ratio()
-	for f in feature_buttons:
-		var b: Button = feature_buttons[f]
-		var open := Progression.is_unlocked(f)
-		if open:
-			Loc.set_text(feature_labels[f], FEATURE_SHORT[f])
-		else:
-			Loc.set_text(feature_labels[f], "META_LEVEL_SHORT", [Progression.unlock_level(f)])
-		(b.get_node("Icon") as CanvasItem).modulate = Color.WHITE if open else Color(0.55, 0.55, 0.55, 0.8)
-		feature_labels[f].modulate = Color.WHITE if open else Color(1, 1, 1, 0.75)
-	_badges[ProgressionCore.MISSIONS].visible = Missions.claimable_count() > 0
-	_badges[ProgressionCore.DAILY].visible = DailyRewards.can_claim()
-	_badges[ProgressionCore.ACHIEVEMENTS].visible = Achievements.claimable_count() > 0
-	_set_row_state(challenge_button, "TITLE_CHALLENGE", ProgressionCore.CHALLENGE, Challenge.is_unlocked())
-	_badges[ProgressionCore.CHALLENGE].visible = Challenge.can_play()
-	_set_row_state(orders_button, "TITLE_ORDERS", ProgressionCore.ORDERS, Orders.is_unlocked())
 	_badges[ProgressionCore.VILLAGE].visible = Village.has_action()
-	var rush_open := Rush.is_unlocked()
-	if rush_open:
-		Loc.set_text(rush_label, "TITLE_RUSH")
-	else:
-		Loc.set_text(rush_label, "META_LEVEL_SHORT", [Progression.unlock_level(ProgressionCore.RUSH)])
-	(rush_button.get_node("Icon") as CanvasItem).modulate = Color.WHITE if rush_open else Color(0.55, 0.55, 0.55, 0.8)
-	_badges[ProgressionCore.RUSH].visible = rush_open and Rush.plays == 0
-
-
-func _set_row_state(b: Button, key: String, f: StringName, open: bool) -> void:
-	if open:
-		Loc.set_text(b, key)
-	else:
-		Loc.set_text(b, "META_LEVEL_SHORT", [Progression.unlock_level(f)])
-	b.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
+	_badges[COMPANIONS].visible = Companions.has_action()
+	_badges[MODES].visible = MenuHubPanel.any_news(MenuHubPanel.MODES)
+	_badges[GIFTS].visible = MenuHubPanel.any_news(MenuHubPanel.GIFTS)
+	album_button.set_level_required(0 if Progression.is_unlocked(ProgressionCore.ALBUM)
+		else Progression.unlock_level(ProgressionCore.ALBUM))
+	_refresh_tip()
 
 
 # ---------------------------------------------------------------- Fenêtres
@@ -592,43 +593,6 @@ func open_orders() -> MetaModal:
 		orders_panel = null
 		refresh_meta())
 	return panel
-
-
-## Pastille crème : miniature 3D dans le médaillon, texte à droite.
-func _best_pill() -> Control:
-	var holder := Control.new()
-	holder.custom_minimum_size = PILL_SIZE
-	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"PillBest"
-	pill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(pill)
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", -10)
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_child(col)
-	for line in [["TITLE_BIGGEST_FRUIT", 38, []],
-			["%s", 60, [Loc.fruit_name_key(FruitCatalogNames.def_of(SaveManager.best_rank).id)]]]:
-		var l := Label.new()
-		Loc.set_text(l, line[0], line[2])
-		l.add_theme_font_override("font", UiTheme.display_font())
-		l.add_theme_font_size_override("font_size", line[1])
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(l)
-	best_name = col.get_child(1)
-	# Médaillon de la texture (UiTheme.PILL_SRC) mis à l'échelle de la pastille.
-	var k := PILL_SIZE.y / UiTheme.PILL_SRC.h
-	var c: Vector2 = UiTheme.PILL_SRC.inset * k
-	var r: float = UiTheme.PILL_SRC.inset_r * k * 0.95
-	best_thumb = FruitThumb.new()
-	best_thumb.position = c - Vector2(r, r)
-	best_thumb.size = Vector2(r, r) * 2.0
-	holder.add_child(best_thumb)
-	best_thumb.set_fruit(SaveManager.best_rank)
-	return holder
 
 
 ## Intérieur du panier à l'écran (px du canevas 1080 de large), même cadrage

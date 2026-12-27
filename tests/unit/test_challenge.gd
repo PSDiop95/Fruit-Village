@@ -353,8 +353,9 @@ func test_title_challenge_button_locked_then_opens_panel() -> void:
 	add_child_autofree(m)
 	await wait_process_frames(3)
 	var t := m.title
-	var basket := TitleScreen.basket_screen_rect(t.get_viewport().get_visible_rect().size)
-	assert_true(basket.encloses(t.challenge_button.get_global_rect()), "bouton Défi dans le cadre")
+	await wait_seconds(0.8)  # fin du rebond d'entrée : mise en page au repos
+	assert_true(Rect2(Vector2.ZERO, t.get_viewport().get_visible_rect().size)
+		.encloses(t.modes_button.get_global_rect()), "onglet Modes à l'écran")
 	assert_false(t.open_challenge() is ChallengePanel, "verrouillé avant le niveau 3")
 	t.panel.close()
 	_level(3)

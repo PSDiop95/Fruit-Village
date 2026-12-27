@@ -45,6 +45,7 @@ func bind(j: Juice) -> void:
 	game.joker_won.connect(_on_joker_won)
 	game.special_ready.connect(_on_special_ready)
 	game.gold_merged.connect(_on_gold_merged)
+	game.season_merged.connect(_on_season_merged)
 	game.bomb_lit.connect(_on_bomb_lit)
 	game.exploded.connect(_on_exploded)
 	game.time_bonus.connect(_on_time_bonus)
@@ -77,7 +78,7 @@ func _on_joker_won() -> void:
 	Audio.play(config.sounds.special, config.discover_volume_db)
 	var at := game.preview_visual().global_position
 	juice.burst(juice.star_pool, Vector3(at.x, at.y, Juice.FX_Z))
-	juice.float_text(Vector3(0, game.config.danger_line_y - 0.9, Juice.FX_Z), Loc.t("JUICE_JOKER"), GOLD, 0.8)
+	juice.float_text(Vector3(0, game.config.danger_line_y - 0.9, Juice.FX_Z), _joker_title(), GOLD, 0.8)
 
 
 func _on_special_ready(kind: StringName) -> void:
@@ -90,7 +91,7 @@ func _on_special_ready(kind: StringName) -> void:
 		return
 	_told[kind] = true
 	if kind == SpecialsCore.JOKER:
-		juice.show_hint(Loc.t("JUICE_JOKER"), Loc.t("JUICE_JOKER_SUB"), GOLD)
+		juice.show_hint(_joker_title(), Loc.t("JUICE_JOKER_SUB"), GOLD)
 	else:
 		juice.show_hint(Loc.t("JUICE_BOMB"), Loc.t("JUICE_BOMB_SUB"), Color("ee2c1c"))
 
@@ -101,6 +102,21 @@ func _on_gold_merged(pos: Vector3, coins: int) -> void:
 	juice.burst(juice.star_pool, p)
 	juice.burst(juice.splash_pool, p, GOLD)
 	juice.float_text(p + Vector3(0, 0.35, 0.1), Loc.f("ORDER_REWARD", [coins]), GOLD, 1.15)
+
+
+## « Carambole magique ! », ou le nom du fruit de saison.
+func _joker_title() -> String:
+	return Loc.f("JUICE_SEASON", [StringName(Seasons.key(game.season.id, "FRUIT"))]) if game.season \
+		else Loc.t("JUICE_JOKER")
+
+
+func _on_season_merged(pos: Vector3, count: int) -> void:
+	Audio.play(config.sounds.gold, config.combo_volume_db + 3.0)
+	var p := Vector3(pos.x, pos.y + 0.5, Juice.FX_Z)
+	juice.burst(juice.star_pool, p)
+	juice.burst(juice.splash_pool, p, game.season.fruit.color)
+	juice.float_text(p + Vector3(0, 1.15, 0.1), Loc.f("JUICE_SEASON_PLUS", [count, StringName(Seasons.key(game.season.id, "FRUIT"))]),
+		game.season.fruit.color.lerp(Color.WHITE, 0.6), 1.0)
 
 
 func _on_bomb_lit(f: Fruit) -> void:

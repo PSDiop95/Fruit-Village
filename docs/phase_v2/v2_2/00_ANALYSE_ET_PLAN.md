@@ -39,7 +39,7 @@ Défi du jour et Commandes restent **sans** Fièvre, fruits magiques ni bonus de
 |---|---|---|
 | V2-3 | Retirer les pubs, pack de démarrage, packs de pièces | comptes Play / App Store, plugins d'achat |
 | V2-4 | Classement hebdomadaire, sauvegarde cloud (code fait, activation à venir : `v2_4/00_BILAN.md`) | Game Center, Play Games |
-| V2-5 | Saisons (Tabaski, Magal, mangues) : décor, fruit et bâtiment limités | retours du lot V2-2 |
-| V2-6 | Partage en image et clip du Moment Baobab vers WhatsApp | plugin natif de partage |
-| V2-7 | Réglages à distance et tests A/B | Firebase Remote Config |
+| V2-5 | Saisons (Tabaski, Magal, mangues) : décor, fruit et bâtiment limités, et refonte du design | code terminé, essai sur téléphone à faire : [bilan](../v2_5/00_BILAN.md) |
+| V2-6 | Partage en image et clip du Moment Baobab vers WhatsApp | code terminé, essai sur téléphone à faire : [bilan](../v2_6/00_BILAN.md) |
+| V2-7 | Réglages à distance, tests A/B et refonte premium | code terminé, essai sur téléphone à faire : [bilan](../v2_7/00_BILAN.md), [refonte](../v2_7/01_REFONTE_PREMIUM.md), [compagnons et village](../v2_7/02_COMPAGNONS_VILLAGE.md) |
 | V2-8 | Second village (Treichville) quand le premier est terminé | données de progression |

@@ -1,0 +1,158 @@
+{
+  "parameters": {
+    "ads_interstitial_enabled": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Pub entre deux parties",
+      "valueType": "BOOLEAN"
+    },
+    "ads_games_between": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Parties entre deux pubs (3 à 20)",
+      "valueType": "NUMBER"
+    },
+    "ads_seconds_between": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Secondes entre deux pubs (180 à 1800)",
+      "valueType": "NUMBER"
+    },
+    "ads_lifetime_games": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Aucune pub avant cette partie (5 à 50)",
+      "valueType": "NUMBER"
+    },
+    "ads_after_rewarded_seconds": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Pause après une vidéo avec cadeau (90 à 900)",
+      "valueType": "NUMBER"
+    },
+    "ads_session_grace_seconds": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Aucune pub en début de session (120 à 900)",
+      "valueType": "NUMBER"
+    },
+    "coins_score_divisor": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Points pour gagner une pièce (100 à 250)",
+      "valueType": "NUMBER"
+    },
+    "coins_double_multiplier": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Effet du bouton Doubler (2 à 3)",
+      "valueType": "NUMBER"
+    },
+    "level_up_coins": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Pièces par niveau gagné (0 à 150)",
+      "valueType": "NUMBER"
+    },
+    "xp_per_game": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "XP par partie (5 à 60)",
+      "valueType": "NUMBER"
+    },
+    "xp_per_100_points": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "XP pour 100 points (0.5 à 4)",
+      "valueType": "NUMBER"
+    },
+    "price_shake": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Prix de Secouer (20 à 600)",
+      "valueType": "NUMBER"
+    },
+    "price_pestle": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Prix du Pilon (20 à 600)",
+      "valueType": "NUMBER"
+    },
+    "price_swap": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Prix d'Échange (20 à 600)",
+      "valueType": "NUMBER"
+    },
+    "price_grow": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Prix d'Agrandir (20 à 600)",
+      "valueType": "NUMBER"
+    },
+    "village_chest_hours": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Heures pour remplir le coffre (2 à 12)",
+      "valueType": "NUMBER"
+    },
+    "reminder_hour": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Heure du rappel du cadeau (8 à 20)",
+      "valueType": "NUMBER"
+    },
+    "shop_enabled": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Boutique ouverte",
+      "valueType": "BOOLEAN"
+    },
+    "leaderboard_enabled": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Classement visible",
+      "valueType": "BOOLEAN"
+    },
+    "cloud_enabled": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Sauvegarde en ligne",
+      "valueType": "BOOLEAN"
+    },
+    "clip_enabled": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Clip du Moment Baobab",
+      "valueType": "BOOLEAN"
+    },
+    "app_store_url": {
+      "defaultValue": {
+        "useInAppDefault": true
+      },
+      "description": "Lien iPhone des messages partagés",
+      "valueType": "STRING"
+    }
+  }
+}

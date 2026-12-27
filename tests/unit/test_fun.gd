@@ -123,13 +123,17 @@ func test_mascot_is_built_with_parts_and_face() -> void:
 	assert_not_null(m)
 	for part in ["head", "arm_l", "arm_r", "leg_l", "leg_r", "tail"]:
 		assert_not_null(m._parts.get(part), part)
-	assert_not_null(m._face.mesh, "visage du jeu posé sur la tête")
+	for part in Mascot.FACE_PARTS:
+		assert_eq((m._parts[part] as Node3D).get_parent(), m._parts["head"], "%s suit la tête" % part)
+	var mouths := Mascot.MOUTHS.filter(func(p: String) -> bool: return (m._parts[p] as Node3D).visible)
+	assert_eq(mouths, ["mouth_smile"], "une seule bouche à la fois")
 	assert_eq(m.current_mood(), Mascot.Mood.IDLE)
 
 
 func test_mascot_cheers_on_big_combo_only() -> void:
 	var g := await _new_game()
 	var m := g.mascot()
+	g.hud().tutorial.step = TutorialHint.Step.DONE  # le guide félicite la première fusion
 	g.merged.emit(1, Vector3.ZERO, 3, 1)
 	assert_eq(m.current_mood(), Mascot.Mood.IDLE, "petite fusion : rien")
 	g.merged.emit(1, Vector3.ZERO, 3, vcfg.mascot_cheer_combo)
@@ -307,19 +311,16 @@ func test_theme_buttons_are_painted() -> void:
 	assert_true(t.get_stylebox("panel", "PillBest") is StyleBoxTexture)
 
 
-func test_title_menu_is_centered_in_basket() -> void:
+func test_title_menu_is_centered() -> void:
 	var title := TitleScreen.new()
 	add_child_autofree(title)
 	await wait_process_frames(3)
 	var canvas := title.get_viewport().get_visible_rect().size
-	var basket := TitleScreen.basket_screen_rect(canvas)
-	assert_almost_eq(basket.get_center().x, canvas.x * 0.5, 0.5, "panier centré")
 	var play := title.play_button.get_global_rect()
 	assert_almost_eq(play.get_center().x, canvas.x * 0.5, 1.0, "Jouer centré")
-	assert_true(basket.encloses(play), "Jouer dans le cadre")
 	assert_true(Rect2(Vector2.ZERO, canvas).encloses(title.settings_button.get_global_rect()), "Réglages à l'écran")
-	assert_lt(title.settings_button.get_global_rect().get_center().x, canvas.x * 0.25, "Réglages en haut à gauche")
-	assert_lt(title.logo.get_global_rect().end.y, basket.position.y, "logo au-dessus du cadre")
+	assert_gt(title.settings_button.get_global_rect().get_center().x, canvas.x * 0.75, "Réglages en haut à droite")
+	assert_almost_eq(title.logo.get_global_rect().get_center().x, canvas.x * 0.5, 1.0, "logo centré")
 
 
 func test_title_settings_dim_is_freed_on_close() -> void:
@@ -340,7 +341,7 @@ func test_settings_card_has_sections_and_close() -> void:
 	var s := SettingsPanel.new()
 	add_child_autofree(s)
 	await wait_process_frames(1)
-	assert_eq(s.theme_type_variation, &"PanelCard", "carte simple")
+	assert_eq(s.theme_type_variation, &"PanelStall", "carte étal")
 	assert_eq(s.toggles.size(), 4)
 	assert_eq(s.quality_buttons.size(), 4)
 	var picked := 0

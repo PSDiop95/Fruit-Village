@@ -1,10 +1,9 @@
 keys,fr,en
 MENU_PLAY,Jouer,Play
 MENU_SETTINGS,Réglages,Settings
-TITLE_MISSIONS,Missions,Missions
-TITLE_DAILY,Cadeau,Gift
+TITLE_MODES,Modes,Modes
+TITLE_GIFTS,Cadeaux,Gifts
 TITLE_ALBUM,Album,Album
-TITLE_BIGGEST_FRUIT,Plus gros fruit :,Biggest fruit:
 META_LEVEL,Niveau %d,Level %d
 META_LEVEL_SHORT,Niv. %d,Lv. %d
 META_LOCKED_INFO,Débloqué au niveau %d.\nJoue des parties pour gagner de l'XP !,Unlocks at level %d.\nPlay games to earn XP!
@@ -87,7 +86,7 @@ CARD_NAMES,EN : %s,FR: %s
 CARD_NAMES_WOLOF,EN : %s   ·   Wolof : %s,FR: %s   ·   Wolof: %s
 CARD_BENEFITS,BIENFAITS,BENEFITS
 CARD_SHARE,Partager,Share
-SHARE_FRUIT_TEXT,J'ai débloqué %s dans Fruit Village ! %s,I unlocked the %s in Fruit Village! %s
+SHARE_FRUIT_TEXT,Nouveau fruit dans Fruit Village : %s !,New fruit in Fruit Village: %s!
 SETTINGS_SECTION_SOUND,SON,SOUND
 SETTINGS_SECTION_DISPLAY,AFFICHAGE,DISPLAY
 SETTINGS_SECTION_PRIVACY,VIE PRIVÉE,PRIVACY
@@ -201,7 +200,6 @@ POWERUP_SWAP_NAME,Échange,Swap
 POWERUP_SWAP_DESC,Change le fruit à lâcher.,Changes the fruit to drop.
 POWERUP_GROW_NAME,Agrandir,Grow
 POWERUP_GROW_DESC,Le prochain fruit lâché monte d'un rang (jusqu'à la Goyave).,The next fruit you drop goes up one size (up to the Guava).
-TITLE_CHALLENGE,Défi,Challenge
 FEATURE_CHALLENGE,Défi du jour,Daily challenge
 CHALLENGE_INFO,Mêmes fruits pour tous aujourd'hui.\nSans power-up ni « Continuer ».,Same fruits for everyone today.\nNo power-ups and no Continue.
 CHALLENGE_REWARD_INFO,Récompense du 1er essai : %d à %d pièces,First attempt reward: %d to %d coins
@@ -219,7 +217,6 @@ CHALLENGE_NEW_BEST,Meilleur score du jour !,Best score of the day!
 CHALLENGE_REWARD,+%d pièces de défi,+%d challenge coins
 CHALLENGE_NO_REWARD,Récompense du jour déjà reçue,Today's reward already received
 CHALLENGE_REPLAY,Nouvel essai,Try again
-TITLE_ORDERS,Commandes,Orders
 FEATURE_ORDERS,Commandes du marché,Market orders
 ORDERS_TOTAL_STARS,Étoiles : %d / %d,Stars: %d / %d
 ORDERS_ROW,Commande %d\n%s,Order %d\n%s
@@ -239,7 +236,6 @@ ORDER_REWARD,+%d pièces,+%d coins
 ORDER_NO_NEW_STAR,Pas de nouvelle étoile,No new star
 ORDER_REPLAY,Rejouer,Retry
 ORDER_NEXT,Suivante,Next
-TITLE_ACHIEVEMENTS,Succès,Trophies
 FEATURE_ACHIEVEMENTS,Succès,Achievements
 ACH_PROGRESS,Débloqués : %d / %d,Unlocked: %d / %d
 ACH_CLAIM,Récupérer,Claim
@@ -315,8 +311,15 @@ ALBUM_BAOBAB_LORE,"Deux Pains de singe ont fait pousser un baobab ! Arbre à pal
 ALBUM_STAMPS,Tampons du marché : %d / %d,Market stamps: %d / %d
 FEATURE_VILLAGE,Mon Village,My Village
 FEATURE_RUSH,Rush du marché,Market Rush
-TITLE_VILLAGE,Mon Village,My Village
-TITLE_RUSH,Rush,Rush
+TITLE_VILLAGE_TAB,Village,Village
+TIP_DAILY,Ton cadeau du jour est prêt !,Your daily gift is ready!
+TIP_ACHIEVEMENTS,"Bravo ! Une récompense t'attend.",Well done! A reward awaits.
+TIP_MISSIONS,Mission réussie ! Prends tes pièces.,Mission complete! Grab your coins.
+TIP_VILLAGE,On peut agrandir le village !,We can grow the village!
+TIP_CHALLENGE,Le défi du jour est ouvert !,"Today's challenge is open!"
+TIP_SEASON,La fête a commencé. Viens voir !,The festival is on. Come see!
+TIP_RECORD,Ton record : %s. On le bat ?,Your best: %s. Beat it?
+TIP_WELCOME,Fais tomber deux fruits pareils : ils fusionnent !,Drop two matching fruits: they merge!
 VILLAGE_LEVEL,Village niveau %d / %d,Village level %d / %d
 VILLAGE_NEXT_GIFT,Prochain cadeau au niveau %d : %s pièces,Next gift at level %d: %s coins
 VILLAGE_COMPLETE,"Village terminé. Bravo, chef !","Village complete. Well done, chief!"
@@ -382,12 +385,11 @@ OVER_VILLAGE_BONUS,Bonus du marché : +%d pièces,Market bonus: +%d coins
 OVER_CAN_BUILD,Construire : %s,Build: %s
 OVER_VILLAGE_GOAL,%s : encore %s pièces,%s: %s coins to go
 OVER_GO_VILLAGE,Mon Village,My Village
-TUTO_DRAG,"Glisse pour viser, relâche pour lâcher","Slide to aim, release to drop"
-TUTO_MERGE,Deux fruits identiques fusionnent !,Two identical fruits merge!
-TUTO_CHAIN,Enchaîne les fusions pour lancer la Fièvre,Chain merges to start the Fever
+TUTO_DRAG,"Bonjour ! Glisse le doigt pour viser, puis relâche.","Hello! Slide to aim, then let go."
+TUTO_MERGE,"Pose un fruit sur le même : ils fusionnent !","Drop a fruit on its twin: they merge!"
+TUTO_CHAIN,"Bravo ! Enchaîne les fusions pour lancer la Fièvre.","Great! Chain merges to start the Fever."
 NOTIF_CHEST_TITLE,Ton coffre est plein,Your chest is full
 NOTIF_CHEST_BODY,Le village a bien travaillé. Viens récolter tes pièces !,The village has been busy. Come and collect your coins!
-TITLE_SHOP,Boutique,Shop
 FEATURE_SHOP,Boutique,Shop
 SHOP_FV_NO_ADS_NAME,Retirer les pubs,Remove ads
 SHOP_FV_NO_ADS_DESC,Plus aucune pub entre les parties. Les vidéos avec cadeau restent à ton choix.,No more ads between games. Reward videos stay optional.
@@ -461,3 +463,85 @@ CLOUD_KEEP,Garder,Keep
 CLOUD_CHOICE_NOTE,"Pièces et village : ceux de la partie choisie. Niveau, records, album, étoiles et achats : gardés dans les deux cas.","Coins and village come from the game you choose. Level, records, album, stars and purchases are kept either way."
 CLOUD_DESCRIPTION,Niveau %d · %d pièces,Level %d · %d coins
 OVER_WEEK_BEST,Meilleur score de ta semaine !,Your best score this week!
+SEASON_TABASKI_NAME,Saison de la Tabaski,Tabaski season
+SEASON_TABASKI_DESC,"Le quartier se prépare : tenues neuves, moutons et grande table à partager.","The neighbourhood gets ready: new clothes, sheep and a big table to share."
+SEASON_TABASKI_FRUIT,Pastèque,Watermelon
+SEASON_TABASKI_BUILDING,L'enclos en fête,The festive pen
+SEASON_MAGAL_NAME,Saison du Magal,Magal season
+SEASON_MAGAL_DESC,"Le temps de l'hospitalité : nattes, grands plats et café Touba pour tous les visiteurs.","A time of hospitality: mats, big shared dishes and Touba coffee for every visitor."
+SEASON_MAGAL_FRUIT,Datte,Date
+SEASON_MAGAL_BUILDING,La tente du partage,The sharing tent
+SEASON_MANGUES_NAME,Saison des mangues,Mango season
+SEASON_MANGUES_DESC,"De la Casamance aux Niayes, les manguiers plient sous les fruits.","From Casamance to the Niayes, the mango trees bend under their fruit."
+SEASON_MANGUES_FRUIT,Mangue dorée,Golden mango
+SEASON_MANGUES_BUILDING,La cabane aux mangues,The mango stand
+SEASON_LAST_DAY,Dernier jour !,Last day!
+SEASON_DAYS_LEFT,Encore %d jours,%d days left
+SEASON_HOW,"%s : ce fruit de saison remplace la carambole et fusionne avec tout. Chaque fusion en fait gagner un.","%s: this seasonal fruit replaces the star fruit and merges with anything. Each merge earns you one."
+SEASON_BUILDING_LEVEL,%s · %d / %d,%s · %d / %d
+SEASON_BUILD,Construire,Build
+SEASON_DONE,Terminé ! Il reste dans ton village.,Done! It stays in your village.
+SEASON_KEEP,Il restera pour toujours dans ton village.,It will stay in your village forever.
+SEASON_SEE_VILLAGE,Voir le village,See the village
+JUICE_SEASON,%s de saison !,Seasonal treat: %s!
+JUICE_SEASON_PLUS,+%d %s,+%d %s
+OVER_SEASON,%s : +%d,%s: +%d
+SHARE_BUTTON,Partager,Share
+SHARE_TITLE,Partager,Share
+SHARE_IMAGE,Partager l'image,Share the picture
+SHARE_CLIP,Partager le clip,Share the clip
+SHARE_CLIP_WAIT,Clip en préparation…,Preparing the clip…
+SHARE_SAVED,Image enregistrée et texte copié.,Picture saved and text copied.
+SHARE_FAILED,Le partage n'a pas marché. Réessaie.,Sharing did not work. Please try again.
+SHARE_HEAD_BAOBAB,J'ai fait pousser un Baobab !,I grew a Baobab!
+SHARE_HEAD_CHALLENGE,Mon Défi du jour,My Daily Challenge
+SHARE_HEAD_RUSH,Mon Rush du marché,My Market Rush
+SHARE_HEAD_RECORD,Nouveau record !,New record!
+SHARE_HEAD_SCORE,Belle récolte !,What a harvest!
+SHARE_HEAD_FRUIT,Je l'ai trouvé !,I found it!
+SHARE_BIGGEST,Mon plus gros fruit,My biggest fruit
+SHARE_POINTS,points,points
+SHARE_INVITE,Tu fais mieux ? Viens jouer !,Can you beat it? Come and play!
+SHARE_TEXT_BAOBAB,J'ai fait pousser un Baobab dans Fruit Village : %s points ! Tu y arrives ?,I grew a Baobab in Fruit Village: %s points! Can you do it?
+SHARE_TEXT_CHALLENGE,"Défi du jour de Fruit Village : %s points, avec les mêmes fruits que toi. À toi de jouer !","Fruit Village daily challenge: %s points, with the same fruits as you. Your turn!"
+SHARE_TEXT_RUSH,%s points au Rush du marché dans Fruit Village. Tu fais mieux ?,%s points in the Fruit Village Market Rush. Can you beat it?
+SHARE_TEXT_RECORD,Nouveau record dans Fruit Village : %s points ! Tu fais mieux ?,New record in Fruit Village: %s points! Can you beat it?
+SHARE_TEXT_SCORE,%s points dans Fruit Village. Tu fais mieux ?,%s points in Fruit Village. Can you beat it?
+TUTO_POWER,"Touche mon portrait : je t'aide une fois par partie !","Tap my portrait: I help you once per game!"
+TUTO_LINE,"Attention ! Les fruits ne doivent pas dépasser la ligne rouge.","Careful! Fruits must stay below the red line."
+TIP_GUIDE,"Tu as des pièces ! Viens construire notre village.","You have coins! Come and build our village."
+TIP_COMPANIONS,"De nouveaux amis et de belles tenues t'attendent !","New friends and fine outfits await!"
+GUIDE_PICK,"Touche ce terrain pour commencer.","Tap this plot to begin."
+GUIDE_BUILD,"Appuie ici : on construit !","Press here: let's build!"
+GUIDE_DONE,"Superbe ! Le village gagne des pièces même quand tu ne joues pas.","Superb! The village earns coins even while you are away."
+FEATURE_COMPANIONS,"Compagnons et tenues","Friends and outfits"
+TITLE_COMPANIONS,"Tenues","Outfits"
+COMPANIONS_ANIMALS,"Mon compagnon","My friend"
+COMPANIONS_OUTFITS,"Sa tenue","Outfit"
+COMPANIONS_BUY,"Acheter : %s pièces","Buy: %s coins"
+COMPANIONS_MISSING,"Il te manque %s pièces","You need %s more coins"
+OUTFIT_DESC,"Elle va à tous tes compagnons.","It fits all your friends."
+SHOP_SEE,"Voir","See"
+ABILITY_READY,"Prêt !","Ready!"
+ABILITY_USED,"Utilisé","Used"
+COMPANION_SINGE_NAME,"Le singe","Monkey"
+COMPANION_SINGE_POWER,"Cueillette","Fruit picking"
+COMPANION_SINGE_DESC,"Une fois par partie : retire le fruit le plus haut.","Once per game: removes the highest fruit."
+COMPANION_PERROQUET_NAME,"Le perroquet","Parrot"
+COMPANION_PERROQUET_POWER,"Imitation","Copycat"
+COMPANION_PERROQUET_DESC,"Une fois par partie : ton fruit devient le plus gros du panier, jusqu'au 6e rang.","Once per game: your fruit copies the biggest one in the basket, up to rank 6."
+COMPANION_TORTUE_NAME,"La tortue","Tortoise"
+COMPANION_TORTUE_POWER,"Carapace","Shell"
+COMPANION_TORTUE_DESC,"Une fois par partie : le panier ne peut pas déborder pendant 12 secondes.","Once per game: the basket cannot overflow for 12 seconds."
+COMPANION_LION_NAME,"Le lion","Lion"
+COMPANION_LION_POWER,"Rugissement","Mighty roar"
+COMPANION_LION_DESC,"Une fois par partie : son cri secoue tout le panier.","Once per game: the roar shakes the whole basket."
+COMPANION_ELEPHANT_NAME,"L'éléphant","Elephant"
+COMPANION_ELEPHANT_POWER,"Grand ménage","Big sweep"
+COMPANION_ELEPHANT_DESC,"Une fois par partie : retire les 5 plus petits fruits.","Once per game: removes the 5 smallest fruits."
+OUTFIT_BERGER_NAME,"Berger","Shepherd"
+OUTFIT_PECHEUR_NAME,"Pêcheur","Fisher"
+OUTFIT_INDIGO_NAME,"Fête indigo","Indigo party"
+OUTFIT_LUTTEUR_NAME,"Lutteur","Wrestler"
+OUTFIT_GRIOT_NAME,"Griot","Griot"
+OUTFIT_ROI_NAME,"Roi du marché","Market king"

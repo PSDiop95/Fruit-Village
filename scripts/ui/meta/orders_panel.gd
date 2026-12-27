@@ -55,10 +55,21 @@ func _rebuild() -> void:
 		else:
 			Loc.set_text(b, "ORDERS_ROW_LOCKED", [i + 1])
 			b.disabled = true
-			b.modulate = Color(1, 1, 1, 0.6)
+			b.add_theme_stylebox_override("disabled", _locked_style())
+			b.icon = load("res://assets/ui/icons/cadenas.png")
+			b.add_theme_constant_override("icon_max_width", 64)
+			b.add_theme_constant_override("h_separation", 18)
+			b.add_theme_color_override("icon_disabled_color", Color.WHITE)
 			b.add_theme_color_override("font_disabled_color", UiTheme.INK_SOFT)
 		list.add_child(b)
 		rows.append(b)
+
+
+## Commande verrouillée : planchette claire, comme les sections.
+static func _locked_style() -> StyleBox:
+	var sb := UiTheme.get_theme().get_stylebox("panel", "PanelSection").duplicate() as StyleBoxFlat
+	sb.content_margin_left = 34
+	return sb
 
 
 ## Rangée de 3 étoiles dessinées : `n` pleines.

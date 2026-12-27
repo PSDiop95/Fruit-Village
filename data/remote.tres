@@ -1,0 +1,198 @@
+[gd_resource type="Resource" script_class="RemoteCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/remote_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/remote_param.gd" id="2"]
+
+[sub_resource type="Resource" id="ads_interstitial_enabled"]
+script = ExtResource("2")
+key = "ads_interstitial_enabled"
+config = "ads"
+path = "interstitial_enabled"
+note = "Pub entre deux parties"
+
+[sub_resource type="Resource" id="ads_games_between"]
+script = ExtResource("2")
+key = "ads_games_between"
+config = "ads"
+path = "interstitial_min_games_between"
+min_value = 3.0
+max_value = 20.0
+note = "Parties entre deux pubs"
+
+[sub_resource type="Resource" id="ads_seconds_between"]
+script = ExtResource("2")
+key = "ads_seconds_between"
+config = "ads"
+path = "interstitial_min_seconds_between"
+min_value = 180.0
+max_value = 1800.0
+note = "Secondes entre deux pubs"
+
+[sub_resource type="Resource" id="ads_lifetime_games"]
+script = ExtResource("2")
+key = "ads_lifetime_games"
+config = "ads"
+path = "interstitial_min_lifetime_games"
+min_value = 5.0
+max_value = 50.0
+note = "Aucune pub avant cette partie"
+
+[sub_resource type="Resource" id="ads_after_rewarded_seconds"]
+script = ExtResource("2")
+key = "ads_after_rewarded_seconds"
+config = "ads"
+path = "interstitial_after_rewarded_seconds"
+min_value = 90.0
+max_value = 900.0
+note = "Pause après une vidéo avec cadeau"
+
+[sub_resource type="Resource" id="ads_session_grace_seconds"]
+script = ExtResource("2")
+key = "ads_session_grace_seconds"
+config = "ads"
+path = "interstitial_session_grace_seconds"
+min_value = 120.0
+max_value = 900.0
+note = "Aucune pub en début de session"
+
+[sub_resource type="Resource" id="coins_score_divisor"]
+script = ExtResource("2")
+key = "coins_score_divisor"
+config = "economy"
+path = "coin_score_divisor"
+min_value = 100.0
+max_value = 250.0
+note = "Points pour gagner une pièce"
+
+[sub_resource type="Resource" id="coins_double_multiplier"]
+script = ExtResource("2")
+key = "coins_double_multiplier"
+config = "economy"
+path = "double_multiplier"
+min_value = 2.0
+max_value = 3.0
+note = "Effet du bouton Doubler"
+
+[sub_resource type="Resource" id="level_up_coins"]
+script = ExtResource("2")
+key = "level_up_coins"
+config = "levels"
+path = "level_up_coins"
+min_value = 0.0
+max_value = 150.0
+note = "Pièces par niveau gagné"
+
+[sub_resource type="Resource" id="xp_per_game"]
+script = ExtResource("2")
+key = "xp_per_game"
+config = "levels"
+path = "xp_per_game"
+min_value = 5.0
+max_value = 60.0
+note = "XP par partie"
+
+[sub_resource type="Resource" id="xp_per_100_points"]
+script = ExtResource("2")
+key = "xp_per_100_points"
+config = "levels"
+path = "xp_per_100_points"
+min_value = 0.5
+max_value = 4.0
+note = "XP pour 100 points"
+
+[sub_resource type="Resource" id="price_shake"]
+script = ExtResource("2")
+key = "price_shake"
+config = "powerups"
+path = "powerups/shake/price"
+min_value = 20.0
+max_value = 600.0
+note = "Prix de Secouer"
+
+[sub_resource type="Resource" id="price_pestle"]
+script = ExtResource("2")
+key = "price_pestle"
+config = "powerups"
+path = "powerups/pestle/price"
+min_value = 20.0
+max_value = 600.0
+note = "Prix du Pilon"
+
+[sub_resource type="Resource" id="price_swap"]
+script = ExtResource("2")
+key = "price_swap"
+config = "powerups"
+path = "powerups/swap/price"
+min_value = 20.0
+max_value = 600.0
+note = "Prix d'Échange"
+
+[sub_resource type="Resource" id="price_grow"]
+script = ExtResource("2")
+key = "price_grow"
+config = "powerups"
+path = "powerups/grow/price"
+min_value = 20.0
+max_value = 600.0
+note = "Prix d'Agrandir"
+
+[sub_resource type="Resource" id="village_chest_hours"]
+script = ExtResource("2")
+key = "village_chest_hours"
+config = "village"
+path = "chest_hours"
+min_value = 2.0
+max_value = 12.0
+note = "Heures pour remplir le coffre"
+
+[sub_resource type="Resource" id="reminder_hour"]
+script = ExtResource("2")
+key = "reminder_hour"
+config = "daily_rewards"
+path = "reminder_hour"
+min_value = 8.0
+max_value = 20.0
+note = "Heure du rappel du cadeau"
+
+[sub_resource type="Resource" id="shop_enabled"]
+script = ExtResource("2")
+key = "shop_enabled"
+config = "iap"
+path = "enabled"
+note = "Boutique ouverte"
+
+[sub_resource type="Resource" id="leaderboard_enabled"]
+script = ExtResource("2")
+key = "leaderboard_enabled"
+config = "social"
+path = "leaderboard_enabled"
+note = "Classement visible"
+
+[sub_resource type="Resource" id="cloud_enabled"]
+script = ExtResource("2")
+key = "cloud_enabled"
+config = "social"
+path = "cloud_enabled"
+note = "Sauvegarde en ligne"
+
+[sub_resource type="Resource" id="clip_enabled"]
+script = ExtResource("2")
+key = "clip_enabled"
+config = "share"
+path = "clip_enabled"
+note = "Clip du Moment Baobab"
+
+[sub_resource type="Resource" id="app_store_url"]
+script = ExtResource("2")
+key = "app_store_url"
+config = "share"
+path = "ios_store_url"
+prefix = "https://apps.apple.com/"
+note = "Lien iPhone des messages partagés"
+
+[resource]
+script = ExtResource("1")
+enabled = true
+fetch_interval_hours = 12.0
+start_delay = 6.0
+params = Array[ExtResource("2")]([SubResource("ads_interstitial_enabled"), SubResource("ads_games_between"), SubResource("ads_seconds_between"), SubResource("ads_lifetime_games"), SubResource("ads_after_rewarded_seconds"), SubResource("ads_session_grace_seconds"), SubResource("coins_score_divisor"), SubResource("coins_double_multiplier"), SubResource("level_up_coins"), SubResource("xp_per_game"), SubResource("xp_per_100_points"), SubResource("price_shake"), SubResource("price_pestle"), SubResource("price_swap"), SubResource("price_grow"), SubResource("village_chest_hours"), SubResource("reminder_hour"), SubResource("shop_enabled"), SubResource("leaderboard_enabled"), SubResource("cloud_enabled"), SubResource("clip_enabled"), SubResource("app_store_url")])

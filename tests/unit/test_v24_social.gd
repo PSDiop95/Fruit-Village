@@ -408,7 +408,7 @@ func test_conflict_opens_by_itself_and_restore_rebuilds_title() -> void:
 	m.cloud_text = other
 	await _sync()
 	assert_true(main.title.panel is AccountPanel, "la question s'ouvre")
-	assert_true(main.title._badges[TitleScreen.RANKING].visible)
+	assert_true(main.title._badges[TitleScreen.SETTINGS].visible)
 	var ap := main.title.panel as AccountPanel
 	var old := main.title
 	ap.online_button.pressed.emit()
@@ -418,7 +418,7 @@ func test_conflict_opens_by_itself_and_restore_rebuilds_title() -> void:
 	assert_eq(Wallet.coins(), 2000)
 	main.title.panel.close()
 	await wait_process_frames(1)
-	main.title.ranking_button.pressed.emit()
+	main.title.open_entry(MenuHubPanel.RANKING)
 	assert_true(main.title.panel is RankingPanel)
 	(main.title.panel as RankingPanel).cloud_button.pressed.emit()
 	assert_true(main.title.panel is AccountPanel)

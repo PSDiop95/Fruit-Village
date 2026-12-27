@@ -2,12 +2,14 @@ class_name ShopPanel
 extends MetaModal
 ## V2-3 : boutique. Deux grandes cartes (sans pub, démarrage), trois packs de
 ## pièces, « Restaurer ». Prix : toujours ceux du store. Aucun compte à rebours,
-## aucune fausse promotion.
+## aucune fausse promotion. Sans store : seuls les compagnons et les tenues, en
+## pièces.
 
 const WIDTH := 1000.0
 
 var buy_buttons: Dictionary = {}  # id -> Button
 var restore_button: Button
+var companions_button: Button
 var skin_button: Button
 var status: Label
 var coins_pill: PanelContainer
@@ -22,9 +24,10 @@ func _init() -> void:
 	head.add_child(coins_pill)
 	head.move_child(coins_pill, close_button.get_index())
 	head.add_theme_constant_override("separation", 20)
+	body.add_child(_companions_card())
 	var packs := HBoxContainer.new()
 	packs.add_theme_constant_override("separation", 16)
-	for def in IAP.config.products:
+	for def in products():
 		if def.consumable:
 			packs.add_child(_pack(def))
 		else:
@@ -39,6 +42,8 @@ func _init() -> void:
 	body.add_child(status)
 	restore_button = MetaUi.button("SHOP_RESTORE", &"ButtonCream", Vector2(560, 100), _on_restore, 38)
 	body.add_child(restore_button)
+	status.visible = IAP.is_available()
+	restore_button.visible = IAP.is_available()
 
 
 func _ready() -> void:
@@ -51,6 +56,37 @@ func _ready() -> void:
 	SaveManager.setting_changed.connect(_on_setting)
 	Analytics.log_event(&"shop_opened", {})
 	refresh()
+
+
+## Produits en argent réel : aucun tant que le store n'est pas disponible.
+static func products() -> Array[IapProductDef]:
+	return IAP.config.products if IAP.is_available() else ([] as Array[IapProductDef])
+
+
+## Compagnons et tenues, payés en pièces : toujours là.
+func _companions_card() -> Control:
+	var p := PanelContainer.new()
+	p.theme_type_variation = &"PanelSection"
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
+	for t: Texture2D in [Companions.config.companions[3].portrait, Companions.config.outfits[5].portrait]:
+		h.add_child(_picture(t, 118))
+	var l := MetaUi.tlabel("FEATURE_COMPANIONS", [], 40, UiTheme.INK, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	companions_button = MetaUi.button("SHOP_SEE", &"ButtonOrange", Vector2(250, 120), open_companions, 44)
+	companions_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(companions_button)
+	return p
+
+
+func open_companions() -> CompanionsPanel:
+	var cp := CompanionsPanel.new()
+	get_parent().add_child(cp)
+	return cp
 
 
 ## Grande carte : icône, nom, description, prix (ou « Acquis »).
@@ -118,8 +154,12 @@ func _pack(def: IapProductDef) -> Control:
 
 
 func _icon(def: IapProductDef, px: float) -> TextureRect:
+	return _picture(def.icon, px)
+
+
+func _picture(tex: Texture2D, px: float) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = def.icon
+	t.texture = tex
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.custom_minimum_size = Vector2(px, px)
@@ -134,7 +174,7 @@ func _price_button(def: IapProductDef, px: Vector2, font: int) -> Button:
 
 
 func refresh() -> void:
-	for def in IAP.config.products:
+	for def in products():
 		var b: Button = buy_buttons[def.id]
 		var price := IAP.price_of(def.id)
 		Loc.set_text(b, "%s", [price if price else "…"])
@@ -143,7 +183,7 @@ func refresh() -> void:
 			b.visible = not IAP.is_owned(def.id)
 			(_owned[def.id] as Control).visible = IAP.is_owned(def.id)
 	if skin_button:
-		for def in IAP.config.products:
+		for def in products():
 			if def.basket_skin != &"":
 				Loc.set_text(skin_button, "SHOP_SKIN_OFF" if _wears(def) else "SHOP_SKIN_ON")
 	restore_button.disabled = not IAP.store_ready or IAP.buying != &""

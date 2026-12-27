@@ -570,7 +570,7 @@ def baobab_crown(mb, s):
 # ---------------------------------------------------------------- Terrain et divers
 
 def ground(mb):
-	"""Île : sable, herbe, place de terre battue, chemins vers les parcelles."""
+	"""Île : écume, sable, herbe. Le reste est peint (tools/paint_village_ground.py)."""
 	seg = 56
 
 	def ring(rx, ry, z, cy, wob, seed):
@@ -595,32 +595,95 @@ def ground(mb):
 	disc(7.0, 9.3, -0.34, cy, 0.05, 1.0, "foam")
 	disc(6.6, 8.9, -0.24, cy, 0.05, 1.0, "sand", "sand", 0.2)
 	disc(5.7, 7.9, 0.0, cy, 0.045, 1.4, "grass", "grass_dark", 0.26)
-	disc(2.35, 2.2, 0.015, 1.2, 0.05, 0.4, "dirt")
-	# Chemins : de la place vers chaque parcelle et vers la plage.
-	for (x, y) in [(-3.1, -2.4), (2.9, -3.0), (3.4, 0.9), (-3.5, 1.2), (-3.0, 4.9), (3.2, 4.9), (0.0, -7.3)]:
-		a, b = Vector((0, 1.2, 0.012)), Vector((x, y, 0.012))
-		d = (b - a).normalized()
-		sd = Vector((-d.y, d.x, 0)) * 0.42
-		a = a + d * 1.9
-		mb.quad(a - sd, b - sd, b + sd, a + sd, "dirt", (0, 0, 1))
-		cyl(mb, x, y, -0.02, 0.02, 1.5 if y > -7 else 0.6, 1.45 if y > -7 else 0.55, 18, "dirt", "dirt")
-	# Touffes, cailloux, fleurs.
-	for k in range(70):
-		a, r = 2 * PI * hash01(k, 3), 0.55 + 0.42 * hash01(k, 9)
-		x, y = math.cos(a) * 5.4 * r, cy + math.sin(a) * 7.5 * r
-		if min((Vector((x, y)) - Vector(p)).length for p in [(-3.1, -2.4), (2.9, -3.0), (3.4, 0.9), (-3.5, 1.2), (-3.0, 4.9), (3.2, 4.9)]) < 1.75:
-			continue
-		if k % 5 == 0:
-			ball(mb, (x, y, 0.05), 0.12 + 0.08 * hash01(k, 1), "stone", 6, 4, 0.7)
-		elif k % 5 == 1:
-			ball(mb, (x, y, 0.16), 0.07, ["fuchsia", "wax_yellow", "wax_red"][k % 3], 5, 4)
-			mb.cylinder((x, y, 0), (x, y, 0.14), 0.015, 0.015, 4, "leaf_dark")
-		else:
-			for j in range(3):
-				b = 2 * PI * j / 3 + k
-				mb.blade((x, y, 0), (x + math.cos(b) * 0.16, y + math.sin(b) * 0.16, 0.26), 0.1, 0.03, (math.sin(b), -math.cos(b), 0.2), None, color="grass_light" if j else "grass_dark")
-	for k, (x, y, h) in enumerate([(-5.0, 6.9, 2.8), (4.9, 7.2, 3.1), (-5.2, -4.9, 2.3), (5.2, -4.7, 2.2), (0.7, 8.0, 2.7), (-5.3, 3.0, 2.4)]):
+
+
+PLOTS = [(-3.1, -2.4), (2.9, -3.0), (3.4, 0.9), (-3.5, 1.2), (-3.0, 4.9), (3.2, 4.9)]
+
+
+def bush(mb, x, y, r, k=0, flower=None):
+	lumpy(mb, (x, y, r * 0.55), r, LEAVES, k, 9, 5, 0.75)
+	if r > 0.24:
+		lumpy(mb, (x + r * 0.8, y - 0.05, r * 0.36), r * 0.62, LEAVES, k + 1, 8, 5, 0.75)
+	if flower:
+		for j in range(5):
+			a = 2 * PI * j / 5 + k
+			ball(mb, (x + math.cos(a) * r * 0.62, y + math.sin(a) * r * 0.5 - 0.06, r * 0.95), r * 0.17, flower, 6, 4)
+
+
+def rock(mb, x, y, r, k=0):
+	for j, (dx, dy, f) in enumerate(((0, 0, 1.0), (0.9, 0.2, 0.6), (-0.6, -0.5, 0.45))):
+		lumpy(mb, (x + dx * r, y + dy * r, r * f * 0.3), r * f, ("stone_light", "stone", "stone_dark"), k + j, 8, 5, 0.7, 0.2)
+
+
+def decor(mb):
+	"""Tout ce qui habille l'île, en un seul objet (un seul appel de dessin)."""
+	for k, (x, y, h) in enumerate([(-5.0, 6.9, 2.8), (4.9, 7.2, 3.1), (-5.2, -4.9, 2.3), (5.2, -4.7, 2.2), (0.9, 8.3, 2.7), (-5.5, 3.0, 2.4), (5.6, 2.7, 2.3)]):
 		palm(mb, x, y, h, 0.4 if x < 0 else -0.4, k * 0.7)
+	fl = ("fuchsia", "wax_yellow", "white", "wax_red", None)
+	for k, (x, y, r) in enumerate([(-4.9, -0.9, 0.34), (-5.0, 4.0, 0.36), (4.9, -1.2, 0.36), (5.1, 4.0, 0.3), (-1.5, 6.9, 0.42),
+			(1.6, 7.0, 0.4), (-2.6, 7.4, 0.34), (2.8, 7.4, 0.36), (-1.1, 3.4, 0.24), (1.35, 3.5, 0.24), (-1.5, -1.9, 0.22),
+			(1.3, -2.1, 0.24), (-4.7, -3.7, 0.3), (4.6, -4.2, 0.3), (-0.95, -4.4, 0.22), (0.95, -4.5, 0.22), (4.9, 2.4, 0.26), (-4.8, 2.7, 0.26)]):
+		bush(mb, x, y, r, k, fl[k % 5])
+	for k, (x, y, r) in enumerate([(-5.9, -2.3, 0.3), (6.0, 0.4, 0.34), (-6.1, 5.4, 0.3), (3.9, 8.6, 0.32), (-3.4, 8.7, 0.3), (5.0, -6.0, 0.28)]):
+		rock(mb, x, y, r, k)
+	# Rochers dans l'eau.
+	for k, (x, y, r) in enumerate([(-7.6, 1.2, 0.42), (7.5, 6.6, 0.5), (-6.9, 9.4, 0.46), (7.3, -3.2, 0.36)]):
+		before = len(mb.verts)
+		rock(mb, x, y, r, k)
+		for i in range(before, len(mb.verts)):
+			mb.verts[i] = mb.verts[i] - Vector((0, 0, 0.45))
+	# Lampions entre les poteaux de la place.
+	post = [(-2.15, -0.75), (2.15, -0.75), (2.3, 3.1), (-2.3, 3.1)]
+	for x, y in post:
+		pole(mb, (x, y, 0), (x, y, 1.75), 0.055, "wood")
+		ball(mb, (x, y, 1.8), 0.09, "gold", 8, 5)
+	for a, b in ((0, 3), (1, 2), (3, 2)):
+		pa, pb = (*post[a], 1.7), (*post[b], 1.7)
+		bunting(mb, pa, pb, 9, 0.38)
+	# Pirogue échouée et filets sur la plage.
+	b = MeshBuilder()
+	boat(b, 1.7, True)
+	merge(mb, b, (4.4, -6.9, -0.12), 0.7)
+	crate(mb, -4.2, -6.6, -0.22, 0.34)
+	crate(mb, -4.6, -6.4, -0.22, 0.28, "wood")
+	basket(mb, -3.8, -6.9, -0.22, 0.24, "wax_orange")
+
+
+def wild(mb):
+	"""Parcelle encore fermée : friche fleurie, pas un disque vide."""
+	bush(mb, -0.5, 0.25, 0.42, 1, "wax_yellow")
+	bush(mb, 0.55, 0.45, 0.36, 4)
+	bush(mb, 0.15, -0.35, 0.26, 7, "fuchsia")
+	rock(mb, 0.75, -0.3, 0.24, 3)
+	rock(mb, -0.85, -0.45, 0.18, 5)
+
+
+def socle(mb, rank):
+	"""Pourtour d'une parcelle bâtie : pierres, puis massifs, puis fanions."""
+	n = 20
+	for k in range(n):
+		a = 2 * PI * (k + 0.5) / n
+		if -2.0 < a - PI * 1.5 + 0.0 < 0.35 and abs(a - PI * 1.5) < 0.42:
+			continue  # l'entrée, devant
+		ball(mb, (math.cos(a) * 1.5, math.sin(a) * 1.5, 0.05), 0.15 + 0.03 * hash01(k, 5), ("stone_light", "stone")[k % 2], 7, 4, 0.75)
+	if rank >= 2:
+		for k, a in enumerate((0.35, 1.1, 2.05, 2.8, 3.75, 5.65)):
+			bush(mb, math.cos(a) * 1.62, math.sin(a) * 1.62, 0.2, k, ("fuchsia", "wax_yellow", "white")[k % 3])
+	if rank >= 3:
+		for sx in (-1, 1):
+			flag(mb, sx * 0.72, -1.42, 0, 1.15, "wax_red" if sx < 0 else "wax_yellow", 0.34)
+			ball(mb, (sx * 0.72, -1.42, 0.07), 0.13, "gold", 8, 5)
+
+
+def bird(mb):
+	"""Mouette : corps et ailes ouvertes (battement : échelle verticale)."""
+	ball(mb, (0, 0, 0), 0.1, "white", 8, 5, 0.8)
+	ball(mb, (0, -0.13, 0.02), 0.06, "white", 6, 4)
+	mb.cylinder((0, -0.18, 0.02), (0, -0.25, 0.01), 0.02, 0.004, 5, "wax_orange")
+	for s in (-1, 1):
+		for z, f in ((0.0, 1), (-0.004, -1)):
+			mb.quad((0.05 * s, 0.08, 0.03 + z), (0.05 * s, -0.08, 0.03 + z), (0.3 * s, -0.05, 0.16 + z), (0.3 * s, 0.07, 0.16 + z), "white", (0, 0, f))
+			mb.tri((0.3 * s, -0.05, 0.16 + z), (0.3 * s, 0.07, 0.16 + z), (0.58 * s, 0.08, 0.1 + z), "stone_dark", (0, 0, f))
 
 
 def chest(mb):
@@ -664,6 +727,11 @@ def objects():
 		yield "baobab_%d_trunk" % s, (lambda mb, s=s: baobab_trunk(mb, s))
 		yield "baobab_%d_crown" % s, (lambda mb, s=s: baobab_crown(mb, s))
 	yield "ground", ground
+	yield "decor", decor
+	yield "wild", wild
+	for r in (1, 2, 3):
+		yield "socle_%d" % r, (lambda mb, r=r: socle(mb, r))
+	yield "bird", bird
 	yield "chest", chest
 	yield "sign", sign
 
@@ -677,7 +745,7 @@ def main():
 		fn(mb)
 		o = to_object(mb, name)
 		tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
-		assert tris < 9000, "%s : %d triangles" % (name, tris)
+		assert tris < 12000, "%s : %d triangles" % (name, tris)
 		print("ASSET %s tris=%d" % (name, tris))
 		total += tris
 		objs.append(o)

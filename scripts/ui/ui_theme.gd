@@ -19,7 +19,8 @@ const INK_SOFT := Color("6d4c2f")
 const BUTTON_TEXT := Color("fff6dc")
 ## Cartes modernes : fond et sections.
 const CARD := Color("fff8ec")
-const SECTION := Color("f5e6c8")
+const SECTION := Color("f8e8c6")
+const SECTION_EDGE := Color("e3c893")
 const HUD_DIR := "res://assets/ui/hud/"
 const FRAME_TEX := "res://assets/ui/hud/basket_frame.png"
 ## Géométrie des boutons peints dans la source recomposée (px, hauteur 415) :
@@ -88,12 +89,13 @@ static func build() -> Theme:
 	# « Big » = texture haute (écran titre).
 	_texture_button(t, "Button", "orange", "s")
 	for v in [["ButtonGreen", "green", "s"], ["ButtonBlue", "blue", "s"], ["ButtonCream", "cream", "s"],
-			["ButtonGreenBig", "green", "l"], ["ButtonOrangeBig", "orange", "l"]]:
+			["ButtonGreenBig", "green", "l"], ["ButtonOrangeBig", "orange", "l"],
+			["ButtonBlueBig", "blue", "l"]]:
 		t.set_type_variation(v[0], "Button")
 		_texture_button(t, v[0], v[1], v[2])
 	t.set_type_variation("ButtonRound", "Button")
 	_button_styles(t, "ButtonRound", CREAM, 999, INK)
-	for type in ["Button", "ButtonGreen", "ButtonBlue", "ButtonGreenBig", "ButtonOrangeBig"]:
+	for type in ["Button", "ButtonGreen", "ButtonBlue", "ButtonGreenBig", "ButtonOrangeBig", "ButtonBlueBig"]:
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			t.set_color(c, type, BUTTON_TEXT)
 		t.set_color("font_outline_color", type, INK)
@@ -107,6 +109,7 @@ static func build() -> Theme:
 	t.set_font_size("font_size", "ButtonOrangeBig", 70)
 	t.set_constant("outline_size", "ButtonGreenBig", 22)
 	t.set_constant("outline_size", "ButtonOrangeBig", 18)
+	t.set_constant("outline_size", "ButtonBlueBig", 18)
 	t.set_color("font_color", "ButtonRound", INK)
 	t.set_color("font_hover_color", "ButtonRound", INK)
 	t.set_color("font_pressed_color", "ButtonRound", INK)
@@ -150,9 +153,27 @@ static func build() -> Theme:
 	card.content_margin_top = 44
 	card.content_margin_bottom = 48
 	t.set_stylebox("panel", "PanelCard", card)
+	# Carte « étal » : même carte, marges réglées pour l'auvent (Awning).
+	t.set_type_variation("PanelStall", "PanelContainer")
+	var stall := card.duplicate() as StyleBoxFlat
+	stall.content_margin_top = 10
+	stall.content_margin_left = 46
+	stall.content_margin_right = 46
+	stall.border_width_bottom = 14
+	stall.content_margin_bottom = 50
+	t.set_stylebox("panel", "PanelStall", stall)
+	t.set_type_variation("LabelStall", "Label")
+	t.set_font("font", "LabelStall", display)
+	t.set_font_size("font_size", "LabelStall", 66)
+	t.set_color("font_color", "LabelStall", Color.WHITE)
+	t.set_color("font_outline_color", "LabelStall", INK)
+	t.set_constant("outline_size", "LabelStall", 18)
+	# Section : planchette claire à tranche plus sombre (relief).
 	t.set_type_variation("PanelSection", "PanelContainer")
 	var sec := StyleBoxFlat.new()
 	sec.bg_color = SECTION
+	sec.border_color = SECTION_EDGE
+	sec.border_width_bottom = 8
 	sec.set_corner_radius_all(32)
 	sec.content_margin_left = 30
 	sec.content_margin_right = 30
@@ -254,6 +275,9 @@ static func build() -> Theme:
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = WAX_GREEN
 	fill.set_corner_radius_all(999)
+	fill.border_color = Color(1, 1, 1, 0.35)
+	fill.border_width_top = 6
+	fill.border_blend = true
 	t.set_stylebox("background", "ProgressBar", bg)
 	t.set_stylebox("fill", "ProgressBar", fill)
 	return t

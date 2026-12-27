@@ -422,3 +422,34 @@ func test_secrets_are_git_ignored() -> void:
 	for line in gi.split("\n"):
 		if line.begins_with("!/ios/"):
 			assert_true(line in ["!/ios/plugins/", "!/ios/plugins/NotificationSchedulerPlugin*"], line)
+
+
+## Un fichier exclu de l'export mais encore utilisé casse le jeu sur téléphone
+## seulement : l'éditeur et les tests, eux, le trouvent.
+func test_exports_do_not_exclude_used_assets() -> void:
+	var used := ""
+	for path in _files_in("res://scripts") + _files_in("res://autoload") + _files_in("res://data") + _files_in("res://scenes"):
+		if path.get_extension() in ["gd", "tres", "tscn"]:
+			used += FileAccess.get_file_as_string(path)
+	assert_string_contains(used, "res://assets/")
+	var cfg := ConfigFile.new()
+	assert_eq(cfg.load("res://export_presets.cfg"), OK)
+	var presets := 0
+	for section in cfg.get_sections():
+		if not cfg.has_section_key(section, "exclude_filter"):
+			continue
+		presets += 1
+		for f: String in String(cfg.get_value(section, "exclude_filter")).split(",", false):
+			var p := f.strip_edges()
+			if p.begins_with("assets/"):
+				assert_false(used.contains("res://" + p.trim_suffix("*")), "%s : %s est utilisé" % [cfg.get_value(section, "name"), p])
+	assert_eq(presets, 4)
+
+
+func _files_in(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_files_in(dir.path_join(d)))
+	return out

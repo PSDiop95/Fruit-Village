@@ -257,7 +257,7 @@ func test_rush_button_locked_then_opens_panel() -> void:
 	m._on_rush_pressed()
 	assert_null(m.game, "verrouillé : rien ne démarre")
 	Progression.add_xp(Progression.config.xp_for_level(4))
-	m.title.rush_button.pressed.emit()
+	m.title.open_entry(ProgressionCore.RUSH)
 	assert_true(m.title.panel is RushPanel)
 	m.start_rush()
 	await wait_process_frames(2)

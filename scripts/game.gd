@@ -35,6 +35,8 @@ signal joker_won
 signal special_ready(kind: StringName)
 ## Fusion d'un ou deux fruits dorés : `coins` déjà versées.
 signal gold_merged(position: Vector3, coins: int)
+## V2-5 : `count` fruits de saison viennent de fusionner.
+signal season_merged(position: Vector3, count: int)
 signal bomb_lit(fruit: Fruit)
 signal exploded(position: Vector3, points: int)
 ## Rush : secondes gagnées par une fusion.
@@ -82,6 +84,13 @@ var rush: RushClock
 var perks: GamePerks
 ## Pièces des fruits dorés gagnées dans la partie.
 var gold_coins: int = 0
+## V2-5 : saison au lancement de la partie (null hors saison, Défi, Commandes).
+## Son fruit remplace la carambole : même tirage, même règle.
+var season: SeasonDef
+var season_fruits: int = 0
+## V2-6 : Moments Baobab de la partie, et leur clip.
+var top_merges: int = 0
+var clip: ClipRecorder
 ## Record à battre au début de la partie.
 var start_best: int = 0
 ## M4 : méta (pièces, XP, missions, album, analytics) et power-ups.
@@ -89,6 +98,8 @@ var meta: GameMeta
 var powerups: PowerupController
 ## Aléatoire des power-ups (secousse, échange), dérivé de la graine de partie.
 var _power_rng := RandomNumberGenerator.new()
+## Tortue : secondes restantes sans débordement possible.
+var calm_left: float = 0.0
 var _game_counted: bool = false
 
 var _fruits_root: Node3D
@@ -117,6 +128,7 @@ func _ready() -> void:
 	spawner.setup(catalog.droppable_ranks(), s, config.preview_count,
 		catalog.droppable_weights())
 	_power_rng.seed = hash([s, "powerups"])
+	season = Seasons.current() if has_extras() else null
 	perks = Village.perks() if has_extras() else GamePerks.new()
 	fever = FeverCore.new(fever_config)
 	fever.bonus_time = perks.fever_time
@@ -160,7 +172,12 @@ func _ready() -> void:
 		_mascot = Mascot.create(visual_config, juice_config)
 		if _mascot:
 			add_child(_mascot)
+			_mascot.fit(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(9, 16))
 			_mascot.bind(self)
+	clip = ClipRecorder.new()
+	clip.name = "ClipRecorder"
+	add_child(clip)
+	clip.setup(self)
 	_hud.menu_requested.connect(go_to_menu)
 	_hud.next_order_requested.connect(func() -> void: order_requested.emit(order_index + 1))
 	var q_setting := int(SaveManager.get_setting(&"quality"))
@@ -305,14 +322,13 @@ func _build_preview() -> void:
 	_preview.setup(juice_config, 1)
 	add_child(_preview)
 	_guide = MeshInstance3D.new()
-	var gm := BoxMesh.new()
-	gm.size = Vector3(0.03, 1.0, 0.03)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 1, 1, 0.5)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var gm := QuadMesh.new()
+	gm.size = Vector2(0.14, 1.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/guide.gdshader")
 	gm.material = mat
 	_guide.mesh = gm
+	_guide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_guide)
 
 
@@ -322,7 +338,9 @@ func held_def() -> FruitDef:
 
 
 func _special_def(kind: StringName) -> FruitDef:
-	return specials_config.joker_def if kind == SpecialsCore.JOKER else specials_config.bomb_def
+	if kind == SpecialsCore.JOKER:
+		return season.fruit if season else specials_config.joker_def
+	return specials_config.bomb_def
 
 
 func _refresh_preview() -> void:
@@ -336,6 +354,7 @@ func _refresh_preview() -> void:
 	_preview.position = Vector3(_aim_x, config.spawn_y, 0)
 	var guide_h := config.spawn_y - def.radius
 	_guide.scale = Vector3(1, guide_h, 1)
+	((_guide.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("guide_length", guide_h)
 	_guide.position = Vector3(_aim_x, guide_h * 0.5, 0)
 	_guide.visible = _preview.visible
 	if _preview.visible and not _preview_was_visible:
@@ -508,6 +527,7 @@ func _merge(a: Fruit, b: Fruit) -> void:
 	_merge_extras(a, b, rank + 1, pos, mult)
 
 	if catalog.is_top(rank):
+		top_merges += 1
 		top_merge.emit(pos)
 		merged.emit(-1, pos, pts, mult)
 		return
@@ -535,6 +555,11 @@ func _merge_extras(a: Fruit, b: Fruit, created: int, pos: Vector3, mult: int) ->
 		coins = Wallet.earn(coins, &"gold")
 		gold_coins += coins
 		gold_merged.emit(pos, coins)
+	var picked := int(a.kind == SpecialsCore.JOKER) + int(b.kind == SpecialsCore.JOKER)
+	if season and picked > 0:
+		season_fruits += picked
+		Seasons.earn(season, picked)
+		season_merged.emit(pos, picked)
 	if rush:
 		var gain := rush.on_merge(created, mult)
 		if gain > 0.0:
@@ -628,6 +653,9 @@ func _check_danger(delta: float) -> void:
 			continue
 		if f.top_y() > config.danger_line_y:
 			above.append(f.get_instance_id())
+	if calm_left > 0.0:
+		calm_left -= delta
+		above.clear()
 	var state := danger.update(above, delta)
 	var ratio := danger.max_ratio()
 	if not is_equal_approx(ratio, _last_danger_ratio) or state != _last_danger_state:
@@ -753,6 +781,55 @@ func grow_current(max_rank: int) -> bool:
 	spawner.replace_current(mini(r + 1, max_rank))
 	_refresh_preview()
 	return true
+
+
+# ---------------------------------------------------------------- Capacités des compagnons
+
+## Retire les `count` fruits les plus hauts (posés de préférence).
+func pick_top(count: int) -> void:
+	var list := top_fruits(_fruits.size())
+	var settled := list.filter(func(f: Fruit) -> bool: return f.age >= config.danger_grace_time)
+	_take_away(settled if not settled.is_empty() else list, count, &"pick")
+
+
+## Retire les `count` plus petits fruits.
+func trample(count: int) -> void:
+	var list := fruits().filter(func(f: Fruit) -> bool: return f.kind == &"")
+	var ranks: Array[int] = []
+	for f: Fruit in list:
+		ranks.append(f.rank)
+	_take_away(CompanionsCore.smallest(ranks, count).map(func(i: int) -> Fruit: return list[i]), count, &"trample")
+
+
+func _take_away(list: Array, count: int, reason: StringName) -> void:
+	for f: Fruit in list.slice(0, count):
+		remove_fruit(f, reason)
+	# Les voisins endormis doivent retomber.
+	for f in fruits():
+		f.sleeping = false
+
+
+## Rang que prendrait le fruit tenu, ou -1.
+func mimic_rank(max_rank: int) -> int:
+	if specials.is_extra():
+		return -1
+	var ranks: Array[int] = []
+	for f in fruits():
+		if f.kind == &"":
+			ranks.append(f.rank)
+	return CompanionsCore.mimic_rank(ranks, spawner.current(), max_rank)
+
+
+func mimic(max_rank: int) -> void:
+	var r := mimic_rank(max_rank)
+	if r >= 0:
+		spawner.replace_current(r)
+		_refresh_preview()
+
+
+## Aucun débordement possible pendant `seconds` secondes de jeu.
+func calm(seconds: float) -> void:
+	calm_left = seconds
 
 
 # ---------------------------------------------------------------- Accès (Juice, debug)

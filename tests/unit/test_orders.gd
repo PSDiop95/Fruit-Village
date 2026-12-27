@@ -251,9 +251,9 @@ func test_title_orders_button_and_panel() -> void:
 	add_child_autofree(m)
 	await wait_process_frames(3)
 	var t := m.title
-	var basket := TitleScreen.basket_screen_rect(t.get_viewport().get_visible_rect().size)
-	for b in [t.orders_button, t.challenge_button]:
-		assert_true(basket.encloses(b.get_global_rect()), "%s dans le cadre" % b.text)
+	await wait_seconds(0.8)  # fin du rebond d'entrée : mise en page au repos
+	assert_true(Rect2(Vector2.ZERO, t.get_viewport().get_visible_rect().size)
+		.encloses(t.modes_button.get_global_rect()), "onglet Modes à l'écran")
 	assert_false(t.open_orders() is OrdersPanel, "verrouillé avant le niveau 2")
 	t.panel.close()
 	_level(2)

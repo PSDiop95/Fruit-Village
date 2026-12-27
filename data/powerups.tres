@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/data/powerups_config.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/powerup_def.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/hud/pu_shake.png" id="i_shake"]
-[ext_resource type="Texture2D" path="res://assets/ui/hud/pu_pestle.png" id="i_pestle"]
-[ext_resource type="Texture2D" path="res://assets/ui/hud/pu_swap.png" id="i_swap"]
-[ext_resource type="Texture2D" path="res://assets/ui/hud/pu_grow.png" id="i_grow"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pu_shake.png" id="i_shake"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pu_pestle.png" id="i_pestle"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pu_swap.png" id="i_swap"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pu_grow.png" id="i_grow"]
 
 [sub_resource type="Resource" id="p_shake"]
 script = ExtResource("2")

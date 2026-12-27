@@ -4,7 +4,7 @@ extends Resource
 
 @export var entries: Array[FruitLore] = []
 ## Lien du store (partage).
-@export var store_url: String = "https://play.google.com/store/apps/details?id=com.fruitvillage.game"
+@export var store_url: String = "https://play.google.com/store/apps/details?id=com.smartiaservices.fruitvillage"
 
 
 func get_entry(rank: int) -> FruitLore:

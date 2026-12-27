@@ -18,7 +18,8 @@ const LOCAL_SECTIONS: Array[String] = ["social", "cloud", "ads"]
 const MAX_ANCESTORS := 40
 ## Sections liées aux pièces : jamais recopiées d'une partie à l'autre, même
 ## absentes de la base (combine traite `iap` et `achievements` à part).
-const COIN_SECTIONS: Array[String] = ["wallet", "village", "iap", "achievements", "missions", "daily"]
+const COIN_SECTIONS: Array[String] = ["wallet", "village", "iap", "achievements", "missions", "daily",
+	"companions"]
 
 
 ## `state` : section `cloud` locale {rev, print, seen}.
@@ -58,6 +59,15 @@ static func fingerprint(p: Dictionary) -> String:
 		_ints(section(p, "orders").get("stars")), _int(section(p, "rush").get("best")),
 		_set_of(section(p, "collection").get("found")), _set_of(section(p, "achievements").get("claimed")),
 		_set_of(section(p, "iap").get("credited")), _set_of(section(p, "iap").get("owned"))]
+	# V2-5 : seulement s'il y a quelque chose, l'empreinte des autres ne bouge pas.
+	var seasons := section(p, "seasons")
+	for f in ["earned", "levels"]:
+		if not _ints(seasons.get(f)).is_empty():
+			parts.append([f, _ints(seasons.get(f))])
+	var pets := section(p, "companions")
+	for f in ["owned", "outfits"]:
+		if not _list(pets.get(f)).is_empty():
+			parts.append([f, _set_of(pets.get(f))])
 	return JSON.stringify(parts).sha256_text().left(24)
 
 
@@ -82,6 +92,8 @@ static func combine(base: Dictionary, other: Dictionary, shop: IapConfig, max_co
 	_max_maps(sys, other, "orders", ["stars", "best"])
 	_max_maps(sys, other, "collection", ["specials"])
 	_max_maps(sys, other, "achievements", ["counters"])
+	# Totaux récoltés : le maximum ne crée aucun fruit (voir SeasonCore).
+	_max_maps(sys, other, "seasons", ["earned", "levels"])
 	_union_found(sys, other)
 	_union_unlocked(sys, other)
 	_best_week(sys, other)

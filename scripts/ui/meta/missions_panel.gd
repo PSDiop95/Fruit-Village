@@ -20,6 +20,8 @@ func _ready() -> void:
 
 
 func _rebuild() -> void:
+	# Avant de vider : un nouveau jour émet `changed`, qui rappelle _rebuild.
+	Missions.refresh()
 	for c in body.get_children():
 		c.queue_free()
 	rows.clear()
@@ -27,7 +29,6 @@ func _rebuild() -> void:
 		body.add_child(MetaUi.tlabel("META_UNLOCKED_AT",
 			[Progression.unlock_level(ProgressionCore.MISSIONS)], 46))
 		return
-	Missions.refresh()
 	_timer_label = MetaUi.label("", 36, UiTheme.INK_SOFT)
 	body.add_child(_timer_label)
 	_update_timer()

@@ -13,6 +13,7 @@ var basket: MeshInstance3D
 var frame: MeshInstance3D
 var ambiance: AmbianceDef
 var lights: FestiveLights
+var season_decor: SeasonDecor
 var _squash: float = 0.0
 var _frame_base_y: float = 0.0
 ## Teinte du cadre donnée par l'ambiance (le panier doré s'y multiplie).
@@ -26,7 +27,7 @@ var _decor_mat: ShaderMaterial
 var _passant_phase: PackedFloat32Array = PackedFloat32Array()
 
 
-var backdrop: MeshInstance3D
+var backdrop: PaintedBackdrop
 
 
 func setup(cfg: VisualConfig, game_cfg: GameConfig = null) -> void:
@@ -40,7 +41,7 @@ func setup(cfg: VisualConfig, game_cfg: GameConfig = null) -> void:
 		basket = _model_instance(cfg.basket_model, "BasketVisual")
 	stall = _model_instance(cfg.stall_model, "StallVisual")
 	if cfg.backdrop:
-		_build_backdrop(game_cfg if game_cfg else load("res://data/game_config.tres"))
+		_build_backdrop(gc)
 	else:
 		_build_decor()
 	apply_quality(FruitModels.quality)
@@ -58,6 +59,8 @@ func apply_ambiance(amb: AmbianceDef) -> void:
 	sun.light_energy = amb.sun_energy
 	sun.rotation_degrees = amb.sun_rotation_degrees
 	FruitModels.set_rim_color(amb.rim_color)
+	if backdrop:
+		backdrop.apply_ambiance(amb)
 	if _decor_mat:
 		_decor_mat.set_shader_parameter("sky_override", amb.sky_override)
 		_decor_mat.set_shader_parameter("sky_top", amb.sky_top)
@@ -98,7 +101,18 @@ func frame_top_drop() -> float:
 func follow_ambiance_setting() -> void:
 	apply_ambiance(Ambiances.load_default().current())
 	apply_basket_skin()
+	apply_season(Seasons.current())
 	SaveManager.setting_changed.connect(_on_setting_changed)
+
+
+## V2-5 : décor de la saison en cours (null : aucun).
+func apply_season(def: SeasonDef) -> void:
+	if season_decor:
+		season_decor.queue_free()
+		season_decor = null
+	if def:
+		season_decor = SeasonDecor.create(def, config)
+		add_child(season_decor)
 
 
 func _on_setting_changed(key: StringName, _value: Variant) -> void:
@@ -140,33 +154,18 @@ func _build_frame(gc: GameConfig) -> void:
 	mat.alpha_scissor_threshold = 0.5
 
 
-## Fond peint : l'illustration occupe toute la largeur visible, son bord haut
-## au bord haut d'un écran 9:16 ; ciel au-dessus (écrans plus allongés), sol
-## en dessous (derrière le panier). Non éclairé : couleurs de l'illustration.
+## Fond peint : l'illustration dépasse un peu la largeur visible, bord haut au
+## bord haut de l'écran ; le sable continue derrière le panier.
 func _build_backdrop(gc: GameConfig) -> void:
-	var tex := config.backdrop
-	var w := (gc.basket_inner_width + gc.wall_thickness * 2.0 + gc.camera_side_margin) * config.backdrop_cover
-	var h := w * float(tex.get_height()) / float(tex.get_width())
-	var center_y := gc.basket_height * 0.5 + gc.camera_y_offset
 	var screen_w := gc.basket_inner_width + gc.wall_thickness * 2.0 + gc.camera_side_margin
-	var top := center_y + screen_w * 16.0 / 9.0 * 0.5
-	var z := -config.backdrop_depth
-	var img := tex.get_image()
-	var sky := _row_average(img, 2)
-	# Sol : chemin sableux au centre du bas de l'image (pas la végétation des bords).
-	var ground := _row_average(img, img.get_height() - 3, 0.35, 0.65)
-	backdrop = _flat_quad(Vector2(w, h), Vector3(0, top - h * 0.5, z), tex, Color.WHITE)
-	backdrop.name = "Backdrop"
-	_flat_quad(Vector2(w * 1.2, 40.0), Vector3(0, top + 20.0 - 0.01, z - 0.1), null, sky).name = "Sky"
-	_flat_quad(Vector2(w * 1.2, 40.0), Vector3(0, top - h - 20.0 + 0.01, z - 0.1), null, ground).name = "Ground"
-	# Fondu : le bas de l'illustration se fond dans la couleur du sol (pas de coupure).
-	var fade := _flat_quad(Vector2(w * 1.2, config.backdrop_fade),
-		Vector3(0, top - h + config.backdrop_fade * 0.5, z + 0.05), null, ground)
-	fade.name = "GroundFade"
-	var fm := fade.mesh.material as StandardMaterial3D
-	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fm.vertex_color_use_as_albedo = false
-	fm.albedo_texture = _vertical_fade_texture()
+	var top := gc.basket_height * 0.5 + gc.camera_y_offset + screen_w * 16.0 / 9.0 * 0.5
+	if is_inside_tree():
+		var view := get_viewport().get_visible_rect().size
+		top = Game.camera_y(gc, get_viewport()) + screen_w * view.y / maxf(view.x, 1.0) * 0.5
+	backdrop = PaintedBackdrop.new()
+	add_child(backdrop)
+	backdrop.setup(config.backdrop, screen_w * config.backdrop_cover, top, -config.backdrop_depth,
+		config.backdrop_fade)
 
 
 ## Dégradé vertical blanc opaque (bas) → transparent (haut), teinté par albedo_color.

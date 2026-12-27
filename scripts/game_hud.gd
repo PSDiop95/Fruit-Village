@@ -55,7 +55,9 @@ var modal_root: Control
 var fever_gauge: FeverGauge
 var rush_timer: RushTimer
 var tutorial: TutorialHint
-var _goal: VBoxContainer
+var _goal: PanelContainer
+## V2-5 : échelle des fruits (parties sans objectif de Commande).
+var evolution: EvolutionStrip
 
 
 func bind(game: Game) -> void:
@@ -77,19 +79,22 @@ func bind(game: Game) -> void:
 	_refresh_goal()
 	if game.has_extras():
 		fever_gauge = FeverGauge.new()
-		fever_gauge.position = Vector2(34, 296)
+		fever_gauge.position = Vector2(18, 254)
 		_root.add_child(fever_gauge)
 		fever_gauge.bind(game)
+	_goal.visible = game.is_order()
+	if not game.is_order() and not game.is_rush():
+		evolution = EvolutionStrip.new()
+		var x := 206.0 if game.has_extras() else 60.0
+		evolution.position = Vector2(x, 294)
+		evolution.size = Vector2(1080.0 - 24.0 - x, 90)
+		_root.add_child(evolution)
+		evolution.bind(game)
 	if game.is_rush():
-		_goal.visible = false
 		rush_timer = RushTimer.new()
 		rush_timer.position = Vector2(270, 316)
 		_root.add_child(rush_timer)
 		rush_timer.bind(game)
-	if TutorialHint.wanted(game):
-		tutorial = TutorialHint.new()
-		_root.add_child(tutorial)
-		tutorial.bind(game)
 	# Fenêtres méta en partie (offre de power-up, niveau supérieur) : calque
 	# au-dessus des textes Juice (calque 5).
 	var modal_layer := CanvasLayer.new()
@@ -106,6 +111,31 @@ func bind(game: Game) -> void:
 		_root.add_child(powerup_bar)
 		powerup_bar.modal_host = modal_root
 		powerup_bar.bind(game.powerups)
+	if game.powerups:
+		game.powerups.ability_used.connect(_announce_ability)
+
+
+	if TutorialHint.wanted(game):
+		tutorial = TutorialHint.new()
+		_root.add_child(tutorial)
+		tutorial.ability_button = powerup_bar.ability_button if powerup_bar else null
+		tutorial.bind(game)
+
+
+## Capacité du compagnon : son nom en grand, un instant.
+func _announce_ability(d: CompanionDef) -> void:
+	var l := MetaUi.outlined("", 84, UiTheme.WAX_YELLOW, 26)
+	Loc.set_text(l, d.key("POWER"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.position = Vector2(0, _root.size.y * 0.4)
+	l.size = Vector2(1080, 130)
+	_root.add_child(l)
+	UiJuice.pop_in(l)
+	var tw := l.create_tween().set_ignore_time_scale(true)
+	tw.tween_interval(1.1)
+	tw.tween_property(l, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(l.queue_free)
 
 
 func _build() -> void:
@@ -118,7 +148,7 @@ func _build() -> void:
 
 	# --- Bandeau haut : planche du score | bouton pause | anneau « Suivant »
 	# (éléments peints : assets/ui/hud/, découpés par tools/prepare_ui_art.gd)
-	var plank := _texture_rect(HUD_DIR + "score_plank.png", Rect2(14, 28, 500, 254))
+	var plank := _texture_rect(HUD_DIR + "score_plank.png", Rect2(158, 14, 500, 254))
 	_root.add_child(plank)
 	var star := _texture_rect(HUD_DIR + "star.png", Rect2(46, 52, 146, 146))
 	star.pivot_offset = Vector2(73, 73)
@@ -137,9 +167,9 @@ func _build() -> void:
 	_pause_button.texture_normal = load(HUD_DIR + "pause.png")
 	_pause_button.ignore_texture_size = true
 	_pause_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	_pause_button.position = Vector2(1080 - 432, 46)
-	_pause_button.size = Vector2(150, 150)
-	_pause_button.pivot_offset = Vector2(75, 75)
+	_pause_button.position = Vector2(16, 58)
+	_pause_button.size = Vector2(136, 136)
+	_pause_button.pivot_offset = Vector2(68, 68)
 	_pause_button.button_down.connect(func() -> void:
 		UiJuice.click()
 		_press_bounce(_pause_button, 0.88))
@@ -147,31 +177,52 @@ func _build() -> void:
 	_pause_button.pressed.connect(open_pause)
 	_root.add_child(_pause_button)
 
-	var ring := _texture_rect(HUD_DIR + "next_ring.png", Rect2(1080 - 262, 58, 236, 215))
+	var ring := _texture_rect(HUD_DIR + "next_ring.png", Rect2(1080 - 262, 34, 236, 215))
 	_root.add_child(ring)
 	_next_thumb = FruitThumb.new()
 	_next_thumb.position = Vector2(48, 38)
 	_next_thumb.size = Vector2(140, 140)
 	ring.add_child(_next_thumb)
-	var nt := _wood_label(42, UiTheme.CREAM, 12)
+	# Étiquette « Suivant » à cheval sur le haut de l'anneau, nom dessous.
+	var tag := CenterContainer.new()
+	tag.position = Vector2(-20, -26)
+	tag.size = Vector2(276, 56)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_child(tag)
+	var tag_pill := PanelContainer.new()
+	tag_pill.theme_type_variation = &"Pill"
+	tag_pill.add_theme_stylebox_override("panel", PowerupBar._small_pill())
+	tag_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(tag_pill)
+	var nt := MetaUi.label("", 32, UiTheme.INK, true)
 	Loc.set_text(nt, "HUD_NEXT")
-	nt.position = Vector2(-20, -54)
-	nt.size = Vector2(276, 60)
-	ring.add_child(nt)
-	_next = _wood_label(40, Color.WHITE, 12)
-	_next.position = Vector2(-20, 200)
+	tag_pill.add_child(nt)
+	_next = _wood_label(38, Color.WHITE, 14)
+	_next.position = Vector2(-20, 194)
 	_next.size = Vector2(276, 56)
 	ring.add_child(_next)
 
-	# --- Objectif : prochain fruit jamais atteint
+	# --- Objectifs d'une Commande (ailleurs : EvolutionStrip)
+	_goal = PanelContainer.new()
+	_goal.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_goal.offset_top = 286
+	_goal.offset_left = 60
+	_goal.offset_right = -60
+	_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gs := StyleBoxFlat.new()
+	gs.bg_color = Color(UiTheme.INK, 0.62)
+	gs.set_corner_radius_all(40)
+	gs.set_border_width_all(4)
+	gs.border_color = Color(UiTheme.CREAM, 0.85)
+	gs.content_margin_left = 34
+	gs.content_margin_right = 34
+	gs.content_margin_top = 6
+	gs.content_margin_bottom = 16
+	_goal.add_theme_stylebox_override("panel", gs)
+	_root.add_child(_goal)
 	var goal := VBoxContainer.new()
-	_goal = goal
-	goal.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	goal.offset_top = 322
-	goal.offset_left = 250
-	goal.offset_right = -150
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(goal)
+	_goal.add_child(goal)
 	_goal_label = Label.new()
 	_goal_label.theme_type_variation = &"LabelSmall"
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -423,15 +474,22 @@ func _build_pause() -> void:
 		return
 	_pause_dim = _dim()
 	_pause_panel = _centered_panel(760)
+	_pause_panel.theme_type_variation = &"PanelStall"
+	Awning.attach(_pause_panel, Awning.ORANGE)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 30)
 	_pause_panel.add_child(box)
 	var t := Label.new()
 	Loc.set_text(t, "PAUSE_TITLE")
-	t.theme_type_variation = &"LabelTitle"
-	t.add_theme_font_size_override("font_size", 80)
+	t.theme_type_variation = &"LabelStall"
+	t.add_theme_font_size_override("font_size", 78)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.custom_minimum_size = Vector2(0, MetaModal.HEAD_H)
 	box.add_child(t)
+	var gap := Control.new()  # bas de l'auvent
+	gap.custom_minimum_size = Vector2(0, 22)
+	box.add_child(gap)
 	box.add_child(_button("PAUSE_RESUME", &"ButtonGreen", close_pause))
 	box.add_child(_button("MENU_SETTINGS", &"Button", open_settings))
 	box.add_child(_button("GAMEOVER_MENU", &"ButtonCream", func() -> void:
@@ -449,6 +507,7 @@ func _build_game_over() -> void:
 	_over_panel = _over.card
 	_over.replay_pressed.connect(func() -> void: _game.restart())
 	_over.menu_pressed.connect(func() -> void: menu_requested.emit())
+	_over.share_pressed.connect(open_share)
 	_over.village_pressed.connect(func() -> void: _game.go_to_village())
 	_over.continue_accepted.connect(_on_continue_accepted)
 	_over.continue_declined.connect(_finalize_and_show)
@@ -599,6 +658,7 @@ func _on_game_over(score: int, max_rank: int, is_record: bool) -> void:
 	_pause_button.visible = false
 	if powerup_bar:
 		powerup_bar.refresh()
+	_share_record = is_record
 	_over.show_results(score, max_rank, _game.catalog.get_def(max_rank), is_record,
 		_game.best_score(), merges, best_combo, play_time)
 	if _game.is_rush() and _game.rush.time_left <= 0.0:
@@ -663,11 +723,30 @@ func _show_challenge_result(summary: Dictionary) -> void:
 	_over.replay_button.visible = false
 	challenge_result = ChallengeResultPanel.new(summary)
 	challenge_result.replay_requested.connect(func() -> void: _game.restart())
+	challenge_result.share_requested.connect(open_share)
 	challenge_result.menu_requested.connect(func() -> void: menu_requested.emit())
 	challenge_result.closed.connect(func() -> void: challenge_result = null)
 	get_tree().create_timer(0.6, true, false, true).timeout.connect(func() -> void:
 		if is_inside_tree() and challenge_result and not challenge_result.is_inside_tree():
 			modal_root.add_child(challenge_result))
+
+
+## V2-6 : image (et clip) de la partie. Sans feuille de partage (iPhone) :
+## WhatsApp s'ouvre directement avec le texte.
+var share_panel: SharePanel
+var _share_record: bool = false
+
+
+func open_share() -> void:
+	if share_panel:
+		return
+	var moment := ShareText.moment(_game.mode, _game.top_merges, _share_record)
+	if not ShareService.sends_files():
+		ShareService.share_text(ShareText.message(moment, _game.score), "game_" + moment.to_lower())
+		return
+	share_panel = SharePanel.new(_game, moment)
+	share_panel.closed.connect(func() -> void: share_panel = null)
+	modal_root.add_child(share_panel)
 
 
 ## V2-1 : Commande — écran de résultat dédié (étoiles, objectifs, pièces).

@@ -1,41 +1,70 @@
 class_name ShareService
 extends RefCounted
-## Partage natif (image + texte + lien du store).
-## Android : plugin « Share » (godot-mobile-plugins/godot-share, singleton
-## ou nœud Share) si présent. Sinon (PC, plugin absent) : l'image est
-## enregistrée dans user://share/ et le texte copié dans le presse-papiers.
-## Renvoie le chemin de l'image enregistrée.
+## Partage natif, toujours demandé par le joueur.
+## - Android : feuille de partage (addons/fruit_share), image ou clip + texte.
+## - iPhone, ou Android sans le module : WhatsApp s'ouvre avec le texte seul.
+## - PC : fichier gardé dans user://share/, texte dans le presse-papiers.
+
+## Feuille de partage ouverte / WhatsApp ouvert (texte) / enregistré / échec.
+const SHEET := &"sheet"
+const TEXT := &"text"
+const SAVED := &"saved"
+const FAILED := &"failed"
+
+const DIR := "user://share"
+const WHATSAPP := "https://wa.me/?text="
+
+## Tests : remplace le module Android / l'ouverture d'un lien / le système.
+static var fake_native: Object
+static var fake_open: Callable
+static var fake_os: String = ""
 
 
-static func _class_path(cls: String) -> String:
-	for c in ProjectSettings.get_global_class_list():
-		if c["class"] == cls:
-			return c["path"]
-	return ""
+static func native() -> Object:
+	if fake_native:
+		return fake_native
+	return Engine.get_singleton(&"FruitShare") if Engine.has_singleton(&"FruitShare") else null
 
 
-static func share(image: Image, text: String, file_name: String, host: Node) -> String:
-	DirAccess.make_dir_recursive_absolute("user://share")
-	var path := "user://share/%s.png" % file_name
-	if image:
-		image.save_png(path)
-	var abs_path := ProjectSettings.globalize_path(path)
-	Analytics.log_event(&"share", {"item": file_name})
-	var share_cls := _class_path("Share")
-	if OS.get_name() == "Android" and share_cls != "":
-		var node: Node = load(share_cls).new()
-		host.add_child(node)
-		var data_cls := _class_path("ShareData")
-		if data_cls != "" and node.has_method("share"):
-			var data: Object = load(data_cls).new()
-			data.call("set_title", "Fruit Village")
-			data.call("set_text", text)
-			data.call("set_file_path", abs_path)
-			data.call("set_mime_type", "image/png")
-			node.call("share", data)
-		elif node.has_method("share_image"):
-			node.call("share_image", abs_path, "Fruit Village", "Fruit Village", text)
-		node.queue_free.call_deferred()
-		return path
+static func _os() -> String:
+	return fake_os if fake_os != "" else OS.get_name()
+
+
+## Une image peut partir (ou être gardée sur PC) : sinon, texte seulement.
+static func sends_files() -> bool:
+	return native() != null or not _os() in ["Android", "iOS"]
+
+
+static func share_image(image: Image, text: String, file_name: String, item: String) -> StringName:
+	if not sends_files() or image == null or image.is_empty():
+		return share_text(text, item)
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var path := "%s/%s.png" % [DIR, file_name]
+	if image.save_png(path) != OK:
+		return _log(item, FAILED)
+	return share_file(path, "image/png", text, item)
+
+
+static func share_file(path: String, mime: String, text: String, item: String) -> StringName:
+	var n := native()
+	if n:
+		var ok: bool = n.call(&"share_file", ProjectSettings.globalize_path(path), mime, text, "Fruit Village")
+		return _log(item, SHEET if ok else FAILED)
 	DisplayServer.clipboard_set(text)
-	return path
+	return _log(item, SAVED)
+
+
+static func share_text(text: String, item: String) -> StringName:
+	var url := WHATSAPP + text.uri_encode()
+	var err: int = fake_open.call(url) if fake_open.is_valid() else OS.shell_open(url)
+	return _log(item, TEXT if err == OK else FAILED)
+
+
+static func _log(item: String, result: StringName) -> StringName:
+	Analytics.log_event(&"share", {"item": item, "result": String(result)})
+	return result
+
+
+## Phrase affichée au joueur (vide : une autre application a pris la main).
+static func status_key(result: StringName) -> String:
+	return {SAVED: "SHARE_SAVED", FAILED: "SHARE_FAILED"}.get(result, "")

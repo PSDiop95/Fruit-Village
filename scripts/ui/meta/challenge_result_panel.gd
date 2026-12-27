@@ -6,11 +6,14 @@ extends MetaModal
 
 signal replay_requested
 signal menu_requested
+## V2-6 : « même fruits pour tous », le résultat qui se compare le mieux.
+signal share_requested
 
 var summary: Dictionary
 var replay_button: Button
 var extra_button: Button
 var menu_button: Button
+var share_button: Button
 var reward_label: Label
 
 
@@ -64,6 +67,14 @@ func _rebuild() -> void:
 			func() -> void: Challenge.request_extra(), 46)
 		body.add_child(extra_button)
 	body.add_child(ChallengePanel.history_list(Challenge.core.full_history(), 3))
-	menu_button = MetaUi.button("GAMEOVER_MENU", &"ButtonCream", Vector2(400, 112),
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	body.add_child(row)
+	menu_button = MetaUi.button("GAMEOVER_MENU", &"ButtonCream", Vector2(320, 112),
 		func() -> void: menu_requested.emit(), 44)
-	body.add_child(menu_button)
+	row.add_child(menu_button)
+	share_button = MetaUi.button("SHARE_BUTTON", &"Button", Vector2(320, 112),
+		func() -> void: share_requested.emit(), 44)
+	share_button.visible = score > 0
+	row.add_child(share_button)

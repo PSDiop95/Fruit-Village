@@ -1,14 +1,14 @@
 class_name Main
 extends Node
 ## Point d'entrée : écran titre ↔ partie. Le titre s'affiche sur le décor du
-## marché (sans partie) ; « Jouer » instancie Game, « Menu » revient au titre.
+## marché (TitleStage, sans partie) ; « Jouer » instancie Game, « Menu » revient au titre.
 
 const GAME_SCENE := "res://scenes/Game.tscn"
 
 var title: TitleScreen
 var game: Game
 var village: VillageScreen
-var _backdrop: Node3D
+var _stage: TitleStage
 var curtain := UiJuice.Curtain.new()
 
 
@@ -58,8 +58,7 @@ func show_title() -> void:
 	CloudSave.autosync()
 	_free_game()
 	_free_village()
-	_backdrop = _make_backdrop()
-	add_child(_backdrop)
+	_stage = _make_stage()
 	title = TitleScreen.new()
 	add_child(title)
 	title.play_pressed.connect(_on_play_pressed, CONNECT_ONE_SHOT)
@@ -67,7 +66,9 @@ func show_title() -> void:
 	title.order_pressed.connect(_on_order_pressed)
 	title.rush_pressed.connect(_on_rush_pressed)
 	title.village_pressed.connect(_on_village_pressed)
+	title.mascot_pressed.connect(_stage.celebrate)
 	curtain.reveal()
+	PerfProbe.tour(self)
 	# Musique dès l'écran titre ; la partie la reprend sans coupure.
 	Audio.start_game_music(load("res://data/juice.tres"))
 	Audio.set_tension(false)
@@ -173,9 +174,9 @@ func _free_title() -> void:
 	if title:
 		title.queue_free()
 		title = null
-	if _backdrop:
-		_backdrop.queue_free()
-		_backdrop = null
+	if _stage:
+		_stage.queue_free()
+		_stage = null
 
 
 func start_game(mode: StringName = Game.MODE_CLASSIC, order_index: int = -1) -> void:
@@ -231,31 +232,15 @@ func _free_game() -> void:
 		game = null
 
 
-## Décor du titre : marché + panier vide, caméra du jeu.
-func _make_backdrop() -> Node3D:
-	var root := Node3D.new()
-	root.name = "TitleBackdrop"
-	var cfg: GameConfig = load("res://data/game_config.tres")
-	var market := MarketScene.new()
-	root.add_child(market)
+## Scène du titre, à la même qualité qu'en partie (auto ou réglage joueur).
+func _make_stage() -> TitleStage:
 	var vc: VisualConfig = load("res://data/visual.tres")
-	# Même qualité qu'en partie (détection auto ou réglage joueur).
 	var q := VisualQuality.resolve(int(SaveManager.get_setting(&"quality")))
 	FruitModels.set_quality(q)
 	VisualQuality.apply_viewport(get_viewport(), q, vc)
-	market.setup(vc, cfg)
-	market.follow_ambiance_setting()
-	# La mascotte attend sur le cadre et salue à l'arrivée.
-	var mascot := Mascot.create(load("res://data/visual.tres"), load("res://data/juice.tres"))
-	if mascot:
-		root.add_child(mascot)
-		# Méthode liée (pas de lambda) : déconnectée si la mascotte est libérée.
-		get_tree().create_timer(0.6).timeout.connect(mascot.react.bind(Mascot.Mood.CHEER, 1.0))
-	var cam := Camera3D.new()
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.keep_aspect = Camera3D.KEEP_WIDTH
-	cam.size = cfg.basket_inner_width + cfg.wall_thickness * 2.0 + cfg.camera_side_margin
-	cam.position = Vector3(0, Game.camera_y(cfg, get_viewport()), 20)
-	root.add_child(cam)
-	cam.current = true
-	return root
+	var stage := TitleStage.new()
+	add_child(stage)
+	stage.setup(vc, load("res://data/game_config.tres"))
+	# La mascotte salue à l'arrivée. Méthode liée : déconnectée si elle est libérée.
+	get_tree().create_timer(0.7).timeout.connect(stage.greet)
+	return stage

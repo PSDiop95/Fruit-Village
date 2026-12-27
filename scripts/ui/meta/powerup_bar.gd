@@ -1,7 +1,7 @@
 class_name PowerupBar
 extends Control
-## Barre de power-ups, dans le style du HUD M3 : anneau bois à lianes avec
-## l'icône peinte du power-up (PowerupDef.icon, sinon pictogramme texte),
+## Barre de power-ups : boutons ronds crème à icône 3D (mêmes que le menu,
+## assets/ui/icons/pu_<id>.png) posés sur le comptoir (WoodDock),
 ## pastille rouge de stock, pastille crème dessous (nom, prix, délai,
 ## « ▶ Pub », « Niv. 3 »). En bas de l'écran, dans la bande que la caméra
 ## réserve sous le panier (GameConfig.bottom_ui_band_px).
@@ -9,7 +9,6 @@ extends Control
 ## atteint ; un tap explique le déblocage.
 ## Stock vide → offre (pièces / pub). Pilon : bandeau de visée + Annuler.
 
-const RING := "res://assets/ui/hud/next_ring.png"
 ## Débord de la pastille sous l'anneau (px).
 const PILL_BELOW := 24.0
 const RING_MIN := 118.0
@@ -22,11 +21,14 @@ const AIM_BANNER_Y := 440.0
 var controller: PowerupController
 ## Parent des fenêtres (offre) ; par défaut le parent de la barre.
 var modal_host: Control
-var buttons: Dictionary = {}  # id -> TextureButton
+var buttons: Dictionary = {}  # id -> Button
 var offer: Control
 var aim_overlay: Control
+## Capacité du compagnon (null hors partie classique).
+var ability_button: Button
+var _ability_label: Label
 var _row: HBoxContainer
-var _glyphs: Dictionary = {}
+var _dock: WoodDock
 var _stock_labels: Dictionary = {}
 var _info_pills: Dictionary = {}
 var _coin_icons: Dictionary = {}
@@ -40,11 +42,16 @@ func bind(c: PowerupController) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ring_size = _layout_ring_size()
+	_dock = WoodDock.new()
+	add_child(_dock)
 	_row = HBoxContainer.new()
 	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 26)
+	_row.add_theme_constant_override("separation", 44)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
+	if c.has_ability():
+		_row.add_theme_constant_override("separation", 34)
+		_row.add_child(_make_ability())
 	for def in c.config.powerups:
 		_row.add_child(_make_button(def))
 	_place_row()
@@ -83,32 +90,51 @@ func _place_row() -> void:
 	if band > _ring_size + PILL_BELOW:
 		y = canvas.y - band * 0.5 - (_ring_size + PILL_BELOW) * 0.5
 	_row.position = Vector2(0, y)
+	# Comptoir : seulement si la bande du bas l'accueille (écrans allongés).
+	_dock.visible = band > _ring_size + PILL_BELOW
+	_dock.position = Vector2(0, canvas.y - band)
+	_dock.size = Vector2(canvas.x, band)
+	if _dock.visible:
+		_row.position.y += 20.0
 
 
 func _make_button(def: PowerupDef) -> Control:
 	var s := _ring_size
-	var b := TextureButton.new()
-	b.texture_normal = def.icon if def.icon else load(RING)
-	b.ignore_texture_size = true
-	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	b.custom_minimum_size = Vector2(s, s)
+	var b := TitleScreen.round_button("pu_%s" % def.id, s)
 	b.pivot_offset = Vector2(s, s) * 0.5
 	b.tooltip_text = def.description
 	b.button_down.connect(_press.bind(b, 0.88))
 	b.button_up.connect(_press.bind(b, 1.0))
 	b.pressed.connect(_on_pressed.bind(def.id))
-	# Pictogramme : texte bois (police d'affichage, crème cerné d'encre).
-	var g := GameHud._wood_label(int(s * 0.46), def.color.lightened(0.45), 12)
-	g.text = def.glyph
-	g.position = Vector2(0, -s * 0.02)
-	g.size = Vector2(s, s)
-	b.add_child(g)
-	g.visible = def.icon == null
-	_glyphs[def.id] = g
+	TitleScreen._add_lock(b, Vector2(s - 52.0, -8.0), 60.0)
 	var stock := MetaUi.badge("0")
 	stock.position = Vector2(s - 50, -10)
 	b.add_child(stock)
 	_stock_labels[def.id] = stock
+	_info_pills[def.id] = _add_pill(b, _coin_icons, def.id)
+	buttons[def.id] = b
+	return b
+
+
+## Portrait du compagnon cerclé d'or : une utilisation par partie, gratuite.
+func _make_ability() -> Control:
+	var s := _ring_size
+	var b := TitleScreen.round_button("comp_%s" % controller.companion.id, s)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var sb := TitleScreen.round_style(state)
+		sb.bg_color = Color("ffd34d")
+		b.add_theme_stylebox_override(state, sb)
+	b.pivot_offset = Vector2(s, s) * 0.5
+	b.button_down.connect(_press.bind(b, 0.88))
+	b.button_up.connect(_press.bind(b, 1.0))
+	b.pressed.connect(func() -> void: controller.use_ability())
+	_ability_label = _add_pill(b, {}, &"")
+	ability_button = b
+	return b
+
+
+func _add_pill(b: Button, coins: Dictionary, id: StringName) -> Label:
+	var s := _ring_size
 	# Pastille crème à cheval sur le bas de l'anneau (comme le nom sous « Suivant »).
 	var pill := PanelContainer.new()
 	pill.theme_type_variation = &"Pill"
@@ -121,16 +147,15 @@ func _make_button(def: PowerupDef) -> Control:
 	var coin := MetaUi.coin_icon(30)
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(coin)
-	_coin_icons[def.id] = coin
+	coin.visible = id != &""
+	coins[id] = coin
 	var l := MetaUi.label("", int(clampf(s * 0.21, 26, 34)), UiTheme.INK, true)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(l)
 	b.add_child(pill)
 	pill.resized.connect(func() -> void:
 		pill.position = Vector2((s - pill.size.x) * 0.5, s - pill.size.y * 0.55))
-	_info_pills[def.id] = l
-	buttons[def.id] = b
-	return b
+	return l
 
 
 static func _small_pill() -> StyleBox:
@@ -159,16 +184,18 @@ func refresh() -> void:
 	if controller == null:
 		return
 	visible = not controller.game.is_over and not controller.aiming
+	_refresh_ability()
 	var unlocked := controller.is_unlocked()
 	for id in buttons:
-		var b: TextureButton = buttons[id]
+		var b: Button = buttons[id]
 		var def := controller.config.get_def(id)
 		var stock := Wallet.stock_of(id)
 		var usable := unlocked and controller.can_apply(id)
 		var free_ad := unlocked and stock == 0 and controller.can_use_with_ad(id)
 		var affordable := stock > 0 or Wallet.can_afford(def.price) or free_ad
 		b.disabled = unlocked and not usable
-		b.modulate = Color.WHITE if usable and affordable else Color(0.62, 0.6, 0.58, 1.0)
+		TitleScreen._set_locked(b, not unlocked)
+		b.modulate = Color.WHITE if not unlocked or (usable and affordable) else Color(0.68, 0.66, 0.64, 1.0)
 		var stock_l: Label = _stock_labels[id]
 		stock_l.visible = unlocked and stock > 0
 		stock_l.text = str(stock)
@@ -188,6 +215,19 @@ func refresh() -> void:
 			info.text = Loc.f("POWERUP_FREE_AD", [MetaUi.AD_GLYPH])
 		else:
 			info.text = "%d" % def.price
+
+
+func _refresh_ability() -> void:
+	if ability_button == null:
+		return
+	var ok := controller.can_use_ability()
+	ability_button.disabled = not ok
+	ability_button.modulate = Color.WHITE if ok else Color(0.68, 0.66, 0.64, 1.0)
+	_ability_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if controller.game.calm_left > 0.0:
+		_ability_label.text = Loc.f("POWERUP_COOLDOWN", [ceili(controller.game.calm_left)])
+	else:
+		_ability_label.text = Loc.t("ABILITY_READY" if controller.ability_ready else "ABILITY_USED")
 
 
 func _process(delta: float) -> void:

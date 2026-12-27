@@ -34,6 +34,7 @@ SaveManager="*res://autoload/SaveManager.gd"
 Locale="*res://autoload/Locale.gd"
 Audio="*res://autoload/Audio.gd"
 Analytics="*res://autoload/Analytics.gd"
+RemoteConfig="*res://autoload/RemoteConfig.gd"
 Wallet="*res://autoload/Wallet.gd"
 Progression="*res://autoload/Progression.gd"
 Collection="*res://autoload/Collection.gd"
@@ -43,6 +44,8 @@ Challenge="*res://autoload/Challenge.gd"
 Orders="*res://autoload/Orders.gd"
 Rush="*res://autoload/Rush.gd"
 Village="*res://autoload/Village.gd"
+Companions="*res://autoload/Companions.gd"
+Seasons="*res://autoload/Seasons.gd"
 Achievements="*res://autoload/Achievements.gd"
 IAP="*res://autoload/IAP.gd"
 Social="*res://autoload/Social.gd"
@@ -63,7 +66,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/NotificationSchedulerPlugin/plugin.cfg", "res://addons/_fv_release/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/godotx_firebase/plugin.cfg", "res://addons/gut/plugin.cfg")
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/NotificationSchedulerPlugin/plugin.cfg", "res://addons/_fv_release/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/fruit_remote/plugin.cfg", "res://addons/fruit_share/plugin.cfg", "res://addons/godotx_firebase/plugin.cfg", "res://addons/gut/plugin.cfg")
 
 [internationalization]
 

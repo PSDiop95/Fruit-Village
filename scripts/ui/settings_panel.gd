@@ -48,19 +48,22 @@ var privacy_toggles: Dictionary = {}  # clé -> CheckButton (M4)
 
 func _ready() -> void:
 	theme = UiTheme.get_theme()
-	theme_type_variation = &"PanelCard"
+	theme_type_variation = &"PanelStall"
+	Awning.attach(self, Awning.BLUE)
 	custom_minimum_size = Vector2(WIDTH, 0)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 22)
+	box.add_theme_constant_override("separation", 13)
 	add_child(box)
 
 	# En-tête : titre à gauche, fermer à droite.
 	var head := HBoxContainer.new()
+	head.custom_minimum_size = Vector2(0, MetaModal.HEAD_H + 34.0)
+	head.add_theme_constant_override("separation", 14)
 	box.add_child(head)
 	var title := Label.new()
 	Loc.set_text(title, "MENU_SETTINGS")
-	title.theme_type_variation = &"LabelTitle"
-	title.add_theme_font_size_override("font_size", 76)
+	title.theme_type_variation = &"LabelStall"
+	title.add_theme_font_size_override("font_size", 70)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	# V2-0 : langue dans l'en-tête (FR | EN), sans hauteur en plus : la carte
@@ -79,12 +82,7 @@ func _ready() -> void:
 		var b := language_buttons[i]
 		b.custom_minimum_size = Vector2(108, 92)
 		b.tooltip_text = Loc.t("LANGUAGE_NAME_%s" % LANGUAGE_CHOICES[i].to_upper())
-	x_button = Button.new()
-	x_button.text = "×"
-	x_button.theme_type_variation = &"ButtonCream"
-	x_button.add_theme_font_size_override("font_size", 64)
-	x_button.custom_minimum_size = Vector2(112, 112)
-	x_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	x_button = Awning.close_button()
 	x_button.pressed.connect(close)
 	head.add_child(x_button)
 

@@ -52,13 +52,15 @@ static func resolve(setting: int) -> int:
 	return detect() if setting == AUTO else clampi(setting, JuiceConfig.Quality.LOW, JuiceConfig.Quality.HIGH)
 
 
-## Résolution 3D et MSAA du viewport pour un niveau (data/visual.tres).
+## Résolution 3D, détail des modèles et MSAA du viewport pour un niveau (data/visual.tres).
 static func apply_viewport(vp: Viewport, level: int, cfg: VisualConfig) -> void:
 	if vp == null or cfg == null:
 		return
 	var i := clampi(level, 0, 2)
 	if i < cfg.render_scale_by_quality.size():
 		vp.scaling_3d_scale = cfg.render_scale_by_quality[i]
+	if i < cfg.mesh_lod_by_quality.size():
+		vp.mesh_lod_threshold = cfg.mesh_lod_by_quality[i]
 	if i < cfg.msaa_by_quality.size():
 		vp.msaa_3d = cfg.msaa_by_quality[i] as Viewport.MSAA
 

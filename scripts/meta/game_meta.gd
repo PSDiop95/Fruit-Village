@@ -27,6 +27,8 @@ func bind(g: Game) -> void:
 	game.dropped.connect(_on_dropped)
 	game.merged.connect(_on_merged)
 	game.powerups.used.connect(_on_powerup_used)
+	game.powerups.ability_used.connect(func(d: CompanionDef) -> void:
+		Analytics.log_event(&"companion_ability", {"companion": String(d.id)}))
 	if game.is_order():
 		order_run = OrderRun.new(game.order)
 		game.score_changed.connect(order_run.set_score)
@@ -141,7 +143,7 @@ func finalize(cause: StringName) -> Dictionary:
 	Analytics.log_event(&"game_over", {"mode": String(game.mode), "score": score, "max_fruit": game.max_rank_reached + 1,
 		"duration": int(duration), "cause": String(cause), "merges": merges,
 		"continues": game.continues_used, "fevers": game.fever.count, "gold_coins": game.gold_coins,
-		"village_level": Village.core.total()})
+		"season_fruits": game.season_fruits, "village_level": Village.core.total()})
 	summary = {
 		"score": score, "max_rank": game.max_rank_reached, "coins": coins,
 		"xp": prog["xp"], "levels": prog["levels"], "level_coins": prog["coins"],
@@ -149,6 +151,7 @@ func finalize(cause: StringName) -> Dictionary:
 		"mode": game.mode, "gold_coins": game.gold_coins, "market_bonus": market_bonus,
 		"fevers": game.fever.count, "start_best": game.start_best,
 		"week_best": week_best and score <= game.start_best,
+		"season": String(game.season.id) if game.season else "", "season_fruits": game.season_fruits,
 	}
 	if game.is_challenge():
 		summary["challenge"] = challenge

@@ -122,8 +122,8 @@ static func baobab_icon(px: float, found: bool) -> Control:
 	c.custom_minimum_size = Vector2(px, px)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func() -> void:
-		var trunk := Color("8b5a2b") if found else Color(0.25, 0.22, 0.2)
-		var leaf := Color("4f8a3c") if found else Color(0.3, 0.3, 0.28)
+		var trunk := Color("8b5a2b") if found else Color(0.5, 0.38, 0.27)
+		var leaf := Color("4f8a3c") if found else Color(0.58, 0.46, 0.34)
 		c.draw_colored_polygon(PackedVector2Array([Vector2(px * 0.36, px), Vector2(px * 0.64, px),
 			Vector2(px * 0.58, px * 0.42), Vector2(px * 0.42, px * 0.42)]), trunk)
 		for k in [[0.3, 0.32, 0.2], [0.5, 0.24, 0.24], [0.7, 0.32, 0.2], [0.5, 0.4, 0.18]]:
@@ -137,6 +137,10 @@ func _card(rank: int) -> Button:
 	b.theme_type_variation = &"ButtonRound"
 	b.custom_minimum_size = Vector2(180, 214)
 	b.disabled = not found
+	if not found:
+		var sb := UiTheme.get_theme().get_stylebox("panel", "PanelSection").duplicate() as StyleBoxFlat
+		sb.set_corner_radius_all(44)
+		b.add_theme_stylebox_override("disabled", sb)
 	var thumb := FruitThumb.new()
 	thumb.position = Vector2(20, 10)
 	thumb.size = Vector2(140, 140)

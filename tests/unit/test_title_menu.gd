@@ -1,5 +1,5 @@
 extends GutTest
-## Menu principal modernisé + listes défilantes au doigt (Succès, Commandes).
+## Menu principal premium (mascotte, bulle, onglets) + listes défilantes au doigt (Succès, Commandes).
 
 const MainScene := preload("res://scenes/Main.tscn")
 const SAVE := "user://test_title_menu_save.json"
@@ -130,60 +130,47 @@ func _title_at(h: int) -> TitleScreen:
 
 
 func _interactive(t: TitleScreen) -> Array[Control]:
-	var out: Array[Control] = [t.settings_button, t.play_button, t.challenge_button, t.orders_button,
-		t.village_button, t.rush_button, t.shop_button, t.ranking_button]
-	for f in t.feature_buttons:
-		out.append(t.feature_buttons[f])
-	return out
+	return [t.level_chip, t.coins_pill, t.settings_button, t.logo, t.bubble, t.play_button,
+		t.companions_button, t.shop_tab, t.album_button, t.village_button, t.modes_button, t.gifts_button]
 
 
 func test_layout_fits_every_ratio_without_overlap() -> void:
-	for h in [1920, 2160, 2340, 2400]:
-		var t := await _title_at(h)
-		var screen := Rect2(Vector2.ZERO, Vector2(1080, h))
-		var controls := _interactive(t)
-		for c in controls:
-			assert_true(screen.encloses(c.get_global_rect()), "%d : %s à l'écran" % [h, c.name])
-		for i in controls.size():
-			for j in range(i + 1, controls.size()):
-				assert_false(controls[i].get_global_rect().intersects(controls[j].get_global_rect()),
-					"%d : %s / %s sans chevauchement" % [h, controls[i], controls[j]])
-		for f in t.feature_labels:
-			assert_true(screen.encloses(t.feature_labels[f].get_global_rect()), "%d : libellé %s" % [h, f])
-		assert_true(screen.encloses(t.village_label.get_global_rect()), "%d : libellé Mon Village" % h)
-		assert_false(t.rush_button.get_global_rect().intersects(t.menu.get_global_rect()), "%d : Rush hors du panier" % h)
-		assert_lt(t.logo.get_global_rect().end.y, t.play_button.get_global_rect().position.y)
-		assert_lt(t.top_bar.get_global_rect().end.y, t.logo.get_global_rect().position.y + 1.0, "%d : logo sous la barre" % h)
+	_level(5)
+	for lang in ["fr", "en"]:
+		Locale.set_language(lang)
+		for h in [1920, 2160, 2340, 2400]:
+			var t := await _title_at(h)
+			await wait_seconds(0.7)  # fin du rebond d'entrée
+			var at := "%s %d" % [lang, h]
+			var screen := Rect2(Vector2.ZERO, Vector2(1080, h))
+			var controls := _interactive(t)
+			for c in controls:
+				assert_true(screen.encloses(c.get_global_rect()), "%s : %s à l'écran" % [at, c])
+			for i in controls.size():
+				for j in range(i + 1, controls.size()):
+					assert_false(controls[i].get_global_rect().intersects(controls[j].get_global_rect()),
+						"%s : %s / %s sans chevauchement" % [at, controls[i], controls[j]])
 
 
-func test_layout_hierarchy_matches_brief() -> void:
+## Peu d'éléments : trois zones, JOUER domine, une seule bulle.
+func test_menu_stays_light() -> void:
 	var t := await _title_at(2400)
+	await wait_seconds(0.7)
+	var buttons := t.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.is_visible_in_tree())
+	assert_eq(buttons.size(), 9, "Jouer, Réglages, bulle, tenues, cinq onglets")
 	var play := t.play_button.get_global_rect()
-	var area := func(c: Control) -> float: return c.get_global_rect().get_area()
-	for c in _interactive(t):
-		if c != t.play_button:
-			assert_gt(play.get_area(), area.call(c), "JOUER domine")
 	assert_almost_eq(play.get_center().x, 540.0, 1.0, "JOUER centré")
-	for b in [t.challenge_button, t.orders_button]:
-		assert_gt(b.get_global_rect().position.y, play.end.y, "Défi / Commandes sous JOUER")
-	assert_lt(t.challenge_button.get_global_rect().get_center().x, t.orders_button.get_global_rect().get_center().x)
-	var s := t.settings_button.get_global_rect()
-	assert_lt(s.get_center().x, 270.0, "Réglages en haut à gauche")
-	assert_lt(s.get_center().y, 300.0)
-	assert_gt(t.coins_pill.get_global_rect().get_center().x, 540.0, "pièces en haut à droite")
-	assert_lt(t.coins_pill.get_global_rect().get_center().y, 300.0)
-	for f in [ProgressionCore.MISSIONS, ProgressionCore.DAILY]:
-		var r: Rect2 = t.feature_buttons[f].get_global_rect()
-		assert_lt(r.get_center().x, 540.0, "%s en bas à gauche" % f)
-		assert_gt(r.position.y, play.end.y)
-	for f in [ProgressionCore.ACHIEVEMENTS, ProgressionCore.ALBUM]:
-		var r: Rect2 = t.feature_buttons[f].get_global_rect()
-		assert_gt(r.get_center().x, 540.0, "%s en bas à droite" % f)
-	assert_gt(t.feature_buttons[ProgressionCore.ACHIEVEMENTS].get_global_rect().position.x,
-		t.feature_buttons[ProgressionCore.ALBUM].get_global_rect().position.x, "Succès dans le coin")
+	for b in buttons:
+		if b != t.play_button:
+			assert_gt(play.get_area(), (b as Control).get_global_rect().get_area(), "JOUER domine")
+			assert_gt((b as Control).size.y, 110.0, "cible assez grande pour le pouce")
+	assert_almost_eq(t.village_button.get_global_rect().get_center().x, 540.0, 1.0, "Village au centre")
+	assert_true(t.village_button.main)
 
 
-func test_buttons_open_real_features_and_badges_follow_state() -> void:
+## Toutes les fonctionnalités restent accessibles, en deux touches au plus.
+func test_every_feature_is_reachable_and_badges_follow_state() -> void:
 	var m: Main = MainScene.instantiate()
 	add_child_autofree(m)
 	await wait_process_frames(3)
@@ -191,27 +178,51 @@ func test_buttons_open_real_features_and_badges_follow_state() -> void:
 	if t.panel:
 		t.panel.close()
 	_level(5)
+	Seasons.forced = &"tabaski"
 	await wait_process_frames(1)
-	t.feature_buttons[ProgressionCore.MISSIONS].pressed.emit()
-	assert_true(t.panel is MissionsPanel)
-	t.feature_buttons[ProgressionCore.DAILY].pressed.emit()
-	assert_true(t.panel is DailyPanel)
-	t.feature_buttons[ProgressionCore.ALBUM].pressed.emit()
+	var targets := {
+		t.modes_button: {ProgressionCore.CHALLENGE: ChallengePanel, ProgressionCore.ORDERS: OrdersPanel,
+			ProgressionCore.RUSH: RushPanel, MenuHubPanel.RANKING: RankingPanel},
+		t.gifts_button: {ProgressionCore.DAILY: DailyPanel, ProgressionCore.MISSIONS: MissionsPanel,
+			ProgressionCore.ACHIEVEMENTS: AchievementsPanel, MenuHubPanel.SEASON: SeasonPanel}}
+	for b in targets:
+		for id in targets[b]:
+			(b as Button).pressed.emit()
+			var hub := t.panel as MenuHubPanel
+			assert_eq(hub.rows.size(), 4)
+			hub.rows[id].pressed.emit()
+			assert_true(is_instance_of(t.panel, targets[b][id]), "%s ouvert" % id)
+	Seasons.forced = &""
+	t.album_button.pressed.emit()
 	assert_true(t.panel is AlbumPanel)
-	t.feature_buttons[ProgressionCore.ACHIEVEMENTS].pressed.emit()
-	assert_true(t.panel is AchievementsPanel)
-	t.challenge_button.pressed.emit()
-	assert_true(t.panel is ChallengePanel)
-	t.orders_button.pressed.emit()
-	assert_true(t.panel is OrdersPanel)
 	t.panel.close()
 	t.settings_button.pressed.emit()
 	assert_true(t.settings_open())
 	Achievements.core.add(&"merges", 1)
 	Achievements.check()
 	await wait_process_frames(1)
-	assert_true(t._badges[ProgressionCore.ACHIEVEMENTS].visible, "pastille Succès")
-	assert_eq(t._badges[ProgressionCore.CHALLENGE].visible, Challenge.can_play(), "pastille Défi")
+	assert_true(t._badges[TitleScreen.GIFTS].visible, "pastille : succès à réclamer")
+	assert_eq(t._badges[TitleScreen.MODES].visible, Challenge.can_play() or Rush.plays == 0)
+
+
+func test_hub_shows_locks_and_fits_short_screens() -> void:
+	for lang in ["fr", "en"]:
+		Locale.set_language(lang)
+		for entries in [MenuHubPanel.MODES, MenuHubPanel.GIFTS]:
+			var hub := MenuHubPanel.new("TITLE_MODES", entries)
+			_on_top(hub)
+			await wait_process_frames(3)
+			assert_lt(hub.card.size.y, 1840.0)
+			for id in hub.rows:
+				var texts: Array = hub.rows[id].find_children("*", "Label", true, false).filter(
+					func(l: Label) -> bool: return l != hub.badges[id])
+				assert_eq(texts.size(), 2 if MenuHubPanel.locked_until(id) > 0 else 1, id)
+				var name_l := texts[0] as Label
+				var end := name_l.position.x + name_l.get_minimum_size().x
+				assert_lt(end, texts[1].position.x + 90.0 if texts.size() > 1 else MenuHubPanel.ROW.x - 30.0,
+					"%s %s : texte entier" % [lang, name_l.text])
+				if MenuHubPanel.locked_until(id) > 0:
+					assert_false(hub.badges[id].visible, "verrouillé : pas de pastille")
 
 
 func test_menu_in_english_and_locked_labels() -> void:
@@ -219,22 +230,78 @@ func test_menu_in_english_and_locked_labels() -> void:
 	Locale.set_language("en")
 	await wait_process_frames(1)
 	assert_eq(t.play_button.text, "Play")
-	assert_eq(t.feature_labels[ProgressionCore.ACHIEVEMENTS].text, "Trophies")
-	assert_eq(t.feature_labels[ProgressionCore.MISSIONS].text, "Lv. 2", "verrouillé : niveau requis")
-	assert_eq(t.challenge_button.text, "Lv. 3")
+	assert_eq(t.village_button.label.text, "Village")
+	assert_eq(t.gifts_button.label.text, "Gifts")
+	assert_eq(t.album_button.label.text, "Lv. 5", "verrouillé : niveau requis")
+	assert_true(t.album_button.locked)
 	_level(5)
 	await wait_process_frames(1)
-	assert_eq(t.feature_labels[ProgressionCore.MISSIONS].text, "Missions")
-	assert_eq(t.challenge_button.text, "Challenge")
-	assert_eq(t.orders_button.text, "Orders")
+	assert_eq(t.album_button.label.text, "Album")
 
 
-func test_challenge_and_orders_same_width_fr_en() -> void:
+# ---------------------------------------------------------------- Bulle de la mascotte
+
+func test_tip_priority() -> void:
+	assert_eq(HeroTips.pick({}, 0)["id"], HeroTips.WELCOME)
+	var record := HeroTips.pick({}, 5166)
+	assert_eq(record["id"], HeroTips.RECORD)
+	assert_eq(record["args"], [5166])
+	var ready := {}
+	for i in range(HeroTips.ORDER.size() - 1, -1, -1):
+		ready[HeroTips.ORDER[i]] = true
+		assert_eq(HeroTips.pick(ready, 5166)["id"], HeroTips.ORDER[i], "le plus pressant d'abord")
+
+
+func test_every_tip_is_translated_and_fits() -> void:
 	for lang in ["fr", "en"]:
 		Locale.set_language(lang)
-		var t := await _title_at(2400)
-		var a := t.challenge_button.get_global_rect()
-		var b := t.orders_button.get_global_rect()
-		assert_almost_eq(a.size.x, b.size.x, 1.0, "%s : Défi et Commandes de même largeur" % lang)
-		var basket := TitleScreen.basket_screen_rect(Vector2(1080, 2400))
-		assert_true(basket.encloses(a.merge(b)), "%s : la rangée tient dans le panier" % lang)
+		var t := await _title_at(1920)
+		var zone: Rect2 = TitleScreen.layout(Vector2(1080, 1920))["hero"]
+		for id in HeroTips.ORDER + ([HeroTips.RECORD, HeroTips.WELCOME] as Array[StringName]):
+			var key := "TIP_%s" % String(id).to_upper()
+			t.bubble.say(key, [999999] if id == HeroTips.RECORD else [])
+			await wait_process_frames(2)
+			assert_ne(t.bubble.label.text, key, "%s traduit" % key)
+			assert_gt(t.bubble.position.y, t.logo.get_global_rect().end.y - 60.0, key)
+			assert_lt(t.bubble.position.y + t.bubble.size.y, zone.end.y - 200.0, key)
+
+
+func test_tip_leads_to_what_it_announces() -> void:
+	_level(5)
+	var t := await _title_at(2400)
+	assert_eq(t.tip["id"], HeroTips.DAILY, "cadeau du jour prêt")
+	t.follow_tip()
+	assert_true(t.panel is DailyPanel)
+	t.panel.close()
+	watch_signals(t)
+	t.tip = {"id": HeroTips.RECORD}
+	t.follow_tip()
+	assert_signal_emitted(t, "play_pressed")
+	t.tip = {"id": HeroTips.VILLAGE}
+	t.follow_tip()
+	assert_signal_emitted(t, "village_pressed")
+
+
+# ---------------------------------------------------------------- Scène 3D et écran de fin
+
+func test_stage_shows_only_fruits_already_reached() -> void:
+	SaveManager.best_rank = 7
+	var m: Main = MainScene.instantiate()
+	add_child_autofree(m)
+	await wait_process_frames(3)
+	var stage := m._stage
+	assert_not_null(stage.mascot)
+	assert_eq(stage.fruits[0].rank, 7, "le plus gros fruit en vedette")
+	for f in stage.fruits:
+		assert_lte(f.rank, 7)
+	m.title.mascot_pressed.emit()
+	assert_eq(stage.mascot.current_mood(), Mascot.Mood.CHEER, "elle réagit au toucher")
+	m.show_village()
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(stage), "une seule scène 3D à la fois")
+
+
+func test_end_screen_shows_the_two_closest_missions() -> void:
+	var a := [{"progress": 0, "target": 5}, {"progress": 4, "target": 5}, {"progress": 9, "target": 9}]
+	assert_eq(GameOverScreen.missions_shown(a), [2, 1] as Array[int])
+	assert_eq(GameOverScreen.missions_shown([]), [] as Array[int])

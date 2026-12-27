@@ -1,12 +1,14 @@
 class_name GameOverScreen
 extends Control
-## Écran de fin : voile flou, carte de résultats (ruban titre, plus gros fruit
-## sur rayons tournants, gros score qui défile, tampon « NOUVEAU RECORD »,
+## Écran de fin : voile flou, carte de résultats (ruban titre, mascotte qui
+## réagit à côté du plus gros fruit, sur rayons tournants, gros score qui défile, tampon « NOUVEAU RECORD »,
 ## pastilles de stats), puis Rejouer (respire) et Menu.
 ## Chorégraphie en temps réel : carte → ruban → fruit → score → tampon → stats → boutons.
 
 signal replay_pressed
 signal menu_pressed
+## V2-6 : image ou clip de la partie.
+signal share_pressed
 ## V2-2 : « Construire … » (Mon Village).
 signal village_pressed
 ## M4 : offre « Continuer » acceptée / refusée (ou expirée).
@@ -19,13 +21,16 @@ const CARD_WIDTH := 900.0
 const SHOWCASE_H := 250.0
 const SHOWCASE_MIN := 110.0
 const RIBBON_ROOM := 78.0
+const MISSIONS_MAX := 2
 const SCORE_GOLD := Color("ffc93a")
 
 var cfg: JuiceConfig
+var _box: VBoxContainer
 var card: PanelContainer
 var _showcase: Control
 var replay_button: Button
 var menu_button: Button
+var share_button: Button
 var score_label: Label
 var stamp: Label
 
@@ -33,6 +38,8 @@ var _blur: BlurBackdrop
 var _ribbon: PanelContainer
 var _ribbon_label: Label
 var _thumb: FruitThumb
+var _mascot: MascotThumb
+var _stats: HBoxContainer
 var _rays: Control
 var _fruit_name: Label
 var _best_label: Label
@@ -70,12 +77,17 @@ func setup(p_cfg: JuiceConfig) -> void:
 	add_child(center)
 	card = PanelContainer.new()
 	card.theme_type_variation = &"PanelCard"
+	Awning.attach(card, Awning.RED, 48.0)
 	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	center.add_child(card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	card.add_child(box)
+	_box = box
 
+	var under_awning := Control.new()
+	under_awning.custom_minimum_size = Vector2(0, 14)
+	box.add_child(under_awning)
 	# Vitrine : rayons + plus gros fruit + nom
 	var show := Control.new()
 	show.custom_minimum_size = Vector2(0, SHOWCASE_H)
@@ -89,23 +101,31 @@ func setup(p_cfg: JuiceConfig) -> void:
 	_thumb = FruitThumb.new()
 	_thumb.size = Vector2(SHOWCASE_H, SHOWCASE_H)
 	show.add_child(_thumb)
+	_mascot = MascotThumb.new()
+	show.add_child(_mascot)
 	show.resized.connect(func() -> void:
 		var c := show.size * 0.5 + Vector2(0, 14)
-		_thumb.size = Vector2.ONE * show.size.y
-		_thumb.position = c - _thumb.size * 0.5
+		_mascot.size = Vector2.ONE * show.size.y * 1.12
+		_mascot.position = c + Vector2(-show.size.y * 0.95, -_mascot.size.y * 0.5)
+		_thumb.size = Vector2.ONE * show.size.y * 0.8
+		_thumb.position = c + Vector2(show.size.y * 0.12, -_thumb.size.y * 0.5)
 		_rays.size = Vector2(560, 560)
 		_rays.pivot_offset = _rays.size * 0.5
 		_rays.position = c - _rays.size * 0.5)
 	var cap := Label.new()
 	Loc.set_text(cap, "GAMEOVER_BIGGEST_FRUIT")
 	cap.theme_type_variation = &"LabelCaption"
-	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(cap)
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# « PLUS GROS FRUIT  Papaye » sur une ligne.
+	var name_row := HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 18)
+	box.add_child(name_row)
+	name_row.add_child(cap)
 	_fruit_name = Label.new()
 	_fruit_name.add_theme_font_override("font", UiTheme.display_font())
-	_fruit_name.add_theme_font_size_override("font_size", 58)
-	_fruit_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_fruit_name)
+	_fruit_name.add_theme_font_size_override("font_size", 54)
+	name_row.add_child(_fruit_name)
 
 	# Score
 	var score_box := Control.new()
@@ -143,6 +163,7 @@ func setup(p_cfg: JuiceConfig) -> void:
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 16)
 	box.add_child(stats)
+	_stats = stats
 	for title in ["GAMEOVER_STAT_MERGES", "GAMEOVER_STAT_COMBO", "GAMEOVER_STAT_TIME"]:
 		var chip := PanelContainer.new()
 		chip.theme_type_variation = &"PanelSection"
@@ -212,10 +233,21 @@ func setup(p_cfg: JuiceConfig) -> void:
 	menu_button = Button.new()
 	Loc.set_text(menu_button, "GAMEOVER_MENU")
 	menu_button.theme_type_variation = &"ButtonCream"
-	menu_button.custom_minimum_size = Vector2(340, 112)
+	menu_button.custom_minimum_size = Vector2(290, 112)
 	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
-	box.add_child(menu_button)
+	share_button = Button.new()
+	Loc.set_text(share_button, "SHARE_BUTTON")
+	share_button.theme_type_variation = &"Button"
+	share_button.custom_minimum_size = Vector2(290, 112)
+	share_button.pressed.connect(func() -> void: share_pressed.emit())
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	row.add_child(menu_button)
+	row.add_child(share_button)
+	box.add_child(row)
+	menu_button.visibility_changed.connect(_sync_share)
 
 	# Ruban : à cheval sur le haut de la carte (placé à chaque redimensionnement).
 	_ribbon = PanelContainer.new()
@@ -232,6 +264,11 @@ func setup(p_cfg: JuiceConfig) -> void:
 	UiJuice.bounce_all(self)
 	UiJuice.breathe(continue_button, 0.04, 1.0)
 	visible = false
+
+
+## « Partager » suit « Menu » (masqués pendant l'offre « Continuer »).
+func _sync_share() -> void:
+	share_button.visible = menu_button.visible and _score > 0
 
 
 func _big_label(size: int, color: Color, outline: int) -> Label:
@@ -257,6 +294,9 @@ func _big_label(size: int, color: Color, outline: int) -> Label:
 func _fit_showcase() -> void:
 	var base := card.get_combined_minimum_size().y - _showcase.custom_minimum_size.y + SHOWCASE_H
 	var h := clampf(SHOWCASE_H - (base + RIBBON_ROOM * 2.0 - size.y), SHOWCASE_MIN, SHOWCASE_H)
+	# Encore trop haut : interlignes resserrés (une seule fois, sans retour).
+	if base - SHOWCASE_H + SHOWCASE_MIN + RIBBON_ROOM * 2.0 > size.y:
+		_box.add_theme_constant_override("separation", 6)
 	if not is_equal_approx(h, _showcase.custom_minimum_size.y):
 		_showcase.custom_minimum_size.y = h
 
@@ -303,6 +343,7 @@ func show_results(score: int, rank: int, def: FruitDef, is_record: bool, best: i
 	continue_box.visible = false
 	replay_button.visible = true
 	menu_button.visible = true
+	_sync_share()
 	visible = true
 	_play_intro()
 
@@ -316,6 +357,7 @@ func show_continue_offer(seconds: float) -> void:
 	_offer_left = _offer_total
 	Loc.set_text(_ribbon_label, "GAMEOVER_RIBBON_CONTINUE")
 	continue_box.visible = true
+	_stats.visible = false
 	replay_button.visible = false
 	menu_button.visible = false
 
@@ -327,6 +369,7 @@ func offer_active() -> bool:
 func _close_offer() -> void:
 	_offer_left = 0.0
 	continue_box.visible = false
+	_stats.visible = true
 
 
 ## Récompenses de la partie (après clôture) : pièces (+ « ▶ Doubler »), XP,
@@ -361,6 +404,12 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 			var el := MetaUi.tlabel(extra[0], [n], 32, UiTheme.INK_SOFT)
 			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rewards_box.add_child(el)
+	var fruits := int(summary.get("season_fruits", 0))
+	if fruits > 0:
+		var sl := MetaUi.tlabel("OVER_SEASON", [StringName(Seasons.key(StringName(summary["season"]), "FRUIT")), fruits],
+			36, UiTheme.WAX_GREEN, true)
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rewards_box.add_child(sl)
 	if summary.get("week_best", false):
 		var wk := MetaUi.tlabel("OVER_WEEK_BEST", [], 38, UiTheme.WAX_GREEN, true)
 		wk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -376,7 +425,7 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 	bar.value = Progression.core.progress_ratio()
 	rewards_box.add_child(bar)
 	var active := Missions.active()
-	for i in active.size():
+	for i in missions_shown(active):
 		var m: Dictionary = active[i]
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 12)
@@ -389,13 +438,28 @@ func show_rewards(summary: Dictionary, can_double: bool) -> void:
 		t.clip_text = true
 		line.add_child(t)
 		var mb := MetaUi.progress_bar(22)
-		mb.custom_minimum_size = Vector2(210, 22)
+		mb.custom_minimum_size = Vector2(150, 22)
 		mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mb.max_value = int(m["target"])
 		mb.value = int(m["progress"])
 		line.add_child(mb)
 	UiJuice.pop_in(rewards_box)
 	UiJuice.bounce_all(rewards_box)
+
+
+## Missions utiles ici (deux au plus) : les plus proches du but d'abord, une
+## mission tout juste réussie en tête. La liste complète est dans Missions.
+static func missions_shown(active: Array) -> Array[int]:
+	var order: Array[int] = []
+	for i in active.size():
+		order.append(i)
+	var ratio := func(i: int) -> float:
+		return minf(float(active[i]["progress"]) / maxf(float(active[i]["target"]), 1.0), 1.0)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var ra: float = ratio.call(a)
+		var rb: float = ratio.call(b)
+		return a < b if is_equal_approx(ra, rb) else ra > rb)
+	return order.slice(0, MISSIONS_MAX)
 
 
 ## Prochaine construction : bouton si elle est payable, sinon ce qui manque.
@@ -449,6 +513,7 @@ func _play_intro() -> void:
 		c.modulate.a = 0.0
 	replay_button.modulate.a = 0.0
 	menu_button.modulate.a = 0.0
+	share_button.modulate.a = 0.0
 	await get_tree().process_frame
 	_place_ribbon()
 	var rest := card.position.y
@@ -475,7 +540,9 @@ func _play_intro() -> void:
 	tw.parallel().tween_property(_ribbon, "rotation", 0.0, 0.35).set_trans(Tween.TRANS_ELASTIC) \
 		.set_ease(Tween.EASE_OUT)
 	# Fruit : pop + rayons
-	tw.tween_callback(func() -> void: _thumb.pop())
+	tw.tween_callback(func() -> void:
+		_thumb.pop()
+		_mascot.react(Mascot.Mood.PARTY if _record else Mascot.Mood.WAVE))
 	tw.parallel().tween_property(_rays, "modulate:a", 1.0, 0.3)
 	# Score qui défile (dans _process), puis tampon record
 	tw.tween_callback(func() -> void: _roll = 0.0)
@@ -491,6 +558,7 @@ func _play_intro() -> void:
 			.set_ease(Tween.EASE_OUT)
 	tw.tween_property(replay_button, "modulate:a", 1.0, 0.15)
 	tw.parallel().tween_property(menu_button, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(share_button, "modulate:a", 1.0, 0.15)
 	# Une seule respiration (M4 : un 2e game over arrive après « Continuer »).
 	tw.tween_callback(func() -> void:
 		if not replay_button.has_meta(&"breathing"):

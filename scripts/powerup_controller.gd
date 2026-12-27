@@ -9,6 +9,8 @@ signal changed
 signal used(id: StringName, source: StringName)
 signal aim_started
 signal aim_ended
+## Capacité du compagnon utilisée (une fois par partie).
+signal ability_used(def: CompanionDef)
 
 var config: PowerupsConfig = preload("res://data/powerups.tres")
 var game: Game
@@ -17,10 +19,14 @@ var aiming: bool = false
 var shake_ready_at: float = -INF
 var _aim_source: StringName = &"coins"
 var _was_paused: bool = false
+## Compagnon choisi au début de la partie et sa capacité, pas encore utilisée.
+var companion: CompanionDef
+var ability_ready: bool = true
 
 
 func bind(g: Game) -> void:
 	game = g
+	companion = Companions.companion()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Wallet.stock_changed.connect(_on_stock_changed)
 	Wallet.coins_changed.connect(_on_coins_changed)
@@ -117,6 +123,39 @@ func _apply(id: StringName) -> void:
 			game.swap_current()
 		PowerupsConfig.GROW:
 			game.grow_current(config.grow_max_rank)
+
+
+# ---------------------------------------------------------------- Compagnon
+
+## Partie classique seulement : Défi, Rush et Commandes restent à égalité.
+func has_ability() -> bool:
+	return game != null and game.mode == Game.MODE_CLASSIC
+
+
+func can_use_ability() -> bool:
+	if not has_ability() or not ability_ready or game.is_over or aiming or get_tree().paused:
+		return false
+	match companion.power:
+		CompanionsCore.POWER_CALM: return true
+		CompanionsCore.POWER_MIMIC: return game.mimic_rank(int(companion.amount)) >= 0
+	return not game.fruits().is_empty()
+
+
+func use_ability() -> bool:
+	if not can_use_ability():
+		return false
+	ability_ready = false
+	var n := int(companion.amount)
+	match companion.power:
+		CompanionsCore.POWER_PICK: game.pick_top(n)
+		CompanionsCore.POWER_MIMIC: game.mimic(n)
+		CompanionsCore.POWER_CALM: game.calm(companion.amount)
+		CompanionsCore.POWER_ROAR:
+			game.shake_basket(Companions.config.roar_horizontal, Companions.config.roar_vertical)
+		CompanionsCore.POWER_TRAMPLE: game.trample(n)
+	ability_used.emit(companion)
+	changed.emit()
+	return true
 
 
 # ---------------------------------------------------------------- Pilon

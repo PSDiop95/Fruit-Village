@@ -856,9 +856,11 @@ func _show_banner(txt: String, color: Color) -> void:
 	_banner.offset_bottom = -140
 	_banner_tween = create_tween().set_ignore_time_scale(true)
 	_banner_tween.set_parallel()
-	_banner_tween.tween_property(_banner, "offset_top", 340.0, 0.3) \
+	# Sous l'échelle des fruits ; plus haut sur écran court, pour laisser voir le fruit tenu.
+	var top := 396.0 if get_viewport().get_visible_rect().size.y >= 2100.0 else 340.0
+	_banner_tween.tween_property(_banner, "offset_top", top, 0.3) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_banner_tween.tween_property(_banner, "offset_bottom", 500.0, 0.3) \
+	_banner_tween.tween_property(_banner, "offset_bottom", top + 160.0, 0.3) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner_tween.chain().tween_interval(config.discover_banner_time)
 	_banner_tween.chain().tween_property(_banner, "offset_top", -300.0, 0.25)

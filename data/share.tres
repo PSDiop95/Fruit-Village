@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShareConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/share_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ios_store_url = ""
+clip_seconds = 5.0
+clip_before = 1.5
+clip_fps = 15
+clip_width = 400
+clip_bitrate = 1800000
+clip_jpeg_quality = 0.85

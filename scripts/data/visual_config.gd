@@ -92,10 +92,9 @@ extends Resource
 @export var mascot_model: String = "res://assets/models/mascot_singe.glb"
 ## Position de l'assise (m, plan du jeu) et échelle.
 @export var mascot_position: Vector3 = Vector3(-3.25, 9.35, -1.2)
-@export var mascot_scale: float = 1.45
-## Visage (yeux + bouche du jeu) : centre relatif au cou et rayon de la tête.
-@export var mascot_face_offset: Vector3 = Vector3(0, 0.25, 0.33)
-@export var mascot_face_scale: float = 0.36
+@export var mascot_scale: float = 1.3
+## Taille en 16:9 (moins de place entre le cadre et le HUD).
+@export var mascot_scale_short: float = 0.78
 ## Combo (ou rang créé) à partir duquel la mascotte fait la fête.
 @export var mascot_cheer_combo: int = 3
 @export var mascot_cheer_rank: int = 6
@@ -103,10 +102,11 @@ extends Resource
 @export var mascot_cheer_time: float = 1.3
 @export var mascot_party_time: float = 3.0
 @export var mascot_surprise_time: float = 1.0
+@export var mascot_wave_time: float = 2.4
 @export var mascot_nod_time: float = 0.25
 ## Amplitudes : saut (m), bras levés (rad), regard vers la visée (rad/m).
 @export var mascot_jump: float = 0.28
-@export var mascot_arm_raise: float = 2.4
+@export var mascot_arm_raise: float = 2.0
 @export var mascot_look: float = 0.1
 ## Vitesse de lissage des poses (1/s).
 @export var mascot_smoothing: float = 14.0
@@ -215,5 +215,9 @@ extends Resource
 @export var render_scale_by_quality: PackedFloat32Array = PackedFloat32Array([0.62, 0.7, 0.8])
 ## MSAA 3D par niveau (Viewport.MSAA : 0 = aucun, 1 = 2x).
 @export var msaa_by_quality: PackedInt32Array = PackedInt32Array([0, 0, 1])
+## Simplification automatique des modèles (px d'erreur admis) par niveau.
+@export var mesh_lod_by_quality: PackedFloat32Array = PackedFloat32Array([4.0, 2.0, 1.0])
+## Habitants affichés au plus dans le village, par niveau (6 dessins chacun).
+@export var villagers_by_quality: PackedInt32Array = PackedInt32Array([4, 6, 9])
 ## Glow (halo lumineux) à partir de ce niveau.
 @export var glow_min_quality: int = 2

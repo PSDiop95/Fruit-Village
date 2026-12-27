@@ -180,12 +180,11 @@ func test_title_button_badge_and_panel() -> void:
 	await wait_process_frames(3)
 	var t := m.title
 	var screen := Rect2(Vector2.ZERO, t.get_viewport().get_visible_rect().size)
-	for f in t.feature_buttons:
-		assert_true(screen.encloses(t.feature_buttons[f].get_global_rect()), "%s à l'écran" % f)
+	assert_true(screen.encloses(t.gifts_button.get_global_rect()), "Cadeaux à l'écran")
 	Achievements.core.add(&"merges", 1)
 	Achievements.check()
 	await wait_process_frames(1)
-	assert_true(t._badges[ProgressionCore.ACHIEVEMENTS].visible, "pastille : succès à réclamer")
+	assert_true(t._badges[TitleScreen.GIFTS].visible, "pastille : succès à réclamer")
 	var p := t.open_feature(ProgressionCore.ACHIEVEMENTS) as AchievementsPanel
 	assert_not_null(p)
 	await wait_process_frames(1)
@@ -193,7 +192,7 @@ func test_title_button_badge_and_panel() -> void:
 	p.claim_buttons[&"merge_1"].pressed.emit()
 	await wait_process_frames(1)
 	assert_true(Achievements.core.is_claimed(&"merge_1"))
-	assert_false(t._badges[ProgressionCore.ACHIEVEMENTS].visible)
+	assert_false(t._badges[TitleScreen.GIFTS].visible)
 
 
 func test_achievements_panel_in_english() -> void:

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="VisualConfig" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="VisualConfig" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/visual_config.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/palette.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/basket_frame.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/basket_frame_indigo.png" id="3b"]
+[ext_resource type="Texture2D" path="res://assets/ui/background_marche.png" id="4b"]
 
 [resource]
 script = ExtResource("1")
@@ -71,7 +72,9 @@ saturation = 1.18
 edge_darken = 0.28
 edge_power = 2.2
 top_light = 0.14
+backdrop = ExtResource("4b")
 backdrop_depth = 40.0
+backdrop_cover = 1.6
 render_scale_by_quality = PackedFloat32Array(0.62, 0.7, 0.8)
 msaa_by_quality = PackedInt32Array(0, 0, 1)
 glow_min_quality = 2
