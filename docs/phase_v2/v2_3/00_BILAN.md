@@ -2,6 +2,8 @@
 
 État au 23/12/2026 : code et tests terminés avec un store simulé. **Aucun achat réel n'a été testé** : les plugins de store sont installés, mais les produits n'existent pas encore dans les consoles.
 
+> 27/12/2026 : **aucun achat réel sur Android.** Le Sénégal n'a pas de compte marchand Google Play ([liste officielle](https://support.google.com/googleplay/android-developer/answer/9306917)). Le plugin est désactivé et `google_play = false` (`scripts/data/iap_config.gd`). Le code reste en place ; iPhone non concerné.
+
 ## Ce que voit le joueur
 - Une boutique, ouverte par le bouton « Boutique » de l'écran titre ou par la pastille de pièces (« + ») du titre et du village.
 - « Restaurer mes achats » dans la boutique et dans les réglages (exigé par Apple).

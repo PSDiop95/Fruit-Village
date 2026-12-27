@@ -291,7 +291,9 @@ func test_ios_build_uses_signed_firebase_sdk() -> void:
 ## téléchargé par la CI avec empreinte).
 func test_iap_plugins_ready() -> void:
 	var enabled: PackedStringArray = ProjectSettings.get_setting("editor_plugins/enabled")
-	assert_true(enabled.has("res://addons/GodotGooglePlayBilling/plugin.cfg"))
+	# Plugin et interrupteur ensemble : sinon permission BILLING sans boutique, ou l'inverse.
+	assert_eq(enabled.has("res://addons/GodotGooglePlayBilling/plugin.cfg"),
+		(load("res://data/iap.tres") as IapConfig).google_play)
 	var cfg := ConfigFile.new()
 	assert_eq(cfg.load("res://addons/GodotGooglePlayBilling/plugin.cfg"), OK)
 	assert_eq(cfg.get_value("plugin", "name"), GoogleBillingIap.SINGLETON)

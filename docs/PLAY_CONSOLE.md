@@ -1,8 +1,20 @@
-# Play Console : réponses préparées (Fruit Village 1.0.0)
+# Play Console : réponses préparées (Fruit Village 2.0.0)
+
+## Ce qui change depuis la 1.0.0 (à faire pour cette mise à jour)
+
+| Où | Quoi |
+|---|---|
+| Fiche FR et EN | textes `store/<langue>/*.txt`, 8 captures `store/screenshots/<langue>/` (remplacer les anciennes) |
+| Nouveautés | `store/<langue>/release_notes.txt` |
+| Sécurité des données | ajouter **Journaux de plantage** et **Diagnostics** pour Crashlytics (§5) |
+| Classification du contenu | refaire le questionnaire : l'app a changé ; mêmes réponses qu'au §4 |
+| Politique de confidentialité en ligne | ajouter les textes du §8 |
+| Achats intégrés | **aucun** : un compte développeur du Sénégal n'a pas de compte marchand ([liste officielle](https://support.google.com/googleplay/android-developer/answer/9306917), lue le 27/12/2026). Ne créer aucun produit |
 
 Réponses à recopier dans la Play Console. Elles décrivent **ce que fait le
-build 1.0.0** (AdMob + UMP, Google Analytics for Firebase, pas de Crashlytics,
-pas de compte, pas d'achat intégré, sauvegarde locale uniquement) et doivent
+build 2.0.0** (AdMob + UMP, Google Analytics for Firebase, Crashlytics et Remote
+Config après consentement, pas de compte, pas d'achat intégré, sauvegarde locale
+uniquement) et doivent
 rester cohérentes avec la politique de confidentialité en ligne.
 
 > Toi seul es responsable des réponses envoyées à Google. Relis chaque ligne
@@ -89,9 +101,9 @@ Catégorie : **Jeu**. Adresse e-mail : itsmartiaservices@gmail.com.
 | Substances contrôlées (alcool, tabac, drogues) | Non | Le bissap est une boisson non alcoolisée |
 | Jeux d'argent (réel ou simulé) | Non | Pas de mise, pas de casino, pas de coffre payant ; les pièces s'obtiennent en jouant et ne s'achètent pas |
 | Humour grossier | Non | — |
-| Les utilisateurs peuvent-ils interagir ou échanger du contenu ? | Non | Aucun chat, aucun profil ; le partage passe par le menu Android (hors jeu) |
+| Les utilisateurs peuvent-ils interagir ou échanger du contenu ? | Non | Aucun chat, aucun profil ; l'image ou le clip de la partie part par le menu de partage Android, à la demande du joueur (hors jeu) |
 | L'application partage-t-elle la position de l'utilisateur ? | Non | Aucune position précise ; seule l'IP (traitée par Google) donne une zone approximative |
-| Achats numériques | Non (V1) | Pas d'achats intégrés en 1.0.0 (à repasser quand les IAP V1.1 arriveront) |
+| Achats numériques | Non | Aucun achat en argent réel sur Android ; compagnons et tenues s'achètent avec les pièces gagnées en jouant |
 | Accès Internet non restreint (navigateur) | Non | Le seul lien externe ouvre la politique de confidentialité |
 | Contient des publicités | Oui (déclaré à part) | — |
 
@@ -123,15 +135,14 @@ Analyse, **Fraude** = Prévention de la fraude, sécurité et conformité,
 |---|---|---|---|---|---|---|
 | Position > **Position approximative** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude | AdMob (zone estimée à partir de l'adresse IP) |
 | Activité dans l'application > **Interactions avec l'application** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude, Fonct. | AdMob (taps, vues de pubs) ; Firebase (événements de jeu : `game_start`, `merge`, `ad_watched`…) |
-| Infos et performances de l'application > **Diagnostics** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude | AdMob (temps de lancement, blocages, énergie) |
-| Appareil ou autres identifiants > **Appareil ou autres identifiants** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude | Identifiant publicitaire, App set ID (AdMob), ID d'instance d'app (Firebase) |
+| Infos et performances de l'application > **Diagnostics** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude | AdMob (temps de lancement, blocages, énergie) ; Crashlytics (état de l'appareil lors d'un plantage) |
+| Infos et performances de l'application > **Journaux de plantage** | Oui | Non | Non | Facultative | Ana | Crashlytics, seulement après consentement et si « Statistiques d'usage » est activé |
+| Appareil ou autres identifiants > **Appareil ou autres identifiants** | Oui | Oui | Non | Obligatoire | Pub, Ana, Fraude | Identifiant publicitaire, App set ID (AdMob), ID d'instance d'app (Firebase Analytics), ID d'installation (Remote Config, Crashlytics) |
 
-À **ne pas** cocher (non collecté par le build 1.0.0) : informations
+À **ne pas** cocher (non collecté par le build 2.0.0) : informations
 personnelles (nom, e-mail, téléphone), infos financières, santé, messages,
 photos/vidéos, fichiers audio, contacts, agenda, historique de navigation,
-**Journaux de plantage** (Crashlytics désactivé ; les plantages vus dans
-Android vitals sont collectés par Google Play lui-même, hors formulaire),
-position précise, recherches dans l'appli, autres contenus générés.
+historique des achats (aucun achat sur Android), position précise, recherches dans l'appli, autres contenus générés.
 
 « Partagée » : AdMob utilise ces données pour ses propres finalités
 publicitaires (Google le présente comme « collected and shared »). Firebase
@@ -145,7 +156,7 @@ Analytics agit comme prestataire : seul, il serait « collecté » sans
 |---|---|---|
 | §2 « Identifiant publicitaire, adresse IP, modèle d'appareil, langue, interactions avec les pubs » → AdMob | Identifiants, Position approx., Interactions, Diagnostics | ✅ |
 | §2 « Événements de jeu anonymes » → Firebase | Interactions | ✅ |
-| §2 « **Rapports de plantage** → Google (Firebase / Play Console) » | Journaux de plantage : **non déclaré** | ⚠️ À corriger : Crashlytics n'est pas dans le build 1.0.0. Remplace la ligne par « Rapports de plantage anonymes : Google Play (Android vitals) » (c'est Google Play, pas l'app, qui les collecte), ou active Crashlytics et coche alors « Journaux de plantage » (Collectée, non partagée, Ana). |
+| §2 « **Rapports de plantage** → Google (Firebase / Play Console) » | Journaux de plantage : à déclarer | ✅ une fois la ligne ajoutée au formulaire (Crashlytics est dans le build 2.0.0) |
 | §3 Consentement UMP (EEE, R.-U., Suisse) + « Gérer mon consentement » dans Réglages | — | ✅ (implémenté : `AdsManager.show_privacy_options`) |
 | §8 pas destiné aux moins de 13 ans | Public cible 13+ | ✅ |
 | §9 suppression : désinstaller / effacer les données ; demandes par e-mail | Suppression : Non | ✅ (variante « Oui » possible, voir plus haut) |
@@ -184,3 +195,34 @@ déployer celui-là tel quel.
   Fruit Village, sinon aucun formulaire de consentement ne s'affiche en EEE.
 - Version : `tools/bump_version.sh` avant chaque nouvel envoi (un version code
   déjà utilisé est refusé).
+
+---
+
+## 8. Politique de confidentialité : textes à ajouter en ligne
+
+La page en ligne n'a pas été relue ici : vérifie ce qui y figure déjà.
+
+> **Rapports de plantage.** Avec ton accord, Firebase Crashlytics (Google) reçoit
+> un rapport technique quand le jeu plante : modèle d'appareil, version d'Android,
+> trace de l'erreur et un identifiant d'installation. Tu peux l'arrêter dans
+> Réglages, « Statistiques d'usage ».
+>
+> **Réglages à distance.** Avec ton accord, Firebase Remote Config (Google) permet
+> d'ajuster des valeurs du jeu et de comparer deux versions d'un réglage. Il utilise
+> un identifiant d'installation, sans nom ni adresse.
+>
+> **Partage.** L'image ou le clip de ta partie n'est envoyé que si tu appuies sur
+> Partager, à l'application que tu choisis. Nous n'en recevons aucune copie.
+
+Même texte en anglais :
+
+> **Crash reports.** With your consent, Firebase Crashlytics (Google) receives a
+> technical report when the game crashes: device model, Android version, error trace
+> and an installation identifier. You can turn it off in Settings, "Usage statistics".
+>
+> **Remote settings.** With your consent, Firebase Remote Config (Google) lets us
+> adjust game values and compare two versions of a setting. It uses an installation
+> identifier, with no name or address.
+>
+> **Sharing.** The picture or clip of your game is sent only when you tap Share, to
+> the app you choose. We never receive a copy.

@@ -3,11 +3,12 @@ extends SceneTree
 ## bandeau texte est ajouté par tools/screenshots/compose.py).
 ## Usage : tools/screenshots/make_screenshots.sh (xvfb-run sous Linux,
 ## fenêtre hors écran sous Windows). Direct :
-##   Godot --path . --resolution 1080x1920 -s tools/screenshots/capture_store.gd -- <dossier> [LxH] [ios]
+##   Godot --path . --resolution 1080x1920 -s tools/screenshots/capture_store.gd -- <dossier> [LxH] [ios|play] [fr|en]
 ## LxH : taille d'écran (défaut 1080x1920) ; « ios » : cadrage iPhone/iPad
 ## (ScreenFit) appliqué comme sur un appareil iOS.
 ##
-## Produit : 01_fusion, 02_combo, 03_album, 04_baobab, 05_missions, 06_rares (.png).
+## Produit : 01_fusion, 02_combo, 03_village, 04_compagnons, 05_tenues, 06_baobab,
+## 07_modes, 08_album (.png). Sans boutique en argent réel (absente sur Android).
 ## Graine et positions fixes : captures identiques d'une exécution à l'autre.
 
 const SAVE := "user://capture_store_save.json"
@@ -46,6 +47,10 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	var sm = _node("SaveManager")
 	sm.use_path(SAVE)
+	if args.size() > 3:
+		sm.set_setting(&"language", args[3])
+	_node("IAP").use_provider(load("res://scripts/iap/iap_provider.gd").new())
+	sm.record_game(6850, 9)
 	sm.best_score = 6850
 	sm.best_rank = 9
 	sm.set_setting(&"quality", 2)
@@ -53,8 +58,19 @@ func _run() -> void:
 	# Joueur niveau 6, 9 fruits découverts, missions en cours.
 	_node("Progression").add_xp(_node("Progression").config.xp_for_level(6) + 40)
 	var wallet = _node("Wallet")
+	# Village avancé, lion habillé, puis un solde ordinaire.
+	wallet.core.max_balance = 999999
+	wallet.earn(200000)
+	var village = _node("Village")
+	for k in 23:
+		var b = village.core.affordable(999999)
+		if b:
+			village.build(b.id)
+	var friends = _node("Companions")
+	friends.buy(&"lion")
+	friends.buy_outfit(&"roi")
 	wallet.spend(wallet.coins())
-	wallet.earn(860)
+	wallet.earn(3240)
 	for r in 9:
 		_node("Collection").discover(r)
 	var missions = _node("Missions")
@@ -71,16 +87,30 @@ func _run() -> void:
 		main.title.panel.close()
 	await _frames(10)
 
-	# 3) Album des fruits, 5) Missions du jour.
-	main.title.open_feature(ProgressionCore.ALBUM)
+	# Menus : compagnon, tenues, modes, album, village.
+	await _frames(60)
+	await _shot("04_compagnons")
+	var panel = main.title.open_companions()
 	await _frames(30)
-	await _shot("03_album")
-	main.title.panel.close()
-	main.title.open_feature(ProgressionCore.MISSIONS)
+	panel._pick_companion(friends.config.companions[1])
+	panel._pick_outfit(friends.config.outfits[4])
+	await _frames(40)
+	await _shot("05_tenues")
+	panel.close()
 	await _frames(20)
-	await _shot("05_missions")
-	main.title.panel.close()
-	await _frames(10)
+	panel = main.title.open_modes()
+	await _frames(40)
+	await _shot("07_modes")
+	panel.close()
+	await _frames(20)
+	panel = main.title.open_feature(ProgressionCore.ALBUM)
+	await _frames(40)
+	await _shot("08_album")
+	panel.close()
+	await _frames(20)
+	main.show_village()
+	await _frames(90)
+	await _shot("03_village")
 
 	# Partie : panier garni de fruits variés, posés.
 	main.start_game()
@@ -111,23 +141,13 @@ func _run() -> void:
 	await _frames(14)
 	await _shot("02_combo")
 
-	# 4) Moment Baobab.
+	# 6) Moment Baobab.
 	await _frames(90)
 	juice._on_top_merge(p)
 	_game.mascot().react(2)  # Mascot.Mood.PARTY
 	await _frames(110)
-	await _shot("04_baobab")
+	await _shot("06_baobab")
 
-	# 6) Fruits rares : gros fruits au panier + carte du Pain de singe.
-	await _frames(240)
-	# Deux gros fruits, sous la ligne (pas d'alerte danger sur la capture).
-	_game.spawn_fruit(8, Vector3(-1.4, 3.6, 0))
-	_game.spawn_fruit(9, Vector3(1.4, 3.6, 0))
-	await _frames(120)
-	_game.danger_changed.emit(0.0, 0)
-	_game.hud().show_fact(10)
-	await _frames(40)
-	await _shot("06_rares")
 	print("CAPTURE_STORE ok -> %s" % out_dir)
 	quit()
 

@@ -6,8 +6,8 @@
 - iphone_6_5 : App Store iPhone 6,5" 1284x2778     -> store/ios/screenshots/iphone_6_5/<langue>/ (obligatoire)
 - ipad_13    : App Store iPad 13" 2064x2752         -> store/ios/screenshots/ipad_13/<langue>/
 
-Entrée : captures brutes 1080x1920 de capture_store.gd (dossier en argument,
-défaut build/store_raw). Textes : tools/screenshots/captions.json (FR, EN).
+Entrée : captures brutes 1080x1920 de capture_store.gd, un sous-dossier par
+langue (dossier en argument, défaut build/store_raw). Textes : tools/screenshots/captions.json (FR, EN).
 Police : Baloo 2 du jeu.
 Usage : uv run --no-project --with pillow python tools/screenshots/compose.py [dossier_brut] [format ...]
 """
@@ -113,7 +113,7 @@ def main() -> None:
             out = ROOT / dest / lang
             out.mkdir(parents=True, exist_ok=True)
             for name, caption in items.items():
-                src = raw_dir / f"{name}.png"
+                src = raw_dir / lang / f"{name}.png"
                 if not src.exists():
                     print(f"manque {src}")
                     continue

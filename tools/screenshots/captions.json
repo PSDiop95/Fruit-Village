@@ -1,18 +1,22 @@
 {
   "fr": {
-    "01_fusion": "Vise, lâche, fais grandir !",
-    "02_combo": "Enchaîne les combos !",
-    "03_album": "Complète l'album des fruits",
-    "04_baobab": "Fais pousser le Baobab !",
-    "05_missions": "Relève les missions du jour",
-    "06_rares": "Découvre les fruits rares"
+    "01_fusion": "Vise, lâche, fais grandir !",
+    "02_combo": "Enchaîne les combos !",
+    "03_village": "Construis ton village",
+    "04_compagnons": "Choisis ton compagnon",
+    "05_tenues": "Habille-le à ton goût",
+    "06_baobab": "Fais pousser le Baobab !",
+    "07_modes": "Un défi nouveau chaque jour",
+    "08_album": "Complète l'album des fruits"
   },
   "en": {
     "01_fusion": "Aim, drop, grow!",
     "02_combo": "Chain huge combos!",
-    "03_album": "Complete the fruit album",
-    "04_baobab": "Grow the mighty Baobab!",
-    "05_missions": "Take on daily missions",
-    "06_rares": "Discover rare fruits"
+    "03_village": "Build your own village",
+    "04_compagnons": "Pick your companion",
+    "05_tenues": "Dress it your way",
+    "06_baobab": "Grow the mighty Baobab!",
+    "07_modes": "A new challenge every day",
+    "08_album": "Complete the fruit album"
   }
 }
