@@ -115,6 +115,16 @@ if [ ! -f ios/plugins/ios-in-app-purchase/ios-in-app-purchase.gdip ]; then
 	fetch "$IAP_URL" "$WORK/ios-iap.zip" 256 "$IAP_SHA256"
 	unzip -q -o "$WORK/ios-iap.zip" "ios/plugins/ios-in-app-purchase/*" -d .
 fi
+# Module maison : feuille de partage et fermeture propre (addons/fruit_share/ios).
+SHARE_SRC="addons/fruit_share/ios"
+SHARE_DIR="ios/plugins/fruit_share"
+rm -rf "$SHARE_DIR" "$WORK/fruit_share"
+mkdir -p "$SHARE_DIR" "$WORK/fruit_share"
+xcrun --sdk iphoneos clang++ -c -arch arm64 -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -O2 -Wall -Werror \
+	"$SHARE_SRC/FruitShareIOS.mm" -o "$WORK/fruit_share/FruitShareIOS.o"
+xcrun libtool -static -o "$WORK/fruit_share/libFruitShareIOS.a" "$WORK/fruit_share/FruitShareIOS.o"
+xcodebuild -create-xcframework -library "$WORK/fruit_share/libFruitShareIOS.a" -output "$SHARE_DIR/FruitShareIOS.xcframework"
+cp "$SHARE_SRC/FruitShareIOS.gdip" "$SHARE_DIR/"
 # Chaque SDK Firebase / Google doit porter la signature de Google (ITMS-91065).
 for xcf in ios/plugins/firebase_*/*.xcframework; do
 	case "$(basename "$xcf")" in Godotx*) continue ;; esac
@@ -158,6 +168,7 @@ fi
 if grep -q "^plugins/IOSInAppPurchase=true" export_presets.cfg; then
 	grep -q "ios-in-app-purchase" "$PROJECT/project.pbxproj" || die "plugin d'achats absent du projet Xcode"
 fi
+grep -q "FruitShareIOS" "$PROJECT/project.pbxproj" || die "module de partage absent du projet Xcode"
 # Godot recopie les xcframeworks sans leurs liens symboliques (tranches macOS :
 # Versions/Current, Headers…) : la signature Google ne correspond plus et
 # Xcode refuse la compilation. On remet les originaux à l'identique (cp -R de
@@ -175,6 +186,7 @@ SCHEME="$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,s
 # Nom exact (un GoogleService-Info.plist peut aussi se trouver dans ce dossier).
 PLIST="$OUT_DIR/FruitVillage/FruitVillage-Info.plist"
 [ -f "$PLIST" ] || die "Info.plist du jeu introuvable : $PLIST"
+grep -q "NSPhotoLibraryAddUsageDescription" "$PLIST" || die "texte d'accès aux photos absent (Enregistrer l'image)"
 echo "Schéma Xcode : $SCHEME — Info.plist : $PLIST"
 
 # ---- Droits : Game Center est activé sur l'app dans App Store Connect, Apple

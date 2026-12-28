@@ -31,6 +31,7 @@ func after_each() -> void:
 	ShareService.fake_native = null
 	ShareService.fake_os = ""
 	ShareService.fake_open = Callable()
+	ShareService.fake_ios_outbox = ""
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	Locale.set_language("fr")
@@ -178,7 +179,30 @@ func test_android_opens_the_share_sheet_with_the_picture() -> void:
 	DirAccess.remove_absolute("user://share/essai_v26.png")
 
 
-func test_iphone_opens_whatsapp_with_encoded_text() -> void:
+## Module iOS présent : l'image part, WhatsApp ne s'ouvre pas tout seul.
+func test_iphone_hands_the_picture_to_the_share_sheet() -> void:
+	var outbox := ProjectSettings.globalize_path("user://essai_ios_outbox")
+	DirAccess.make_dir_recursive_absolute(outbox)
+	ShareService.fake_os = "iOS"
+	ShareService.fake_ios_outbox = outbox
+	assert_true(ShareService.sends_files())
+	assert_eq(ShareService.share_image(_image(), "Été & 100 % ?", "essai_v26", "x"), ShareService.SHEET)
+	var request := outbox.path_join("request.json")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(request))
+	assert_eq(d["text"], "Été & 100 % ?")
+	assert_true(String(d["path"]).is_absolute_path())
+	assert_true(FileAccess.file_exists(d["path"]), "image écrite avant la demande")
+	assert_false(FileAccess.file_exists(outbox.path_join("request.tmp")))
+	assert_eq(opened.size(), 0)
+	DirAccess.remove_absolute(request)
+	DirAccess.remove_absolute(outbox)
+	assert_eq(ShareService.share_image(_image(), "x", "essai_v26", "x"), ShareService.FAILED, "dossier disparu")
+	DirAccess.remove_absolute("user://share/essai_v26.png")
+	ShareService.fake_os = "Android"
+	assert_false(ShareService.sends_files(), "réservé à l'iPhone")
+
+
+func test_iphone_without_module_opens_whatsapp_with_encoded_text() -> void:
 	ShareService.fake_os = "iOS"
 	assert_false(ShareService.sends_files())
 	assert_eq(ShareService.share_image(_image(), "Été & 100 % ?", "x", "x"), ShareService.TEXT)

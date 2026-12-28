@@ -456,3 +456,18 @@ func _files_in(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_files_in(dir.path_join(d)))
 	return out
+
+
+## Module iPhone maison (partage de l'image, fermeture sans plantage).
+func test_ios_share_module_ready() -> void:
+	assert_true(_presets()[IOS_PRESET]["options"].get("plugins/FruitShareIOS", false))
+	var gdip := ConfigFile.new()
+	assert_eq(gdip.load("res://addons/fruit_share/ios/FruitShareIOS.gdip"), OK)
+	assert_eq(gdip.get_value("config", "name"), "FruitShareIOS")
+	assert_ne(gdip.get_value("plist", "NSPhotoLibraryAddUsageDescription", ""), "", "« Enregistrer l'image »")
+	var src := FileAccess.get_file_as_string("res://addons/fruit_share/ios/FruitShareIOS.mm")
+	for key in ["initialization", "deinitialization"]:
+		assert_string_contains(src, "void %s()" % gdip.get_value("config", key))
+	assert_string_contains(src, "fruit_share_ios_outbox")
+	assert_string_contains(FileAccess.get_file_as_string("res://tools/ios/build_ios.sh"),
+		"module de partage absent du projet Xcode")

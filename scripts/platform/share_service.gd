@@ -2,7 +2,8 @@ class_name ShareService
 extends RefCounted
 ## Partage natif, toujours demandé par le joueur.
 ## - Android : feuille de partage (addons/fruit_share), image ou clip + texte.
-## - iPhone, ou Android sans le module : WhatsApp s'ouvre avec le texte seul.
+## - iPhone : feuille de partage (addons/fruit_share/ios), image + texte.
+## - Module absent : WhatsApp s'ouvre avec le texte seul.
 ## - PC : fichier gardé dans user://share/, texte dans le presse-papiers.
 
 ## Feuille de partage ouverte / WhatsApp ouvert (texte) / enregistré / échec.
@@ -18,6 +19,7 @@ const WHATSAPP := "https://wa.me/?text="
 static var fake_native: Object
 static var fake_open: Callable
 static var fake_os: String = ""
+static var fake_ios_outbox: String = ""
 
 
 static func native() -> Object:
@@ -30,9 +32,16 @@ static func _os() -> String:
 	return fake_os if fake_os != "" else OS.get_name()
 
 
+## iPhone : dossier surveillé par le module natif (vide : module absent).
+static func ios_outbox() -> String:
+	if _os() != "iOS":
+		return ""
+	return fake_ios_outbox if fake_ios_outbox != "" else OS.get_environment("fruit_share_ios_outbox")
+
+
 ## Une image peut partir (ou être gardée sur PC) : sinon, texte seulement.
 static func sends_files() -> bool:
-	return native() != null or not _os() in ["Android", "iOS"]
+	return native() != null or ios_outbox() != "" or not _os() in ["Android", "iOS"]
 
 
 static func share_image(image: Image, text: String, file_name: String, item: String) -> StringName:
@@ -50,8 +59,22 @@ static func share_file(path: String, mime: String, text: String, item: String) -
 	if n:
 		var ok: bool = n.call(&"share_file", ProjectSettings.globalize_path(path), mime, text, "Fruit Village")
 		return _log(item, SHEET if ok else FAILED)
+	var outbox := ios_outbox()
+	if outbox != "":
+		return _log(item, SHEET if _post_ios(outbox, path, text) else FAILED)
 	DisplayServer.clipboard_set(text)
 	return _log(item, SAVED)
+
+
+## Écrit la demande puis la renomme : le module ne lit jamais un fichier partiel.
+static func _post_ios(outbox: String, path: String, text: String) -> bool:
+	var tmp := outbox.path_join("request.tmp")
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify({"path": ProjectSettings.globalize_path(path), "text": text}))
+	f.close()
+	return DirAccess.rename_absolute(tmp, outbox.path_join("request.json")) == OK
 
 
 static func share_text(text: String, item: String) -> StringName:

@@ -15,9 +15,9 @@ Images : [partage](partage.jpg) et [clip](clip.jpg).
 | | Image | Clip | Texte et lien |
 |---|---|---|---|
 | Android | oui, feuille de partage (WhatsApp, SMS…) | oui, MP4 sans son | oui |
-| iPhone | non | non | WhatsApp s'ouvre avec le texte, sans lien pour l'instant |
+| iPhone | oui, feuille de partage (module `addons/fruit_share/ios`, 28/12/2026) | non | oui, sans lien pour l'instant |
 
-- iPhone : envoyer l'image demande un module natif, qui ne peut être compilé et essayé que sur Mac.
+- iPhone : module natif compilé par `tools/ios/build_ios.sh`. Il ferme aussi l'app sans démonter le moteur, ce qui plantait à la fermeture.
 - Le lien App Store se règle dans `data/share.tres` (`ios_store_url`). Le lien Google Play n'est jamais montré sur iPhone (règle 2.3.10 d'Apple).
 
 ## Technique
@@ -43,7 +43,7 @@ L'APK de test compilé pour ce lot contient un défaut : le clip ne s'y lance ja
 
 ## Non vérifié
 - Galaxy A23 : ouverture de WhatsApp, lecture du MP4, fluidité pendant l'enregistrement.
-- iPhone : ouverture de WhatsApp. Compilation iOS de ce lot.
+- iPhone : feuille de partage avec l'image (WhatsApp, Messages, « Enregistrer l'image ») et fermeture de l'app.
 - Contenu de la fiche Google Play : la page répond, mais son texte n'a pas pu être lu.
 
 ## Repéré, non modifié
