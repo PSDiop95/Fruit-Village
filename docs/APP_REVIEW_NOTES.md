@@ -13,9 +13,9 @@ Thank you for your feedback under Guideline 4.3(a). We took it seriously: instea
 **What is new in 2.0.0**
 - A village to build: an ocean island with six buildings to construct and upgrade. Each building gives a gameplay bonus and the village earns coins between sessions. This is now the core progression of the game.
 - Five animal companions (monkey, parrot, turtle, lion, elephant), each with its own ability to use once per game, and outfits inspired by Senegalese life: fisherman, wrestler, griot, king.
-- Seasons based on the Senegalese calendar: Tabaski, Magal and mango season, each with its own scenery, fruit and village decoration.
+- Seasons based on the Senegalese calendar: Tabaski, Magal and mango season, each with its own scenery, fruit and village decoration. They follow the calendar, so none is active today; the next one is Tabaski, from 7 to 20 May 2027.
 - Three additional modes: Daily Challenge, Market Orders (20 levels with goals and stars) and Market Rush (90 seconds).
-- Market Fever, 30 achievements, a guided first game, a redesigned interface, and full English and French versions.
+- Market Fever, 30 achievements, a guided first game and a redesigned interface.
 
 **Where to see it (no account needed)**
 - Village: large round button at the bottom centre of the title screen.
@@ -30,7 +30,7 @@ Thank you for your feedback under Guideline 4.3(a). We took it seriously: instea
 
 We can provide our source code history, 3D source files or a screen recording if that helps your review.
 
-We have also rewritten the description and replaced the screenshots so that they show the village, the companions and the seasons.
+We have also rewritten the description and replaced the screenshots so that they present the village, the companions and the new modes.
 
 If you still find the app too similar to another one, could you please tell us which element (binary, metadata or concept) is concerned, so that we can address it precisely?
 
