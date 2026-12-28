@@ -155,7 +155,9 @@ else
 	"$GODOT" --headless --path . --export-debug "$PRESET" "$OUT_DIR/FruitVillage.ipa" > "$OUT_DIR/export.log" 2>&1 || true
 fi
 [ -d "$PROJECT" ] || { tail -40 "$OUT_DIR/export.log"; die "projet Xcode non produit"; }
-grep -q "ios-in-app-purchase" "$PROJECT/project.pbxproj" || die "plugin d'achats absent du projet Xcode"
+if grep -q "^plugins/IOSInAppPurchase=true" export_presets.cfg; then
+	grep -q "ios-in-app-purchase" "$PROJECT/project.pbxproj" || die "plugin d'achats absent du projet Xcode"
+fi
 # Godot recopie les xcframeworks sans leurs liens symboliques (tranches macOS :
 # Versions/Current, Headers…) : la signature Google ne correspond plus et
 # Xcode refuse la compilation. On remet les originaux à l'identique (cp -R de
@@ -234,4 +236,4 @@ PLISTEOF
 xcodebuild -exportArchive -archivePath "$OUT_DIR/FruitVillage.xcarchive" \
 	-exportOptionsPlist "$OUT_DIR/ExportOptions.plist" -exportPath "$OUT_DIR/export" "${AUTH[@]}" \
 	> "$OUT_DIR/upload.log" 2>&1 || { tail -60 "$OUT_DIR/upload.log"; die "envoi App Store Connect en échec"; }
-echo "Envoyé sur App Store Connect : build $BUILD_NUMBER (version 1.0.0). Traitement Apple ≈ 15-30 min, puis TestFlight."
+echo "Envoyé sur App Store Connect : build $BUILD_NUMBER (version $(sed -n 's/^application\/short_version="\(.*\)"/\1/p' export_presets.cfg)). Traitement Apple ≈ 15-30 min, puis TestFlight."

@@ -1,3 +1,44 @@
+# App Review — réponse 4.3(a) Spam (refus du 24/11/2026, build 34)
+
+À coller dans App Store Connect → Vérification de l'app → soumission du 18/11 → Répondre,
+**une fois le build 2.0.0 choisi dans la version**. À relire par le propriétaire : chaque
+affirmation doit être exacte. À copier aussi dans « Remarques » de la version.
+
+---
+
+Hello App Review team,
+
+Thank you for your feedback under Guideline 4.3(a). We took it seriously: instead of resubmitting the same build, we have built a major new version, 2.0.0, with content and features that were not in the version you reviewed (1.0, build 34).
+
+**What is new in 2.0.0**
+- A village to build: an ocean island with six buildings to construct and upgrade. Each building gives a gameplay bonus and the village earns coins between sessions. This is now the core progression of the game.
+- Five animal companions (monkey, parrot, turtle, lion, elephant), each with its own ability to use once per game, and outfits inspired by Senegalese life: fisherman, wrestler, griot, king.
+- Seasons based on the Senegalese calendar: Tabaski, Magal and mango season, each with its own scenery, fruit and village decoration.
+- Three additional modes: Daily Challenge, Market Orders (20 levels with goals and stars) and Market Rush (90 seconds).
+- Market Fever, 30 achievements, a guided first game, a redesigned interface, and full English and French versions.
+
+**Where to see it (no account needed)**
+- Village: large round button at the bottom centre of the title screen.
+- Companions and outfits: "Outfits" button next to the character on the title screen.
+- Modes: "Modes" button in the bottom bar. Some modes unlock as the player levels up.
+
+**Originality**
+- Fruit Village is developed by Smart IA Services in Dakar, Senegal. The game code was written for this game in GDScript with the open-source Godot Engine. We did not buy or reuse an app template, and we did not use an app generation service.
+- The 3D models and sound effects are produced by our own scripts, made for this game.
+- It is the only game on our developer account, and we have not submitted it under any other account.
+- Third-party components are limited to standard SDKs and plugins: Google Mobile Ads, Google User Messaging Platform, Firebase and a local-notification plugin.
+
+We can provide our source code history, 3D source files or a screen recording if that helps your review.
+
+We have also rewritten the description and replaced the screenshots so that they show the village, the companions and the seasons.
+
+If you still find the app too similar to another one, could you please tell us which element (binary, metadata or concept) is concerned, so that we can address it precisely?
+
+Best regards,
+Smart IA Services
+
+---
+
 # App Review — réponse Guideline 2.1 (Information Needed)
 
 Texte à coller **deux fois** dans App Store Connect :

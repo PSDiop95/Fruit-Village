@@ -303,7 +303,8 @@ func test_iap_plugins_ready() -> void:
 			"res://addons/GodotGooglePlayBilling/bin/%s/GodotGooglePlayBilling-%s.aar" % [v, v]))
 	var all := _presets()
 	if all.has(IOS_PRESET):
-		assert_true(all[IOS_PRESET]["options"].get("plugins/%s" % StoreKitIap.SINGLETON, false))
+		assert_eq(all[IOS_PRESET]["options"].get("plugins/%s" % StoreKitIap.SINGLETON, false),
+			(load("res://data/iap.tres") as IapConfig).app_store)
 	var sh := FileAccess.get_file_as_string("res://tools/ios/build_ios.sh")
 	assert_string_contains(sh, 'IAP_SHA256="578800e79f2bcd8719eb00e4f80d036960518ec1b113c7b47626f95a8aeda87a"')
 	assert_string_contains(sh, "plugin d'achats absent du projet Xcode")

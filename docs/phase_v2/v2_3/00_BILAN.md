@@ -51,5 +51,7 @@ Repères : une partie rapporte environ 80 pièces et le village entier coûte 46
 2. **Propriétaire** : valider quantités et prix ; activer les contrats de paiement ; créer les cinq produits ; déclarer les achats intégrés dans les fiches des stores ; ajouter des testeurs.
 3. Essais en bac à sable sur les deux plateformes (porte G2 de la feuille de route).
 
+> 28/12/2026 : **aucun achat réel sur iPhone non plus** en 2.0.0 : aucun produit n'existe dans App Store Connect. Interrupteur `app_store` (`data/iap.tres`) et plugin du preset coupés ensemble.
+
 ## Limite connue (iOS)
 La version 0.4.0 du plugin clôt la transaction avant de prévenir le jeu. Une coupure à cet instant précis ferait perdre un pack de pièces (les achats définitifs se restaurent). La version 0.5.0 corrige ce point mais demande Godot 4.8.

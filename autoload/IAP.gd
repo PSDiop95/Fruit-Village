@@ -39,7 +39,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	core = IapCore.new(config)
 	SaveManager.register_system("iap", self)
-	if OS.get_name() == "Android" and not config.google_play:
+	if (OS.get_name() == "Android" and not config.google_play) \
+			or (OS.get_name() == "iOS" and not config.app_store):
 		use_provider(IapProvider.new(), false)  # pas de boutique simulée non plus en test
 	elif GoogleBillingIap.available():
 		use_provider(GoogleBillingIap.new(), false)

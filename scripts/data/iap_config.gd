@@ -6,8 +6,11 @@ extends Resource
 @export var enabled: bool = true
 ## Achats sur Google Play. Coupé : un compte développeur du Sénégal ne peut pas
 ## vendre (pas de compte marchand). Pour rouvrir : true ici ET plugin
-## GodotGooglePlayBilling réactivé dans project.godot. iPhone non concerné.
+## GodotGooglePlayBilling réactivé dans project.godot.
 @export var google_play: bool = false
+## Achats sur l'App Store. Coupé : aucun produit n'existe dans App Store Connect.
+## Pour rouvrir : true ici ET plugins/IOSInAppPurchase=true (preset « iOS Release »).
+@export var app_store: bool = false
 @export var products: Array[IapProductDef] = []
 ## Démarrage du store après l'écran titre (jamais au chargement : ANR).
 @export var start_delay: float = 3.0
